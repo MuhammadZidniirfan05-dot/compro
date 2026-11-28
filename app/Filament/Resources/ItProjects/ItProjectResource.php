@@ -27,7 +27,7 @@ class ItProjectResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Publikasi';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {

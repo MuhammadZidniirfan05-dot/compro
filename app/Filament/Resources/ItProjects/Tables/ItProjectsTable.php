@@ -25,11 +25,6 @@ class ItProjectsTable
                     ->limit(45)
                     ->wrap(),
 
-                TextColumn::make('category.name')
-                    ->label('Kategori')
-                    ->searchable()
-                    ->sortable(),
-
                 TextColumn::make('client')
                     ->label('Klien / Instansi')
                     ->searchable()
@@ -97,12 +92,7 @@ class ItProjectsTable
                     ->toggleable(isToggledHiddenByDefault: true),
 
             ])
-
             ->filters([
-
-                SelectFilter::make('category_id')
-                    ->label('Kategori Proyek')
-                    ->relationship('category', 'name'),
 
                 SelectFilter::make('status')
                     ->label('Status Proyek')
@@ -112,7 +102,6 @@ class ItProjectsTable
                     ]),
 
             ])
-
             ->recordActions([
 
                 EditAction::make()
@@ -123,7 +112,6 @@ class ItProjectsTable
                     ->requiresConfirmation(),
 
             ])
-
             ->toolbarActions([
 
                 BulkActionGroup::make([
@@ -133,11 +121,8 @@ class ItProjectsTable
                 ]),
 
             ])
-
             ->defaultSort('created_at', 'desc')
-
             ->paginated([10, 25, 50])
-
             ->defaultPaginationPageOption(10);
     }
 }

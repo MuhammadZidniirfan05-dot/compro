@@ -25,11 +25,6 @@ class PublicationsTable
                     ->limit(45)
                     ->wrap(),
 
-                TextColumn::make('category.name')
-                    ->label('Kategori')
-                    ->searchable()
-                    ->sortable(),
-
                 TextColumn::make('authors')
                     ->label('Penulis / Tim Penyusun')
                     ->searchable()
@@ -97,12 +92,7 @@ class PublicationsTable
                     ->toggleable(isToggledHiddenByDefault: true),
 
             ])
-
             ->filters([
-
-                SelectFilter::make('category_id')
-                    ->label('Kategori Publikasi')
-                    ->relationship('category', 'name'),
 
                 SelectFilter::make('status')
                     ->label('Status Publikasi')
@@ -112,7 +102,6 @@ class PublicationsTable
                     ]),
 
             ])
-
             ->recordActions([
 
                 EditAction::make()
@@ -123,7 +112,6 @@ class PublicationsTable
                     ->requiresConfirmation(),
 
             ])
-
             ->toolbarActions([
 
                 BulkActionGroup::make([
@@ -133,11 +121,8 @@ class PublicationsTable
                 ]),
 
             ])
-
             ->defaultSort('created_at', 'desc')
-
             ->paginated([10, 25, 50])
-
             ->defaultPaginationPageOption(10);
     }
 }

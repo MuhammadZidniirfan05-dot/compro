@@ -12,7 +12,6 @@ class News extends Model
     use HasFactory;
 
     protected $fillable = [
-        'category_id',
         'user_id',
         'title',
         'slug',
@@ -32,17 +31,6 @@ class News extends Model
             'published_at' => 'datetime',
             'views_count' => 'integer',
         ];
-    }
-
-    /**
-     * Relasi kategori berita.
-     */
-    public function category(): BelongsTo
-    {
-        return $this->belongsTo(
-            NewsCategory::class,
-            'category_id'
-        );
     }
 
     /**

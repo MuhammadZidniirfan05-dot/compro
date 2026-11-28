@@ -15,34 +15,67 @@ class NewsTable
     {
         return $table
             ->columns([
-                TextColumn::make('category.name')
-                    ->searchable(),
+
                 TextColumn::make('user_id')
                     ->numeric()
                     ->sortable(),
+
                 TextColumn::make('title')
-                    ->searchable(),
-                TextColumn::make('slug')
-                    ->searchable(),
-                ImageColumn::make('featured_image'),
-                TextColumn::make('status')
-                    ->searchable(),
-                TextColumn::make('published_at')
-                    ->dateTime()
+                    ->label('Judul Berita')
+                    ->searchable()
                     ->sortable(),
-                TextColumn::make('seo_title')
+
+                TextColumn::make('slug')
+                    ->label('Slug URL')
                     ->searchable(),
+
+                ImageColumn::make('featured_image')
+                    ->label('Gambar Utama'),
+
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'published' => 'success',
+                        'draft' => 'warning',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(
+                        fn (string $state): string => match ($state) {
+                            'published' => 'Published',
+                            'draft' => 'Draft',
+                            default => ucfirst($state),
+                        }
+                    ),
+
+                TextColumn::make('published_at')
+                    ->label('Tanggal Publikasi')
+                    ->dateTime('d M Y H:i')
+                    ->sortable()
+                    ->placeholder('Belum dijadwalkan'),
+
+                TextColumn::make('seo_title')
+                    ->label('SEO Title')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
                 TextColumn::make('views_count')
+                    ->label('Jumlah Dilihat')
                     ->numeric()
                     ->sortable(),
+
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('Tanggal Dibuat')
+                    ->dateTime('d M Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
+
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('Terakhir Diperbarui')
+                    ->dateTime('d M Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
+
             ])
             ->filters([
                 //

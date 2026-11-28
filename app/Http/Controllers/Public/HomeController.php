@@ -28,13 +28,11 @@ class HomeController extends Controller
 
         // Berita terbaru
         $latestNews = News::published()
-            ->with('category:id,name,slug')
             ->latest('published_at')
             ->latest('created_at')
             ->limit(3)
             ->get([
                 'id',
-                'category_id',
                 'title',
                 'slug',
                 'excerpt',
@@ -42,15 +40,13 @@ class HomeController extends Controller
                 'published_at',
             ]);
 
-        // Publikasi dan kajian terbaru
+        // Publikasi riset terbaru
         $latestPublications = Publication::published()
-            ->with('category:id,name,slug')
             ->latest('published_at')
             ->latest('created_at')
             ->limit(3)
             ->get([
                 'id',
-                'category_id',
                 'title',
                 'slug',
                 'abstract',
@@ -59,15 +55,13 @@ class HomeController extends Controller
                 'publication_date',
             ]);
 
-        // Proyek IT terbaru
+        // Project IT terbaru
         $latestProjects = ItProject::published()
-            ->with('category:id,name,slug')
             ->latest('published_at')
             ->latest('created_at')
             ->limit(3)
             ->get([
                 'id',
-                'category_id',
                 'title',
                 'slug',
                 'excerpt',

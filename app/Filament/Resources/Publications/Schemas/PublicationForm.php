@@ -24,7 +24,7 @@ class PublicationForm
             // INFORMASI PUBLIKASI
 
             Section::make('Informasi Publikasi')
-                ->description('Informasi dasar publikasi dan kajian.')
+                ->description('Informasi dasar publikasi riset dan kajian.')
                 ->schema([
 
                     TextInput::make('title')
@@ -64,14 +64,6 @@ class PublicationForm
                             'Gunakan huruf kecil, angka, dan tanda hubung.'
                         )
                         ->columnSpanFull(),
-
-                    Select::make('category_id')
-                        ->label('Kategori Publikasi')
-                        ->relationship('category', 'name')
-                        ->searchable()
-                        ->preload()
-                        ->native(false)
-                        ->required(),
 
                     TextInput::make('authors')
                         ->label('Penulis / Tim Penyusun')

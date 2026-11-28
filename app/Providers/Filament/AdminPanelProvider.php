@@ -29,28 +29,31 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
 
             // AUTENTIKASI
-
             ->login()
 
             // OTORISASI
-
             ->strictAuthorization()
 
             // KONFIGURASI PANEL
-
             ->colors([
                 'primary' => Color::Amber,
             ])
 
-            // REGISTRASI RESOURCE
+            // URUTAN KELOMPOK NAVIGASI
+            ->navigationGroups([
+                'Publikasi',
+                'Tentang Kami',
+                'Pengaturan Website',
+                'Administrasi Sistem',
+            ])
 
+            // REGISTRASI RESOURCE
             ->discoverResources(
                 in: app_path('Filament/Resources'),
                 for: 'App\Filament\Resources'
             )
 
             // REGISTRASI HALAMAN
-
             ->discoverPages(
                 in: app_path('Filament/Pages'),
                 for: 'App\Filament\Pages'
@@ -61,7 +64,6 @@ class AdminPanelProvider extends PanelProvider
             ])
 
             // REGISTRASI WIDGET
-
             ->discoverWidgets(
                 in: app_path('Filament/Widgets'),
                 for: 'App\Filament\Widgets'
@@ -73,7 +75,6 @@ class AdminPanelProvider extends PanelProvider
             ])
 
             // MIDDLEWARE PANEL
-
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -87,7 +88,6 @@ class AdminPanelProvider extends PanelProvider
             ])
 
             // MIDDLEWARE AUTENTIKASI
-
             ->authMiddleware([
                 Authenticate::class,
             ], isPersistent: true);

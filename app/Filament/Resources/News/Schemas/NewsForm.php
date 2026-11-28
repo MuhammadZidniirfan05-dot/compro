@@ -4,7 +4,6 @@ namespace App\Filament\Resources\News\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -66,15 +65,6 @@ class NewsForm
                                 'Slug otomatis dibuat dari judul dan dapat diubah secara manual.'
                             )
                             ->columnSpanFull(),
-
-                        Select::make('category_id')
-                            ->label('Kategori Berita')
-                            ->relationship('category', 'name')
-                            ->searchable()
-                            ->preload()
-                            ->native(false)
-                            ->placeholder('Pilih kategori berita')
-                            ->required(),
 
                         Textarea::make('excerpt')
                             ->label('Ringkasan Berita')
@@ -157,16 +147,17 @@ class NewsForm
                     ->collapsible()
                     ->collapsed(),
 
-                
-Select::make('user_id')
-    ->label('Penulis')
-    ->relationship('author', 'name')
-    ->default(fn () => auth()->id())
-    ->disabled()
-    ->dehydrated()
-    ->required()
-    ->native(false)
-    ->helperText('Penulis otomatis mengikuti akun administrator yang sedang login.'),
+                Select::make('user_id')
+                    ->label('Penulis')
+                    ->relationship('author', 'name')
+                    ->default(fn () => auth()->id())
+                    ->disabled()
+                    ->dehydrated()
+                    ->required()
+                    ->native(false)
+                    ->helperText(
+                        'Penulis otomatis mengikuti akun administrator yang sedang login.'
+                    ),
 
             ]);
     }

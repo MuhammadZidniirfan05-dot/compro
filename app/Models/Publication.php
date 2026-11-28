@@ -11,7 +11,6 @@ class Publication extends Model
     use HasFactory;
 
     protected $fillable = [
-        'category_id',
         'user_id',
         'title',
         'slug',
@@ -40,24 +39,29 @@ class Publication extends Model
         ];
     }
 
-    public function category(): BelongsTo
+    /**
+     * Relasi administrator pengelola publikasi.
+     */
+    public function author(): BelongsTo
     {
         return $this->belongsTo(
-            PublicationCategory::class,
-            'category_id'
+            User::class,
+            'user_id'
         );
     }
 
-    public function author(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'user_id');
-    }
-
+    /**
+     * Menggunakan slug sebagai route key.
+     */
     public function getRouteKeyName(): string
     {
         return 'slug';
     }
 
+    /**
+     * Mengambil publikasi yang sudah dapat ditampilkan
+     * pada website publik.
+     */
     public function scopePublished($query)
     {
         return $query

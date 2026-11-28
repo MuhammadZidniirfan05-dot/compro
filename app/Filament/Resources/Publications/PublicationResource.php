@@ -19,7 +19,7 @@ class PublicationResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
-    protected static ?string $navigationLabel = 'Publikasi dan Kajian';
+    protected static ?string $navigationLabel = 'Publikasi Riset';
 
     protected static ?string $modelLabel = 'publikasi';
 
@@ -27,7 +27,7 @@ class PublicationResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Publikasi';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {

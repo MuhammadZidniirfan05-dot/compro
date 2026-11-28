@@ -22,10 +22,6 @@ class ItProjectForm
     {
         return $schema->components([
 
-            // ==========================================
-            // INFORMASI PROYEK
-            // ==========================================
-
             Section::make('Informasi Proyek')
                 ->description('Informasi dasar proyek teknologi informasi.')
                 ->schema([
@@ -71,15 +67,6 @@ class ItProjectForm
                         )
                         ->columnSpanFull(),
 
-                    Select::make('category_id')
-                        ->label('Kategori Proyek')
-                        ->relationship('category', 'name')
-                        ->searchable()
-                        ->preload()
-                        ->native(false)
-                        ->required()
-                        ->placeholder('Pilih kategori proyek'),
-
                     TextInput::make('client')
                         ->label('Klien / Instansi')
                         ->maxLength(255)
@@ -97,10 +84,6 @@ class ItProjectForm
 
                 ])
                 ->columns(2),
-
-            // ==========================================
-            // DOKUMENTASI PROYEK
-            // ==========================================
 
             Section::make('Dokumentasi Proyek')
                 ->description('Unggah gambar utama dan dokumentasi proyek.')
@@ -137,10 +120,6 @@ class ItProjectForm
                 ])
                 ->columns(2),
 
-            // ==========================================
-            // TEKNOLOGI DAN TAUTAN
-            // ==========================================
-
             Section::make('Teknologi dan Tautan Proyek')
                 ->description('Informasi teknologi dan akses proyek.')
                 ->schema([
@@ -168,10 +147,6 @@ class ItProjectForm
                 ])
                 ->columns(2),
 
-            // ==========================================
-            // WAKTU PELAKSANAAN
-            // ==========================================
-
             Section::make('Waktu Pelaksanaan')
                 ->description('Tanggal mulai dan penyelesaian proyek.')
                 ->schema([
@@ -188,10 +163,6 @@ class ItProjectForm
 
                 ])
                 ->columns(2),
-
-            // ==========================================
-            // PENGATURAN PUBLIKASI
-            // ==========================================
 
             Section::make('Pengaturan Publikasi')
                 ->description('Atur status dan jadwal penayangan proyek.')
@@ -231,10 +202,6 @@ class ItProjectForm
 
                 ])
                 ->columns(2),
-
-            // ==========================================
-            // SEO
-            // ==========================================
 
             Section::make('Optimasi Mesin Pencari (SEO)')
                 ->description('Metadata untuk mesin pencari.')

@@ -8,12 +8,9 @@ use App\Models\ContactMessage;
 use App\Models\ItProject;
 use App\Models\Media;
 use App\Models\News;
-use App\Models\NewsCategory;
 use App\Models\OrganizationUnit;
 use App\Models\Page;
-use App\Models\ProjectCategory;
 use App\Models\Publication;
-use App\Models\PublicationCategory;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
 use App\Models\TeamMember;
@@ -93,21 +90,11 @@ class AppServiceProvider extends ServiceProvider
         // BERITA
 
         Gate::policy(
-            NewsCategory::class,
-            ContentPolicy::class
-        );
-
-        Gate::policy(
             News::class,
             ContentPolicy::class
         );
 
-        // PUBLIKASI DAN KAJIAN
-
-        Gate::policy(
-            PublicationCategory::class,
-            ContentPolicy::class
-        );
+        // PUBLIKASI RISET
 
         Gate::policy(
             Publication::class,
@@ -115,11 +102,6 @@ class AppServiceProvider extends ServiceProvider
         );
 
         // PROJECT IT
-
-        Gate::policy(
-            ProjectCategory::class,
-            ContentPolicy::class
-        );
 
         Gate::policy(
             ItProject::class,
@@ -199,39 +181,29 @@ class AppServiceProvider extends ServiceProvider
      */
     private function configureSecureUploads(): void
     {
-        // ==========================================
         // KEAMANAN FILE UPLOAD
-        // ==========================================
 
         FileUpload::configureUsing(
             function (FileUpload $component): void {
-
                 $component
                     ->preventFilePathTampering()
                     ->preserveFilenames(false);
-
             }
         );
 
-        // ==========================================
         // KEAMANAN RICH TEXT EDITOR
-        // ==========================================
 
         RichEditor::configureUsing(
             function (RichEditor $component): void {
-
                 $component
                     ->preventFileAttachmentPathTampering()
-
                     ->fileAttachmentsAcceptedFileTypes([
                         'image/jpeg',
                         'image/png',
                         'image/webp',
                         'image/gif',
                     ])
-
                     ->fileAttachmentsMaxSize(5120);
-
             }
         );
     }

@@ -24,7 +24,7 @@ class ContactMessageResource extends Resource
 
     protected static ?string $pluralModelLabel = 'pesan masuk';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Komunikasi';
+    protected static string|UnitEnum|null $navigationGroup = null;
 
     protected static ?int $navigationSort = 1;
 
