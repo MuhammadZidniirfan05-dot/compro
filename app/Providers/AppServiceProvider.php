@@ -10,6 +10,7 @@ use App\Models\Media;
 use App\Models\News;
 use App\Models\OrganizationUnit;
 use App\Models\Page;
+use App\Models\ProjectTechnology;
 use App\Models\Publication;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
@@ -108,6 +109,13 @@ class AppServiceProvider extends ServiceProvider
             ContentPolicy::class
         );
 
+        // PROJECT TEKNOLOGI
+
+        Gate::policy(
+            ProjectTechnology::class,
+            ContentPolicy::class
+        );
+
         // MEDIA LIBRARY
 
         Gate::policy(
@@ -156,6 +164,10 @@ class AppServiceProvider extends ServiceProvider
         );
 
         ItProject::observe(
+            HtmlContentObserver::class
+        );
+
+        ProjectTechnology::observe(
             HtmlContentObserver::class
         );
 

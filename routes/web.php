@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\Public\CompanyProfileController;
@@ -6,6 +5,7 @@ use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\ItProjectController;
 use App\Http\Controllers\Public\NewsController;
+use App\Http\Controllers\Public\ProjectTechnologyController;
 use App\Http\Controllers\Public\PublicationController;
 use App\Http\Controllers\Public\SearchController;
 use Illuminate\Support\Facades\Route;
@@ -77,7 +77,7 @@ Route::name('company.')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| PUBLIKASI - BERITA
+| BERITA
 |--------------------------------------------------------------------------
 */
 
@@ -99,7 +99,7 @@ Route::prefix('berita')
 
 /*
 |--------------------------------------------------------------------------
-| PUBLIKASI DAN KAJIAN
+| PUBLIKASI RISET
 |--------------------------------------------------------------------------
 */
 
@@ -142,6 +142,28 @@ Route::prefix('project-it')
         Route::get(
             '/{slug}',
             [ItProjectController::class, 'show']
+        )->name('show');
+
+    });
+
+/*
+|--------------------------------------------------------------------------
+| PROJECT TEKNOLOGI
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('project-teknologi')
+    ->name('technology-projects.')
+    ->group(function () {
+
+        Route::get(
+            '/',
+            [ProjectTechnologyController::class, 'index']
+        )->name('index');
+
+        Route::get(
+            '/{slug}',
+            [ProjectTechnologyController::class, 'show']
         )->name('show');
 
     });
