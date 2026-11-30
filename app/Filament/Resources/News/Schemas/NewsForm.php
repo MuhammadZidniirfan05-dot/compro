@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\News\Schemas;
 
+use App\Filament\Shared\Schemas\SocialMediaPublishingForm;
+use App\Models\News;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
@@ -21,6 +23,8 @@ class NewsForm
         return $schema
             ->components([
 
+                // 1. INFORMASI BERITA
+
                 Section::make('Informasi Berita')
                     ->description('Masukkan informasi utama berita.')
                     ->schema([
@@ -37,7 +41,9 @@ class NewsForm
                                     ?string $old,
                                     ?string $state
                                 ): void {
-                                    $currentSlug = $get('slug') ?? '';
+
+                                    $currentSlug =
+                                        $get('slug') ?? '';
 
                                     if (
                                         blank($currentSlug) ||
@@ -96,8 +102,12 @@ class NewsForm
                     ])
                     ->columns(2),
 
+                // 2. PENGATURAN PUBLIKASI WEBSITE
+
                 Section::make('Publikasi')
-                    ->description('Atur status dan jadwal penayangan berita.')
+                    ->description(
+                        'Atur status dan jadwal penayangan berita.'
+                    )
                     ->schema([
 
                         Select::make('status')
@@ -122,8 +132,12 @@ class NewsForm
                     ])
                     ->columns(2),
 
+                // 3. SEARCH ENGINE OPTIMIZATION
+
                 Section::make('Optimasi Mesin Pencari (SEO)')
-                    ->description('Informasi untuk mesin pencari.')
+                    ->description(
+                        'Informasi untuk mesin pencari.'
+                    )
                     ->schema([
 
                         TextInput::make('seo_title')
@@ -147,6 +161,8 @@ class NewsForm
                     ->collapsible()
                     ->collapsed(),
 
+                // 4. PENULIS BERITA
+
                 Select::make('user_id')
                     ->label('Penulis')
                     ->relationship('author', 'name')
@@ -158,6 +174,12 @@ class NewsForm
                     ->helperText(
                         'Penulis otomatis mengikuti akun administrator yang sedang login.'
                     ),
+
+                // 5. PUBLIKASI MEDIA SOSIAL
+
+                SocialMediaPublishingForm::make(
+                    News::class
+                ),
 
             ]);
     }
