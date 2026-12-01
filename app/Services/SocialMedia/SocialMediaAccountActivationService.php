@@ -28,19 +28,14 @@ class SocialMediaAccountActivationService
 
         $this->validatePlatform($platform);
 
-        // Aktivasi dilakukan ketika sakelar utama
-        // publikasi masih dinonaktifkan.
+        $this->assertPublishingDisabled();
 
-        if (config('social_media.publishing.enabled')) {
-
-            throw new RuntimeException(
-                'Nonaktifkan publikasi otomatis sebelum mengaktifkan akun.'
-            );
-
-        }
+        // MENGAMBIL KONFIGURASI AKUN
 
         $account = SocialMediaAccount::query()
+
             ->where('platform', $platform)
+
             ->first();
 
         if ($account === null) {
@@ -48,90 +43,153 @@ class SocialMediaAccountActivationService
             throw new RuntimeException(
                 'Konfigurasi akun belum tersedia.'
             );
-
         }
 
         if (
             blank($account->access_token)
-            || blank($account->external_account_id)
+
+            || blank(
+                $account->external_account_id
+            )
         ) {
 
             throw new RuntimeException(
                 'Konfigurasi Account ID atau Access Token belum lengkap.'
             );
-
         }
 
-        if ($account->tokenHasExpired()) {
-
-            throw new RuntimeException(
-                'Access Token telah kedaluwarsa.'
-            );
-
-        }
-
-        // Verifikasi identitas akun menggunakan GET.
-        // Tidak membuat postingan.
+        // VERIFIKASI AKUN
+        //
+        // Hanya menggunakan request GET.
+        // Tidak mengirim postingan.
 
         $result = $this->verification
             ->verify($platform);
 
-        if (! ($result['success'] ?? false)) {
+        if (
+            ! ($result['success'] ?? false)
+
+            || ($result['verification_status'] ?? null)
+                !== 'valid'
+        ) {
 
             throw new RuntimeException(
                 'Koneksi akun belum berhasil diverifikasi.'
             );
-
         }
+
+        // AKTIVASI AKUN
 
         return DB::transaction(
             function () use (
                 $account,
-                $platform
+                $platform,
+                $result,
+                $user
             ): array {
 
+                $this->authorize($user);
+
+                $this->assertPublishingDisabled();
+
                 $current = SocialMediaAccount::query()
-                    ->whereKey($account->id)
+
+                    ->whereKey(
+                        $account->getKey()
+                    )
+
                     ->lockForUpdate()
+
                     ->firstOrFail();
 
-                // Memastikan konfigurasi tidak berubah
-                // selama proses verifikasi.
+                // Memastikan konfigurasi
+                // tidak berubah setelah verifikasi.
 
                 if (
-                    $current->external_account_id
-                        !== $account->external_account_id
-                    || $current->getRawOriginal('access_token')
-                        !== $account->getRawOriginal('access_token')
+                    $current->platform !== $platform
+
+                    || (string) $current->external_account_id
+
+                        !== (string) $account->external_account_id
+
+                    || $current->getRawOriginal(
+                        'access_token'
+                    )
+
+                        !== $account->getRawOriginal(
+                            'access_token'
+                        )
+
+                    || $current->is_active
+                        !== $account->is_active
                 ) {
 
                     throw new RuntimeException(
                         'Konfigurasi akun berubah. Lakukan verifikasi ulang.'
                     );
-
                 }
 
+                // Memastikan hasil verifikasi
+                // merupakan hasil terbaru.
+
                 if (
-                    $current->connected_at === null
-                    || blank($current->access_token)
-                    || $current->tokenHasExpired()
+                    $current->last_verification_at
+                        ?->toIso8601String()
+
+                        !== ($result['last_verification_at'] ?? null)
+
+                    || $current->connected_at
+                        ?->toIso8601String()
+
+                        !== ($result['connected_at'] ?? null)
                 ) {
 
                     throw new RuntimeException(
-                        'Akun belum memenuhi persyaratan aktivasi.'
+                        'Hasil verifikasi akun berubah. Lakukan verifikasi ulang.'
                     );
-
                 }
 
-                if (config(
-                    'social_media.publishing.enabled'
-                )) {
+                // PERIKSA SELURUH TOKEN LIFECYCLE
+                //
+                // Tidak mensyaratkan is_active
+                // karena akun baru akan diaktifkan.
+
+                if (
+                    ! $current->hasValidVerification()
+                ) {
 
                     throw new RuntimeException(
-                        'Publikasi otomatis harus dinonaktifkan.'
+                        'Akun belum memenuhi persyaratan Token Lifecycle.'
                     );
-
                 }
+
+                // Periksa kembali identitas akun.
+
+                $expectedId = match ($platform) {
+
+                    'facebook' => config(
+                        'social_media.meta.facebook.page_id'
+                    ),
+
+                    'instagram' => config(
+                        'social_media.meta.instagram.account_id'
+                    ),
+                };
+
+                if (
+                    blank($expectedId)
+
+                    || (string) $expectedId
+
+                        !== (string) $current->external_account_id
+                ) {
+
+                    throw new RuntimeException(
+                        'Identitas akun tidak sesuai konfigurasi BATANI.'
+                    );
+                }
+
+                // AKTIFKAN AKUN
 
                 $current->forceFill([
 
@@ -139,16 +197,32 @@ class SocialMediaAccountActivationService
 
                 ])->save();
 
+                // Memastikan akun memenuhi
+                // pemeriksaan kesiapan Model.
+
+                if (! $current->isConfigured()) {
+
+                    throw new RuntimeException(
+                        'Akun belum siap digunakan untuk publikasi.'
+                    );
+                }
+
                 return [
 
-                    'platform' => $platform,
+                    'platform' =>
+                        $platform,
 
-                    'name' => $current->name,
+                    'name' =>
+                        $current->name,
 
-                    'is_active' => true,
+                    'is_active' =>
+                        true,
+
+                    'verification_status' =>
+                        $current->verification_status,
 
                     'message' =>
-                        'Akun berhasil diaktifkan. Pengiriman eksternal tetap mengikuti sakelar utama publikasi.',
+                        'Akun berhasil diaktifkan dan terverifikasi. Pengiriman eksternal tetap mengikuti sakelar utama publikasi.',
 
                 ];
             }
@@ -169,12 +243,21 @@ class SocialMediaAccountActivationService
 
         return DB::transaction(
             function () use (
-                $platform
+                $platform,
+                $user
             ): array {
 
+                $this->authorize($user);
+
                 $account = SocialMediaAccount::query()
-                    ->where('platform', $platform)
+
+                    ->where(
+                        'platform',
+                        $platform
+                    )
+
                     ->lockForUpdate()
+
                     ->first();
 
                 if ($account === null) {
@@ -182,32 +265,63 @@ class SocialMediaAccountActivationService
                     throw new RuntimeException(
                         'Konfigurasi akun belum tersedia.'
                     );
-
                 }
 
-                // Tidak menghapus token maupun
-                // riwayat publikasi.
+                // Nonaktifkan akun dan batalkan
+                // kelayakan verifikasi sebelumnya.
+                //
+                // Access Token dan riwayat publikasi
+                // tetap dipertahankan.
 
                 $account->forceFill([
 
                     'is_active' => false,
 
+                    'verification_status' =>
+                        'pending',
+
+                    'connected_at' =>
+                        null,
+
                 ])->save();
 
                 return [
 
-                    'platform' => $platform,
+                    'platform' =>
+                        $platform,
 
-                    'name' => $account->name,
+                    'name' =>
+                        $account->name,
 
-                    'is_active' => false,
+                    'is_active' =>
+                        false,
+
+                    'verification_status' =>
+                        'pending',
 
                     'message' =>
-                        'Akun berhasil dinonaktifkan. Distribusi baru tidak akan diproses melalui akun ini.',
+                        'Akun berhasil dinonaktifkan. Distribusi baru dihentikan dan aktivasi kembali membutuhkan verifikasi ulang.',
 
                 ];
             }
         );
+    }
+
+    /**
+     * Memastikan sakelar utama publikasi
+     * masih dinonaktifkan.
+     */
+    private function assertPublishingDisabled(): void
+    {
+        if (config(
+            'social_media.publishing.enabled',
+            false
+        )) {
+
+            throw new RuntimeException(
+                'Nonaktifkan publikasi otomatis sebelum mengaktifkan akun.'
+            );
+        }
     }
 
     /**
@@ -225,21 +339,23 @@ class SocialMediaAccountActivationService
             throw new RuntimeException(
                 'Platform media sosial tidak didukung.'
             );
-
         }
     }
 
     /**
-     * Membatasi pengelolaan akun
-     * kepada administrator berwenang.
+     * Membatasi pengelolaan akun kepada
+     * administrator berwenang.
      */
     private function authorize(
         User $user
     ): void {
 
         Gate::forUser($user)->authorize(
+
             'viewAny',
+
             SiteSetting::class
+
         );
     }
 }

@@ -9,12 +9,13 @@ use App\Models\ProjectTechnology;
 use App\Models\SocialMediaPublication;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 
 trait HasSocialMediaPublications
 {
     /**
-     * Relasi dengan distribusi media sosial.
+     * Relasi distribusi media sosial.
      */
     public function socialMediaPublications(): MorphMany
     {
@@ -25,15 +26,264 @@ trait HasSocialMediaPublications
     }
 
     /**
-     * Mendapatkan jenis konten publikasi.
+     * Melindungi penyimpanan konten yang sudah ada.
+     */
+    public function save(array $options = []): bool
+    {
+        // Konten baru belum mempunyai distribusi.
+        if (! $this->exists) {
+            return parent::save($options);
+        }
+
+        return $this->getConnection()->transaction(
+            function () use ($options): bool {
+
+                // Mengunci konten sumber terlebih dahulu.
+                $source = $this->newModelQuery()
+                    ->whereKey($this->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                // Memeriksa apakah konten sedang dikirim.
+                $source->assertSocialMediaEditable();
+
+                // Statistik kunjungan bukan perubahan substansi.
+                $changedFields = array_diff(
+                    array_keys($this->getDirty()),
+                    [
+                        'views_count',
+                        'downloads_count',
+                        'updated_at',
+                    ]
+                );
+
+                $saved = parent::save($options);
+
+                if ($saved && ! empty($changedFields)) {
+
+                    // Distribusi lama harus ditinjau kembali.
+                    $source->invalidatePendingSocialMedia();
+
+                }
+
+                return $saved;
+            }
+        );
+    }
+
+    /**
+     * Melindungi penghapusan konten.
+     */
+    public function delete(): ?bool
+    {
+        if (! $this->exists) {
+            return parent::delete();
+        }
+
+        return $this->getConnection()->transaction(
+            function (): ?bool {
+
+                // Urutan penguncian sama dengan worker.
+                $source = $this->newModelQuery()
+                    ->whereKey($this->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $source->assertSocialMediaDeletable();
+
+                $deleted = parent::delete();
+
+                if ($deleted) {
+
+                    // Batalkan distribusi yang belum dikirim.
+                    $source->cancelPendingSocialMedia();
+
+                }
+
+                return $deleted;
+            }
+        );
+    }
+
+    /**
+     * Memeriksa apakah konten sedang dikirim.
+     */
+    public function hasActiveSocialMediaPublishing(): bool
+    {
+        return $this->socialMediaPublications()
+            ->where('status', 'publishing')
+            ->exists();
+    }
+
+    /**
+     * Menolak perubahan konten selama pengiriman.
+     *
+     * Dipanggil di dalam transaksi yang telah
+     * mengunci konten sumber.
+     */
+    public function assertSocialMediaEditable(): void
+    {
+        $publishing = $this->socialMediaPublications()
+            ->where('status', 'publishing')
+            ->lockForUpdate()
+            ->first(['id']);
+
+        if ($publishing !== null) {
+
+            throw ValidationException::withMessages([
+                'data.title' =>
+                    'Konten sedang dikirim ke media sosial. Tunggu hingga proses pengiriman selesai sebelum mengedit.',
+            ]);
+
+        }
+    }
+
+    /**
+     * Menolak penghapusan ketika pengiriman
+     * berlangsung atau hasilnya belum dipastikan.
+     */
+    public function assertSocialMediaDeletable(): void
+    {
+        $blocked = $this->socialMediaPublications()
+            ->whereIn('status', [
+                'publishing',
+                'uncertain',
+            ])
+            ->lockForUpdate()
+            ->first(['id', 'status']);
+
+        if ($blocked !== null) {
+
+            $message = $blocked->status === 'uncertain'
+                ? 'Hasil pengiriman belum dipastikan. Lakukan verifikasi sebelum menghapus konten.'
+                : 'Konten sedang dikirim ke media sosial dan belum dapat dihapus.';
+
+            throw ValidationException::withMessages([
+                'data.title' => $message,
+            ]);
+
+        }
+    }
+
+    /**
+     * Membatalkan persetujuan lama setelah
+     * substansi konten berubah.
+     */
+    private function invalidatePendingSocialMedia(): void
+    {
+        $publications = $this->socialMediaPublications()
+            ->whereIn('status', [
+                'scheduled',
+                'queued',
+            ])
+            ->whereNull('external_post_id')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($publications as $publication) {
+
+            $publication->forceFill([
+                'status' => 'draft',
+                'approved_by' => null,
+                'approved_at' => null,
+                'content_fingerprint' => null,
+                'external_container_id' => null,
+                'container_fingerprint' => null,
+                'scheduled_at' => null,
+                'queued_at' => null,
+                'processing_started_at' => null,
+                'next_retry_at' => null,
+                'last_error_code' => null,
+                'last_error_message' => null,
+            ])->save();
+
+            $publication->logs()->create([
+                'platform' =>
+                    $publication->account?->platform
+                    ?? 'unknown',
+
+                'action' => 'cancel',
+
+                'status' => 'success',
+
+                'attempt_number' =>
+                    $publication->attempt_count,
+
+                'message' =>
+                    'Persetujuan sebelumnya dibatalkan karena substansi konten berubah. Distribusi dikembalikan ke Draft.',
+            ]);
+        }
+    }
+
+    /**
+     * Membatalkan distribusi ketika konten
+     * website dihapus.
+     *
+     * Riwayat posting yang telah terbit dipertahankan.
+     */
+    private function cancelPendingSocialMedia(): void
+    {
+        $publications = $this->socialMediaPublications()
+            ->whereIn('status', [
+                'draft',
+                'scheduled',
+                'queued',
+            ])
+            ->whereNull('external_post_id')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($publications as $publication) {
+
+            $publication->forceFill([
+                'status' => 'cancelled',
+                'approved_by' => null,
+                'approved_at' => null,
+                'content_fingerprint' => null,
+                'external_container_id' => null,
+                'container_fingerprint' => null,
+                'scheduled_at' => null,
+                'queued_at' => null,
+                'processing_started_at' => null,
+                'next_retry_at' => null,
+            ])->save();
+
+            $publication->logs()->create([
+                'platform' =>
+                    $publication->account?->platform
+                    ?? 'unknown',
+
+                'action' => 'cancel',
+
+                'status' => 'success',
+
+                'attempt_number' =>
+                    $publication->attempt_count,
+
+                'message' =>
+                    'Distribusi dibatalkan karena sumber konten website telah dihapus.',
+            ]);
+        }
+    }
+
+    /**
+     * Mendapatkan jenis sumber publikasi.
      */
     public function getSocialMediaContentType(): string
     {
         return match (true) {
-            $this instanceof News => 'news',
-            $this instanceof Publication => 'publication',
-            $this instanceof ItProject => 'it_project',
-            $this instanceof ProjectTechnology => 'technology_project',
+
+            $this instanceof News =>
+                'news',
+
+            $this instanceof Publication =>
+                'publication',
+
+            $this instanceof ItProject =>
+                'it_project',
+
+            $this instanceof ProjectTechnology =>
+                'technology_project',
 
             default => throw new LogicException(
                 'Jenis konten tidak didukung.'
@@ -42,20 +292,27 @@ trait HasSocialMediaPublications
     }
 
     /**
-     * Mendapatkan label jenis publikasi.
+     * Mendapatkan label pilar publikasi.
      */
     public function getSocialMediaContentLabel(): string
     {
-        return match ($this->getSocialMediaContentType()) {
+        return match (
+            $this->getSocialMediaContentType()
+        ) {
+
             'news' => 'Berita',
+
             'publication' => 'Publikasi Riset',
+
             'it_project' => 'Project IT',
-            'technology_project' => 'Project Teknologi',
+
+            'technology_project' =>
+                'Project Teknologi',
         };
     }
 
     /**
-     * Mendapatkan judul sumber konten.
+     * Mendapatkan judul sumber caption.
      */
     public function getSocialMediaTitle(): string
     {
@@ -65,11 +322,12 @@ trait HasSocialMediaPublications
     }
 
     /**
-     * Mendapatkan ringkasan konten.
+     * Mendapatkan ringkasan publikasi.
      */
     public function getSocialMediaSummary(): string
     {
         $content = match (true) {
+
             $this instanceof News =>
                 $this->excerpt ?: $this->content,
 
@@ -94,11 +352,12 @@ trait HasSocialMediaPublications
     }
 
     /**
-     * Mendapatkan isi konten untuk generator caption.
+     * Mendapatkan substansi publikasi untuk AI.
      */
     public function getSocialMediaContent(): string
     {
         $content = match (true) {
+
             $this instanceof News =>
                 $this->content ?: $this->excerpt,
 
@@ -129,6 +388,7 @@ trait HasSocialMediaPublications
     public function getSocialMediaImagePath(): ?string
     {
         $path = match (true) {
+
             $this instanceof News =>
                 $this->featured_image,
 
@@ -150,23 +410,30 @@ trait HasSocialMediaPublications
     }
 
     /**
-     * Mendapatkan nama route halaman detail.
+     * Mendapatkan nama route detail publikasi.
      */
     public function getSocialMediaRouteName(): string
     {
-        return match ($this->getSocialMediaContentType()) {
-            'news' => 'news.show',
+        return match (
+            $this->getSocialMediaContentType()
+        ) {
 
-            'publication' => 'publications.show',
+            'news' =>
+                'news.show',
 
-            'it_project' => 'projects.show',
+            'publication' =>
+                'publications.show',
 
-            'technology_project' => 'technology-projects.show',
+            'it_project' =>
+                'projects.show',
+
+            'technology_project' =>
+                'technology-projects.show',
         };
     }
 
     /**
-     * Mendapatkan path halaman detail website.
+     * Mendapatkan path detail publikasi website.
      */
     public function getSocialMediaSourcePath(): string
     {
@@ -180,8 +447,7 @@ trait HasSocialMediaPublications
     }
 
     /**
-     * Memeriksa apakah konten sudah dapat
-     * ditampilkan pada website publik.
+     * Memeriksa status publikasi website.
      */
     public function isPublishedOnWebsite(): bool
     {
@@ -202,6 +468,7 @@ trait HasSocialMediaPublications
     protected function normalizeSocialMediaText(
         ?string $content
     ): string {
+
         if (blank($content)) {
             return '';
         }

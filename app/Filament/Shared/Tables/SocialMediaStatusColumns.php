@@ -2,6 +2,7 @@
 
 namespace App\Filament\Shared\Tables;
 
+use App\Filament\Shared\Actions\SocialMediaReconciliationAction;
 use App\Models\SocialMediaAccount;
 use App\Models\SocialMediaPublication;
 use App\Models\User;
@@ -47,11 +48,15 @@ class SocialMediaStatusColumns
     ];
 
     /**
-     * Menambahkan indikator dan pengelolaan distribusi.
+     * Menambahkan indikator dan pengelolaan
+     * distribusi pada tabel CMS.
      */
     public static function configure(
         Table $table
     ): Table {
+
+        // Eager loading tanpa Access Token
+        // dan caption publikasi.
 
         $table->modifyQueryUsing(
             fn (Builder $query): Builder =>
@@ -64,7 +69,8 @@ class SocialMediaStatusColumns
                 ])
         );
 
-        // Menyesuaikan kolom website yang sudah ada.
+        // Menyesuaikan indikator website
+        // yang sudah tersedia.
 
         $websiteColumn =
             $table->getColumns()['status'] ?? null;
@@ -72,12 +78,16 @@ class SocialMediaStatusColumns
         if ($websiteColumn instanceof TextColumn) {
 
             $websiteColumn
+
                 ->label('Website')
+
                 ->badge()
+
                 ->formatStateUsing(
                     fn (Model $record): string =>
                         self::websiteLabel($record)
                 )
+
                 ->color(
                     fn (Model $record): string =>
                         self::websiteColor($record)
@@ -85,7 +95,8 @@ class SocialMediaStatusColumns
 
         }
 
-        // Mempertahankan kolom dan action sebelumnya.
+        // Menambahkan kolom tanpa menghapus
+        // konfigurasi tabel sebelumnya.
 
         return $table->pushColumns([
 
@@ -101,11 +112,13 @@ class SocialMediaStatusColumns
 
             self::managementColumn(),
 
+            self::reconciliationColumn(),
+
         ]);
     }
 
     /**
-     * Membuat indikator status media sosial.
+     * Membuat indikator distribusi setiap platform.
      */
     private static function platformColumn(
         string $platform,
@@ -175,8 +188,7 @@ class SocialMediaStatusColumns
             )
 
             ->tooltip(
-                fn (): string =>
-                    'Klik untuk melihat riwayat distribusi '
+                'Klik untuk melihat riwayat distribusi '
                     . $label
             )
 
@@ -217,7 +229,8 @@ class SocialMediaStatusColumns
                     Model $record
                 ) use ($platform): View {
 
-                    $user = self::authenticatedUser();
+                    $user =
+                        self::authenticatedUser();
 
                     Gate::forUser($user)->authorize(
                         'view',
@@ -249,7 +262,7 @@ class SocialMediaStatusColumns
     }
 
     /**
-     * Membuat kolom tindakan distribusi.
+     * Membuat kolom pengelolaan distribusi.
      */
     private static function managementColumn(): TextColumn
     {
@@ -279,7 +292,7 @@ class SocialMediaStatusColumns
     }
 
     /**
-     * Action untuk mengelola distribusi.
+     * Action pembatalan dan persiapan retry.
      */
     private static function managementAction(): Action
     {
@@ -302,15 +315,21 @@ class SocialMediaStatusColumns
             ->schema([
 
                 Select::make('platform')
+
                     ->label('Platform')
+
                     ->options(
                         SocialMediaAccount::PLATFORMS
                     )
+
                     ->required()
+
                     ->native(false),
 
                 Select::make('operation')
+
                     ->label('Tindakan')
+
                     ->options([
 
                         'prepare_retry' =>
@@ -320,10 +339,13 @@ class SocialMediaStatusColumns
                             'Batalkan Distribusi',
 
                     ])
+
                     ->required()
+
                     ->native(false)
+
                     ->helperText(
-                        'Pengiriman ulang hanya dapat disiapkan jika kegagalan diketahui aman. Status Perlu Verifikasi tidak dapat dikirim ulang.'
+                        'Pengiriman ulang hanya dapat disiapkan untuk kegagalan yang aman. Status Perlu Verifikasi harus diselesaikan melalui rekonsiliasi.'
                     ),
 
             ])
@@ -338,7 +360,8 @@ class SocialMediaStatusColumns
                     array $data
                 ): void {
 
-                    $user = self::authenticatedUser();
+                    $user =
+                        self::authenticatedUser();
 
                     Gate::forUser($user)->authorize(
                         'update',
@@ -369,42 +392,59 @@ class SocialMediaStatusColumns
                         $message = app(
                             SocialMediaPublicationRecoveryService::class
                         )->manage(
+
                             $record,
+
                             $validated['platform'],
+
                             $validated['operation'],
+
                             $user
+
                         );
 
                         Notification::make()
+
                             ->title(
                                 'Distribusi berhasil diperbarui'
                             )
+
                             ->body($message)
+
                             ->success()
+
                             ->send();
 
                     } catch (DomainException $exception) {
 
                         Notification::make()
+
                             ->title(
                                 'Tindakan tidak dapat dilakukan'
                             )
+
                             ->body(
                                 $exception->getMessage()
                             )
+
                             ->warning()
+
                             ->send();
 
                     } catch (Throwable $exception) {
 
                         Notification::make()
+
                             ->title(
                                 'Distribusi belum berhasil diperbarui'
                             )
+
                             ->body(
                                 'Periksa konfigurasi database dan status distribusi.'
                             )
+
                             ->danger()
+
                             ->send();
 
                     }
@@ -413,7 +453,92 @@ class SocialMediaStatusColumns
     }
 
     /**
-     * Memastikan pengguna sudah terautentikasi.
+     * Membuat kolom rekonsiliasi publikasi.
+     */
+    private static function reconciliationColumn(): TextColumn
+    {
+        return TextColumn::make(
+            'social_publication_reconciliation'
+        )
+
+            ->label('Rekonsiliasi')
+
+            ->state(
+                function (Model $record): string {
+
+                    if (
+                        ! SocialMediaReconciliationAction::canAccess(
+                            $record
+                        )
+                    ) {
+
+                        return '—';
+
+                    }
+
+                    if (
+                        ! SocialMediaReconciliationAction::hasUncertainPublication(
+                            $record
+                        )
+                    ) {
+
+                        return '—';
+
+                    }
+
+                    return 'Verifikasi';
+                }
+            )
+
+            ->color(
+                fn (string $state): string =>
+                    $state === 'Verifikasi'
+                        ? 'warning'
+                        : 'gray'
+            )
+
+            ->icon(
+                fn (string $state): ?string =>
+                    $state === 'Verifikasi'
+
+                        ? 'heroicon-o-magnifying-glass-circle'
+
+                        : null
+            )
+
+            ->disabledClick(
+                fn (Model $record): bool =>
+
+                    ! SocialMediaReconciliationAction::canAccess(
+                        $record
+                    )
+
+                    || ! SocialMediaReconciliationAction::hasUncertainPublication(
+                        $record
+                    )
+            )
+
+            ->tooltip(
+                fn (Model $record): string =>
+
+                    SocialMediaReconciliationAction::hasUncertainPublication(
+                        $record
+                    )
+
+                        ? 'Periksa posting yang hasil pengirimannya belum dapat dipastikan.'
+
+                        : 'Tidak ada distribusi yang memerlukan rekonsiliasi.'
+            )
+
+            ->action(
+                SocialMediaReconciliationAction::make()
+            )
+
+            ->toggleable();
+    }
+
+    /**
+     * Memastikan administrator terautentikasi.
      */
     private static function authenticatedUser(): User
     {
@@ -436,7 +561,9 @@ class SocialMediaStatusColumns
     ): ?SocialMediaPublication {
 
         return $record
+
             ->socialMediaPublications
+
             ->first(
                 fn (
                     SocialMediaPublication $publication
@@ -476,6 +603,7 @@ class SocialMediaStatusColumns
 
         if (
             $record->published_at !== null
+
             && $record->published_at->isFuture()
         ) {
 
@@ -487,7 +615,7 @@ class SocialMediaStatusColumns
     }
 
     /**
-     * Label status website.
+     * Mendapatkan label status website.
      */
     private static function websiteLabel(
         Model $record
@@ -507,7 +635,7 @@ class SocialMediaStatusColumns
     }
 
     /**
-     * Warna status website.
+     * Mendapatkan warna status website.
      */
     private static function websiteColor(
         Model $record

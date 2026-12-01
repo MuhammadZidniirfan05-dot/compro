@@ -11,14 +11,29 @@ use App\Models\SocialMediaPublication;
 
 class PublishingMediaService
 {
+    private const ALLOWED_MODELS = [
+
+        News::class,
+
+        Publication::class,
+
+        ItProject::class,
+
+        ProjectTechnology::class,
+
+    ];
+
     public function __construct(
         private readonly SocialMediaPublicationManager $manager,
-        private readonly SocialMediaImageService $images
+
+        private readonly SocialMediaImageService $images,
+
+        private readonly SocialMediaRuntimeSafetyService $safety
     ) {
     }
 
     /**
-     * Memastikan distribusi memenuhi
+     * Memastikan distribusi memenuhi seluruh
      * persyaratan pengiriman media sosial.
      */
     public function assertReady(
@@ -26,231 +41,7 @@ class PublishingMediaService
         string $platform
     ): SocialMediaAccount {
 
-        // SAKELAR UTAMA PUBLIKASI
-
-        if (! config(
-            'social_media.publishing.enabled'
-        )) {
-
-            throw new MetaApiException(
-                'publishing_disabled',
-                'Publikasi media sosial belum diaktifkan.'
-            );
-
-        }
-
-        // VALIDASI STATUS DISTRIBUSI
-
-        if (
-            ! $publication->exists
-            || $publication->status !== 'publishing'
-            || $publication->approved_at === null
-            || $publication->approved_by === null
-            || filled($publication->external_post_id)
-            || $publication->scheduled_at === null
-            || $publication->scheduled_at->isFuture()
-        ) {
-
-            throw new MetaApiException(
-                'publication_not_ready',
-                'Distribusi belum memenuhi persyaratan publikasi.'
-            );
-
-        }
-
-        // VALIDASI AKUN MEDIA SOSIAL
-
-        $account = $publication
-            ->account()
-            ->first();
-
-        if (
-            $account === null
-            || $account->platform !== $platform
-            || ! $account->isConfigured()
-        ) {
-
-            throw new MetaApiException(
-                'account_not_ready',
-                'Akun tujuan belum siap digunakan.'
-            );
-
-        }
-
-        $expectedAccountId = match ($platform) {
-
-            'facebook' => config(
-                'social_media.meta.facebook.page_id'
-            ),
-
-            'instagram' => config(
-                'social_media.meta.instagram.account_id'
-            ),
-
-            default => null,
-
-        };
-
-        if (
-            blank($expectedAccountId)
-            || (string) $account->external_account_id
-                !== (string) $expectedAccountId
-        ) {
-
-            throw new MetaApiException(
-                'account_mismatch',
-                'Identitas akun tujuan tidak sesuai.'
-            );
-
-        }
-
-        // VALIDASI SUMBER KONTEN
-
-        $allowedModels = [
-
-            News::class,
-
-            Publication::class,
-
-            ItProject::class,
-
-            ProjectTechnology::class,
-
-        ];
-
-        if (! in_array(
-            $publication->publishable_type,
-            $allowedModels,
-            true
-        )) {
-
-            throw new MetaApiException(
-                'invalid_content_type',
-                'Jenis sumber publikasi tidak didukung.'
-            );
-
-        }
-
-        $content = $publication
-            ->publishable()
-            ->first();
-
-        if (
-            $content === null
-            || ! $content->isPublishedOnWebsite()
-        ) {
-
-            throw new MetaApiException(
-                'website_not_published',
-                'Konten belum tersedia pada website publik.'
-            );
-
-        }
-
-        // VALIDASI PERSETUJUAN KONTEN
-
-        $fingerprint = $this->manager
-            ->fingerprint(
-                $content,
-                $publication,
-                $account
-            );
-
-        if (
-            blank($publication->content_fingerprint)
-            || ! hash_equals(
-                $publication->content_fingerprint,
-                $fingerprint
-            )
-        ) {
-
-            throw new MetaApiException(
-                'approval_outdated',
-                'Konten berubah setelah persetujuan.'
-            );
-
-        }
-
-        // VALIDASI GAMBAR SUMBER
-
-        if (
-            $publication->media_path
-                !== $content->getSocialMediaImagePath()
-        ) {
-
-            throw new MetaApiException(
-                'media_mismatch',
-                'Gambar tidak sesuai dengan sumber publikasi.'
-            );
-
-        }
-
-        if (
-            $platform === 'instagram'
-            && blank($publication->media_path)
-        ) {
-
-            throw new MetaApiException(
-                'instagram_image_required',
-                'Publikasi Instagram membutuhkan gambar utama.'
-            );
-
-        }
-
-        // VALIDASI URL SUMBER
-
-        $expectedUrl = $this->publicBaseUrl()
-            . '/'
-            . ltrim(
-                $content->getSocialMediaSourcePath(),
-                '/'
-            );
-
-        if (
-            $publication->source_url
-                !== $expectedUrl
-        ) {
-
-            throw new MetaApiException(
-                'source_url_changed',
-                'URL publikasi berubah dan harus ditinjau kembali.'
-            );
-
-        }
-
-        // VALIDASI CAPTION
-
-        $caption = trim(
-            (string) $publication->caption
-        );
-
-        $maxLength = $platform === 'instagram'
-            ? 2200
-            : 4000;
-
-        if (
-            blank($caption)
-            || mb_strlen($caption) > $maxLength
-        ) {
-
-            throw new MetaApiException(
-                'invalid_caption',
-                'Caption kosong atau melebihi batas panjang.'
-            );
-
-        }
-
-        return $account;
-    }
-
-    /**
-     * Menghasilkan URL gambar JPEG yang sudah
-     * disesuaikan untuk Facebook atau Instagram.
-     */
-    public function imageUrl(
-        SocialMediaPublication $publication,
-        string $platform
-    ): string {
+        // 1. VALIDASI PLATFORM
 
         if (! in_array(
             $platform,
@@ -262,23 +53,207 @@ class PublishingMediaService
                 'unsupported_platform',
                 'Platform media sosial tidak didukung.'
             );
-
         }
 
-        // Periksa kembali sebelum memproses gambar.
+        // 2. MASTER PUBLISHING SWITCH
+
+        $this->safety
+            ->assertPublishingEnabled();
+
+        // 3. KONDISI DISTRIBUSI TERBARU
+
+        $current = $this->safety
+            ->assertCurrentPublication(
+                $publication
+            );
+
+        // 4. VALIDASI AKUN TUJUAN
+
+        $account = $current
+            ->account()
+            ->first();
+
+        if ($account === null) {
+
+            throw new MetaApiException(
+                'account_not_ready',
+                'Akun tujuan tidak ditemukan.'
+            );
+        }
+
+        $this->safety
+            ->assertAccountReady(
+                $account,
+                $platform
+            );
+
+        // 5. VALIDASI MODEL SUMBER
+
+        if (! in_array(
+            $current->publishable_type,
+            self::ALLOWED_MODELS,
+            true
+        )) {
+
+            throw new MetaApiException(
+                'invalid_content_type',
+                'Jenis sumber publikasi tidak didukung.'
+            );
+        }
+
+        // 6. VALIDASI STATUS WEBSITE
+
+        $content = $current
+            ->publishable()
+            ->first();
+
+        if (
+            $content === null
+
+            || ! $content->isPublishedOnWebsite()
+        ) {
+
+            throw new MetaApiException(
+                'website_not_published',
+                'Konten belum tersedia pada website publik.'
+            );
+        }
+
+        // 7. VALIDASI PERSETUJUAN ADMINISTRATOR
+
+        $this->safety
+            ->assertApprovalReady(
+                $current,
+                $content
+            );
+
+        // 8. VALIDASI INTEGRITAS KONTEN DAN GAMBAR
+
+        $fingerprint = $this->manager
+            ->fingerprint(
+                $content,
+                $current,
+                $account
+            );
+
+        if (
+            blank(
+                $current->content_fingerprint
+            )
+
+            || ! hash_equals(
+                $current->content_fingerprint,
+                $fingerprint
+            )
+        ) {
+
+            throw new MetaApiException(
+                'approval_outdated',
+                'Konten atau gambar berubah setelah persetujuan.'
+            );
+        }
+
+        // 9. VALIDASI GAMBAR SUMBER
+
+        if (
+            $current->media_path
+                !== $content->getSocialMediaImagePath()
+        ) {
+
+            throw new MetaApiException(
+                'media_mismatch',
+                'Gambar tidak sesuai dengan sumber publikasi.'
+            );
+        }
+
+        if (
+            $platform === 'instagram'
+
+            && blank($current->media_path)
+        ) {
+
+            throw new MetaApiException(
+                'instagram_image_required',
+                'Publikasi Instagram membutuhkan gambar utama.'
+            );
+        }
+
+        // 10. VALIDASI URL SUMBER
+
+        $expectedUrl = $this->publicBaseUrl()
+
+            . '/'
+
+            . ltrim(
+
+                $content->getSocialMediaSourcePath(),
+
+                '/'
+
+            );
+
+        if (
+            $current->source_url
+                !== $expectedUrl
+        ) {
+
+            throw new MetaApiException(
+                'source_url_changed',
+                'URL publikasi berubah dan harus ditinjau kembali.'
+            );
+        }
+
+        // 11. VALIDASI CAPTION
+
+        $caption = trim(
+            (string) $current->caption
+        );
+
+        $maxLength = $platform === 'instagram'
+            ? 2200
+            : 4000;
+
+        if (
+            blank($caption)
+
+            || mb_strlen($caption) > $maxLength
+        ) {
+
+            throw new MetaApiException(
+                'invalid_caption',
+                'Caption kosong atau melebihi batas panjang.'
+            );
+        }
+
+        // Seluruh pemeriksaan terpenuhi.
+
+        return $account;
+    }
+
+    /**
+     * Menghasilkan URL gambar JPEG yang telah
+     * disesuaikan untuk Facebook atau Instagram.
+     */
+    public function imageUrl(
+        SocialMediaPublication $publication,
+        string $platform
+    ): string {
+
+        // Periksa kondisi sebelum pengolahan gambar.
 
         $this->assertReady(
             $publication,
             $platform
         );
 
-        if ($publication->media_type !== 'image') {
+        if (
+            $publication->media_type !== 'image'
+        ) {
 
             throw new MetaApiException(
                 'unsupported_media',
                 'Versi awal hanya mendukung publikasi gambar.'
             );
-
         }
 
         $sourcePath = (string)
@@ -290,7 +265,6 @@ class PublishingMediaService
                 'missing_media',
                 'Gambar utama publikasi belum tersedia.'
             );
-
         }
 
         // KONVERSI OTOMATIS GAMBAR
@@ -300,17 +274,40 @@ class PublishingMediaService
                 $sourcePath
             );
 
-        // URL HASIL KONVERSI
-        //
-        // Gambar asli tetap tersimpan pada CMS.
-        // Meta menerima gambar JPEG hasil konversi.
+        // Pastikan hasil konversi berada
+        // pada direktori yang telah ditentukan.
+
+        if (! preg_match(
+            '~^social-media/generated/[a-f0-9]{64}\.jpg$~D',
+            $generatedPath
+        )) {
+
+            throw new MetaApiException(
+                'image_storage_failed',
+                'Lokasi gambar hasil konversi tidak valid.'
+            );
+        }
+
+        // Periksa kembali kesiapan distribusi
+        // setelah proses konversi gambar.
+
+        $this->assertReady(
+            $publication,
+            $platform
+        );
+
+        // Menghasilkan URL gambar publik.
 
         return $this->publicBaseUrl()
+
             . '/storage/'
+
             . implode(
                 '/',
+
                 array_map(
                     'rawurlencode',
+
                     explode(
                         '/',
                         $generatedPath
@@ -320,8 +317,8 @@ class PublishingMediaService
     }
 
     /**
-     * Memastikan konfigurasi website menggunakan
-     * domain HTTPS yang layak untuk akses publik.
+     * Memastikan website menggunakan
+     * domain HTTPS yang layak diakses publik.
      */
     private function publicBaseUrl(): string
     {
@@ -338,32 +335,46 @@ class PublishingMediaService
         );
 
         if (
+
             ! filter_var(
                 $url,
                 FILTER_VALIDATE_URL
             )
+
             || parse_url(
                 $url,
                 PHP_URL_SCHEME
             ) !== 'https'
+
             || blank($host)
+
             || ! str_contains($host, '.')
+
             || filter_var(
                 $host,
                 FILTER_VALIDATE_IP
             )
+
             || preg_match(
                 '/(^localhost$|\.(test|local|localhost|invalid|example|internal)$)/',
                 $host
             )
+
             || parse_url(
                 $url,
                 PHP_URL_USER
             ) !== null
+
+            || parse_url(
+                $url,
+                PHP_URL_PASS
+            ) !== null
+
             || parse_url(
                 $url,
                 PHP_URL_QUERY
             ) !== null
+
             || parse_url(
                 $url,
                 PHP_URL_FRAGMENT
@@ -374,7 +385,6 @@ class PublishingMediaService
                 'public_url_required',
                 'Publikasi membutuhkan domain HTTPS publik.'
             );
-
         }
 
         return $url;

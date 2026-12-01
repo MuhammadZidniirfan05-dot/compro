@@ -2,6 +2,10 @@
 
 namespace App\Services\SocialMedia;
 
+use App\Models\ItProject;
+use App\Models\News;
+use App\Models\ProjectTechnology;
+use App\Models\Publication;
 use App\Models\SocialMediaPublication;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -10,6 +14,13 @@ use Throwable;
 class SocialMediaPublishingService
 {
     private const MAX_CONTAINER_ATTEMPTS = 6;
+
+    private const ALLOWED_MODELS = [
+        News::class,
+        Publication::class,
+        ItProject::class,
+        ProjectTechnology::class,
+    ];
 
     public function __construct(
         private readonly FacebookPublishingService $facebook,
@@ -23,19 +34,13 @@ class SocialMediaPublishingService
     public function process(int $publicationId): void
     {
         if (! config('social_media.publishing.enabled')) {
-
             return;
-
         }
 
-        $publication = $this->claim(
-            $publicationId
-        );
+        $publication = $this->claim($publicationId);
 
         if ($publication === null) {
-
             return;
-
         }
 
         $startedAt = microtime(true);
@@ -49,18 +54,16 @@ class SocialMediaPublishingService
 
             $result = match ($platform) {
 
-                'facebook' => $this->facebook
-                    ->publish($publication),
+                'facebook' =>
+                    $this->facebook->publish($publication),
 
-                'instagram' => $this->publishInstagram(
-                    $publication
-                ),
+                'instagram' =>
+                    $this->publishInstagram($publication),
 
                 default => throw new MetaApiException(
                     'unsupported_platform',
                     'Platform publikasi tidak didukung.'
                 ),
-
             };
 
             $this->markPublished(
@@ -71,9 +74,8 @@ class SocialMediaPublishingService
 
         } catch (MetaApiException $exception) {
 
-            // Container Instagram belum selesai diproses.
-            // Jadwalkan pemeriksaan kembali.
-
+            // Hanya pemeriksaan container yang
+            // dapat dijadwalkan ulang secara otomatis.
             if (
                 $exception->errorCode === 'container_not_ready'
                 && ! $exception->uncertain
@@ -92,79 +94,114 @@ class SocialMediaPublishingService
 
             $this->markFailure(
                 publication: $publication,
-
                 errorCode: $exception->errorCode,
-
                 message: $exception->getMessage(),
-
                 httpStatus: $exception->httpStatus,
-
                 uncertain: $exception->uncertain,
-
                 startedAt: $startedAt
             );
 
         } catch (Throwable $exception) {
 
-            // Kesalahan yang tidak diketahui dapat terjadi
-            // setelah platform menerima request.
-            //
-            // Jangan langsung mencoba pengiriman ulang.
-
+            // Posting mungkin sudah diterima Meta.
+            // Jangan langsung melakukan retry.
             $this->markFailure(
                 publication: $publication,
-
                 errorCode: 'unexpected_error',
-
                 message:
                     'Proses publikasi terhenti dan membutuhkan verifikasi.',
-
                 httpStatus: null,
-
                 uncertain: true,
-
                 startedAt: $startedAt
             );
-
         }
     }
 
     /**
      * Mengunci distribusi sebelum diproses.
+     *
+     * Urutan penguncian:
+     * 1. Konten sumber.
+     * 2. Distribusi media sosial.
      */
     private function claim(
         int $publicationId
     ): ?SocialMediaPublication {
 
+        // Membaca identitas sumber terlebih dahulu.
+        $reference = SocialMediaPublication::query()
+            ->whereKey($publicationId)
+            ->first([
+                'id',
+                'publishable_type',
+                'publishable_id',
+            ]);
+
+        if ($reference === null) {
+            return null;
+        }
+
         return DB::transaction(
             function () use (
-                $publicationId
+                $publicationId,
+                $reference
             ): ?SocialMediaPublication {
 
                 if (! config(
                     'social_media.publishing.enabled'
                 )) {
-
                     return null;
-
                 }
 
-                $publication = SocialMediaPublication::query()
+                $modelClass =
+                    $reference->publishable_type;
 
-                    ->whereKey($publicationId)
+                $content = null;
 
-                    ->lockForUpdate()
+                // Jangan memuat class di luar empat
+                // Model CMS yang diizinkan.
+                if (in_array(
+                    $modelClass,
+                    self::ALLOWED_MODELS,
+                    true
+                )) {
 
-                    ->first();
+                    // KUNCI 1: KONTEN SUMBER
+
+                    $content = (new $modelClass())
+                        ->newQuery()
+                        ->whereKey(
+                            $reference->publishable_id
+                        )
+                        ->lockForUpdate()
+                        ->first();
+                }
+
+                // KUNCI 2: DISTRIBUSI MEDIA SOSIAL
+
+                $publication =
+                    SocialMediaPublication::query()
+                        ->whereKey($publicationId)
+                        ->lockForUpdate()
+                        ->first();
 
                 if ($publication === null) {
-
                     return null;
-
                 }
 
-                // VALIDASI STATUS DISTRIBUSI
+                // Memastikan referensi tidak berubah
+                // selama proses penguncian.
+                if (
+                    $publication->publishable_type
+                        !== $reference->publishable_type
 
+                    || (string) $publication->publishable_id
+                        !== (string) $reference->publishable_id
+                ) {
+                    return null;
+                }
+
+                // Memeriksa status terbaru.
                 if (
                     $publication->status !== 'scheduled'
                     || $publication->approved_at === null
@@ -173,53 +210,110 @@ class SocialMediaPublishingService
                     || $publication->scheduled_at->isFuture()
                     || filled($publication->external_post_id)
                 ) {
-
                     return null;
-
                 }
 
-                // VALIDASI JADWAL PEMERIKSAAN ULANG
-
+                // Memeriksa waktu retry container.
                 if (
                     $publication->next_retry_at !== null
                     && $publication->next_retry_at->isFuture()
                 ) {
-
                     return null;
-
                 }
 
-                // VALIDASI AKUN TUJUAN
+                // Menangani sumber yang hilang.
+                if ($content === null) {
 
+                    $publication->forceFill([
+                        'status' => 'failed',
+
+                        'approved_by' => null,
+
+                        'approved_at' => null,
+
+                        'scheduled_at' => null,
+
+                        'next_retry_at' => null,
+
+                        'last_error_code' =>
+                            'source_not_found',
+
+                        'last_error_message' =>
+                            'Sumber publikasi tidak tersedia.',
+                    ])->save();
+
+                    $publication->logs()->create([
+                        'platform' =>
+                            $publication->account?->platform
+                            ?? 'unknown',
+
+                        'action' => 'verify',
+
+                        'status' => 'failed',
+
+                        'attempt_number' =>
+                            $publication->attempt_count,
+
+                        'error_code' =>
+                            'source_not_found',
+
+                        'message' =>
+                            'Distribusi dihentikan karena sumber konten tidak ditemukan.',
+                    ]);
+
+                    return null;
+                }
+
+                // Memastikan akun masih aktif.
                 if (! $publication->account()
                     ->where('is_active', true)
                     ->exists()
                 ) {
-
                     return null;
-
                 }
 
-                // Container lama tidak boleh digunakan
-                // jika caption atau konten telah berubah.
+                // Mencegah dua platform mengirim
+                // konten yang sama secara bersamaan.
+                $otherPublishing = $content
+                    ->socialMediaPublications()
 
+                    ->where(
+                        'id',
+                        '!=',
+                        $publication->id
+                    )
+
+                    ->where(
+                        'status',
+                        'publishing'
+                    )
+
+                    ->lockForUpdate()
+
+                    ->first(['id']);
+
+                if ($otherPublishing !== null) {
+                    return null;
+                }
+
+                // Container lama tidak digunakan
+                // jika fingerprint berubah.
                 if (
                     filled($publication->external_container_id)
+
                     && $publication->container_fingerprint
                         !== $publication->content_fingerprint
                 ) {
 
                     $publication->forceFill([
-
                         'external_container_id' => null,
 
                         'container_fingerprint' => null,
-
                     ]);
                 }
 
-                // Kunci distribusi melalui status publishing.
-
+                // Menandai distribusi sebagai
+                // sedang diproses.
                 $publication->forceFill([
 
                     'status' => 'publishing',
@@ -247,8 +341,7 @@ class SocialMediaPublishingService
     }
 
     /**
-     * Membuat dan memublikasikan
-     * media container Instagram.
+     * Membuat dan memublikasikan container Instagram.
      */
     private function publishInstagram(
         SocialMediaPublication $publication
@@ -259,22 +352,17 @@ class SocialMediaPublishingService
         )) {
 
             $containerId = $this->instagram
-                ->createContainer(
-                    $publication
-                );
+                ->createContainer($publication);
 
-            // Simpan Container ID sebelum publikasi.
-
+            // Simpan container sebelum media_publish.
             $stored = $this->updateOwnedPublication(
                 $publication,
                 [
-
                     'external_container_id' =>
                         $containerId,
 
                     'container_fingerprint' =>
                         $publication->content_fingerprint,
-
                 ]
             );
 
@@ -289,13 +377,8 @@ class SocialMediaPublishingService
             $publication->refresh();
         }
 
-        // Instagram Publishing Service
-        // memeriksa status container.
-
         return $this->instagram
-            ->publish(
-                $publication
-            );
+            ->publish($publication);
     }
 
     /**
@@ -317,13 +400,11 @@ class SocialMediaPublishingService
                 null,
                 true
             );
-
         }
 
         $updated = $this->updateOwnedPublication(
             $publication,
             [
-
                 'status' => 'published',
 
                 'external_post_id' =>
@@ -341,10 +422,8 @@ class SocialMediaPublishingService
                 'last_error_code' => null,
 
                 'last_error_message' => null,
-
             ],
             [
-
                 'action' => 'publish',
 
                 'status' => 'success',
@@ -357,7 +436,6 @@ class SocialMediaPublishingService
 
                 'duration_ms' =>
                     $this->duration($startedAt),
-
             ]
         );
 
@@ -371,10 +449,7 @@ class SocialMediaPublishingService
     }
 
     /**
-     * Menjadwalkan pemeriksaan ulang
-     * media container Instagram.
-     *
-     * Tidak membuat posting baru.
+     * Menjadwalkan pemeriksaan ulang container.
      */
     private function rescheduleContainer(
         SocialMediaPublication $publication,
@@ -384,7 +459,6 @@ class SocialMediaPublishingService
         $this->updateOwnedPublication(
             $publication,
             [
-
                 'status' => 'scheduled',
 
                 'processing_started_at' => null,
@@ -397,10 +471,8 @@ class SocialMediaPublishingService
 
                 'last_error_message' =>
                     'Media Instagram masih diproses.',
-
             ],
             [
-
                 'action' => 'verify',
 
                 'status' => 'pending',
@@ -410,7 +482,6 @@ class SocialMediaPublishingService
 
                 'duration_ms' =>
                     $this->duration($startedAt),
-
             ]
         );
     }
@@ -431,10 +502,21 @@ class SocialMediaPublishingService
             ? 'uncertain'
             : 'failed';
 
+        $errorCode = mb_substr(
+            $errorCode,
+            0,
+            100
+        );
+
+        $message = mb_substr(
+            $message,
+            0,
+            500
+        );
+
         $this->updateOwnedPublication(
             $publication,
             [
-
                 'status' => $status,
 
                 'processing_started_at' => null,
@@ -442,52 +524,31 @@ class SocialMediaPublishingService
                 'next_retry_at' => null,
 
                 'last_error_code' =>
-                    mb_substr(
-                        $errorCode,
-                        0,
-                        100
-                    ),
+                    $errorCode,
 
                 'last_error_message' =>
-                    mb_substr(
-                        $message,
-                        0,
-                        500
-                    ),
-
+                    $message,
             ],
             [
-
                 'action' => 'publish',
 
                 'status' => $status,
 
                 'http_status' => $httpStatus,
 
-                'error_code' =>
-                    mb_substr(
-                        $errorCode,
-                        0,
-                        100
-                    ),
+                'error_code' => $errorCode,
 
-                'message' =>
-                    mb_substr(
-                        $message,
-                        0,
-                        500
-                    ),
+                'message' => $message,
 
                 'duration_ms' =>
                     $this->duration($startedAt),
-
             ]
         );
     }
 
     /**
      * Memperbarui distribusi yang sebelumnya
-     * telah dikunci oleh proses ini.
+     * dikunci oleh proses ini.
      */
     private function updateOwnedPublication(
         SocialMediaPublication $publication,
@@ -502,52 +563,47 @@ class SocialMediaPublishingService
                 $log
             ): bool {
 
-                $current = SocialMediaPublication::query()
+                $current =
+                    SocialMediaPublication::query()
+                        ->whereKey(
+                            $publication->getKey()
+                        )
+                        ->lockForUpdate()
+                        ->first();
 
-                    ->whereKey(
-                        $publication->getKey()
-                    )
-
-                    ->lockForUpdate()
-
-                    ->first();
-
+                // Pastikan proses masih memiliki
+                // hak atas percobaan pengiriman.
                 if (
                     $current === null
+
                     || $current->status !== 'publishing'
+
                     || $current->attempt_count
                         !== $publication->attempt_count
                 ) {
-
                     return false;
-
                 }
 
                 $current->forceFill(
                     $attributes
                 )->save();
 
-                // Penyimpanan status dan log dilakukan
-                // dalam transaksi database yang sama.
-
+                // Status dan riwayat disimpan
+                // dalam transaksi yang sama.
                 if ($log !== null) {
 
                     $current->logs()->create(
-
                         array_merge(
                             $log,
                             [
-
                                 'platform' =>
                                     $current->account?->platform
                                     ?? 'unknown',
 
                                 'attempt_number' =>
                                     $current->attempt_count,
-
                             ]
                         )
-
                     );
                 }
 
@@ -557,10 +613,8 @@ class SocialMediaPublishingService
     }
 
     /**
-     * Memulihkan status distribusi ketika
-     * worker berhenti secara tiba-tiba.
-     *
-     * Distribusi tidak langsung dikirim ulang.
+     * Memulihkan distribusi ketika worker
+     * berhenti secara tiba-tiba.
      */
     public function recoverInterrupted(): int
     {
@@ -570,10 +624,7 @@ class SocialMediaPublishingService
 
         SocialMediaPublication::query()
 
-            ->where(
-                'status',
-                'publishing'
-            )
+            ->where('status', 'publishing')
 
             ->where(
                 'processing_started_at',
@@ -588,7 +639,9 @@ class SocialMediaPublishingService
                     &$recovered
                 ): void {
 
-                    foreach ($publications as $publication) {
+                    foreach (
+                        $publications as $publication
+                    ) {
 
                         $changed = DB::transaction(
                             function () use (
@@ -596,53 +649,54 @@ class SocialMediaPublishingService
                                 $cutoff
                             ): bool {
 
-                                $current = SocialMediaPublication::query()
-
-                                    ->whereKey(
-                                        $publication->id
-                                    )
-
-                                    ->lockForUpdate()
-
-                                    ->first();
+                                $current =
+                                    SocialMediaPublication::query()
+                                        ->whereKey(
+                                            $publication->id
+                                        )
+                                        ->lockForUpdate()
+                                        ->first();
 
                                 if (
                                     $current === null
+
                                     || $current->status !== 'publishing'
+
                                     || $current->processing_started_at === null
+
                                     || $current->processing_started_at
                                         ->gt($cutoff)
                                 ) {
-
                                     return false;
-
                                 }
 
                                 $current->forceFill([
+                                    'status' =>
+                                        'uncertain',
 
-                                    'status' => 'uncertain',
+                                    'processing_started_at' =>
+                                        null,
 
-                                    'processing_started_at' => null,
-
-                                    'next_retry_at' => null,
+                                    'next_retry_at' =>
+                                        null,
 
                                     'last_error_code' =>
                                         'worker_interrupted',
 
                                     'last_error_message' =>
                                         'Worker terhenti. Verifikasi posting pada platform tujuan.',
-
                                 ])->save();
 
                                 $current->logs()->create([
-
                                     'platform' =>
                                         $current->account?->platform
                                         ?? 'unknown',
 
-                                    'action' => 'verify',
+                                    'action' =>
+                                        'verify',
 
-                                    'status' => 'uncertain',
+                                    'status' =>
+                                        'uncertain',
 
                                     'attempt_number' =>
                                         $current->attempt_count,
@@ -652,7 +706,6 @@ class SocialMediaPublishingService
 
                                     'message' =>
                                         'Distribusi membutuhkan verifikasi manual.',
-
                                 ]);
 
                                 return true;
@@ -660,9 +713,7 @@ class SocialMediaPublishingService
                         );
 
                         if ($changed) {
-
                             $recovered++;
-
                         }
                     }
                 }
@@ -672,8 +723,7 @@ class SocialMediaPublishingService
     }
 
     /**
-     * Menghitung durasi pemrosesan
-     * dalam satuan milidetik.
+     * Menghitung durasi proses dalam milidetik.
      */
     private function duration(
         float $startedAt

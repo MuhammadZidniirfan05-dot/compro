@@ -6,8 +6,9 @@ use App\Models\SiteSetting;
 use App\Models\SocialMediaAccount;
 use App\Models\User;
 use App\Services\SocialMedia\MetaAccountVerificationService;
-use App\Services\SocialMedia\SocialMediaAccountService;
 use App\Services\SocialMedia\SocialMediaAccountActivationService;
+use App\Services\SocialMedia\SocialMediaAccountService;
+use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
@@ -32,6 +33,9 @@ class SocialMediaConnections extends Page
     protected static string|UnitEnum|null $navigationGroup =
         'Pengaturan Website';
 
+    protected static string|BackedEnum|null $navigationIcon =
+        'heroicon-o-share';
+
     protected static ?int $navigationSort = 10;
 
     protected static ?string $slug =
@@ -41,13 +45,14 @@ class SocialMediaConnections extends Page
         'Kelola koneksi Facebook, Instagram, dan AI Caption Generator BATANI.';
 
     /**
-     * Otorisasi halaman pengaturan media sosial.
+     * Otorisasi halaman.
      */
     public static function canAccess(): bool
     {
         $user = Filament::auth()->user();
 
-        return $user !== null
+        return $user instanceof User
+
             && Gate::forUser($user)->allows(
                 'viewAny',
                 SiteSetting::class
@@ -61,68 +66,69 @@ class SocialMediaConnections extends Page
     {
         return [
 
-            // 1. MUAT KONFIGURASI
-
             Action::make('importConfiguration')
+
                 ->label('Muat Konfigurasi')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('gray')
+
                 ->disabled(
-                    fn (): bool =>
-                        (bool) config(
-                            'social_media.publishing.enabled'
-                        )
+                    fn (): bool => $this->publishingEnabled()
                 )
+
                 ->requiresConfirmation()
+
                 ->modalHeading(
                     'Muat Konfigurasi Media Sosial'
                 )
+
                 ->modalDescription(
                     'Konfigurasi akun diambil dari environment Laravel. Access Token disimpan secara terenkripsi dan akun tetap dinonaktifkan.'
                 )
+
                 ->modalSubmitActionLabel(
                     'Muat Konfigurasi'
                 )
+
                 ->action(
-                    fn () =>
-                        $this->importConfiguration()
+                    fn () => $this->importConfiguration()
                 ),
 
-            // 2. VERIFIKASI KONEKSI
-
             Action::make('verifyConnections')
+
                 ->label('Verifikasi Koneksi')
                 ->icon('heroicon-o-signal')
                 ->color('primary')
+
                 ->requiresConfirmation()
+
                 ->modalHeading(
                     'Verifikasi Koneksi Meta API'
                 )
+
                 ->modalDescription(
-                    'Sistem akan memeriksa akses Facebook dan Instagram tanpa membuat postingan.'
+                    'Sistem akan memeriksa validitas token, permission, masa berlaku akses data, dan identitas akun. Tidak ada postingan yang dikirim.'
                 )
+
                 ->modalSubmitActionLabel(
                     'Verifikasi'
                 )
+
                 ->action(
-                    fn () =>
-                        $this->verifyConnections()
+                    fn () => $this->verifyConnections()
                 ),
 
-            // 3. AKTIFKAN AKUN
-
             Action::make('activateAccount')
+
                 ->label('Aktifkan Akun')
                 ->icon('heroicon-o-check-circle')
                 ->color('success')
-                ->disabled(
-                    fn (): bool =>
-                        (bool) config(
-                            'social_media.publishing.enabled'
-                        )
-                )
-                ->schema([
 
+                ->disabled(
+                    fn (): bool => $this->publishingEnabled()
+                )
+
+                ->schema([
                     Select::make('platform')
                         ->label('Pilih Platform')
                         ->options(
@@ -130,31 +136,34 @@ class SocialMediaConnections extends Page
                         )
                         ->required()
                         ->native(false),
-
                 ])
+
                 ->requiresConfirmation()
+
                 ->modalHeading(
                     'Aktifkan Akun Media Sosial'
                 )
+
                 ->modalDescription(
-                    'Akun akan diverifikasi terlebih dahulu. Aktivasi akun tidak langsung membuat postingan selama publikasi otomatis masih dinonaktifkan.'
+                    'Akun harus memenuhi pemeriksaan Token Lifecycle. Aktivasi akun tidak langsung mengirim posting selama publikasi otomatis dinonaktifkan.'
                 )
+
                 ->modalSubmitActionLabel(
                     'Aktifkan Akun'
                 )
+
                 ->action(
                     fn (array $data) =>
                         $this->activateAccount($data)
                 ),
 
-            // 4. NONAKTIFKAN AKUN
-
             Action::make('deactivateAccount')
+
                 ->label('Nonaktifkan Akun')
                 ->icon('heroicon-o-pause-circle')
                 ->color('danger')
-                ->schema([
 
+                ->schema([
                     Select::make('platform')
                         ->label('Pilih Platform')
                         ->options(
@@ -162,23 +171,26 @@ class SocialMediaConnections extends Page
                         )
                         ->required()
                         ->native(false),
-
                 ])
+
                 ->requiresConfirmation()
+
                 ->modalHeading(
                     'Nonaktifkan Akun Media Sosial'
                 )
+
                 ->modalDescription(
-                    'Pengiriman baru melalui akun ini akan dihentikan. Access Token dan riwayat publikasi tetap tersimpan. Pengiriman yang sudah berlangsung mungkin tetap selesai.'
+                    'Pengiriman baru dihentikan. Access Token dan riwayat tetap tersimpan. Pengiriman yang sudah berlangsung mungkin tetap selesai.'
                 )
+
                 ->modalSubmitActionLabel(
                     'Nonaktifkan Akun'
                 )
+
                 ->action(
                     fn (array $data) =>
                         $this->deactivateAccount($data)
                 ),
-
         ];
     }
 
@@ -187,19 +199,12 @@ class SocialMediaConnections extends Page
      */
     private function importConfiguration(): void
     {
-        abort_unless(
-            static::canAccess(),
-            403
-        );
+        $this->authorizedUser();
 
-        if (config(
-            'social_media.publishing.enabled'
-        )) {
+        if ($this->publishingEnabled()) {
 
             Notification::make()
-                ->title(
-                    'Konfigurasi tidak dapat dimuat'
-                )
+                ->title('Konfigurasi tidak dapat dimuat')
                 ->body(
                     'Nonaktifkan publikasi otomatis terlebih dahulu.'
                 )
@@ -216,11 +221,9 @@ class SocialMediaConnections extends Page
             )->configureFromEnvironment();
 
             Notification::make()
-                ->title(
-                    'Konfigurasi berhasil dimuat'
-                )
+                ->title('Konfigurasi berhasil dimuat')
                 ->body(
-                    'Akun Facebook dan Instagram telah disimpan. Access Token tersimpan secara terenkripsi.'
+                    'Konfigurasi Facebook dan Instagram telah dimuat. Lakukan verifikasi koneksi sebelum aktivasi akun.'
                 )
                 ->success()
                 ->send();
@@ -228,15 +231,12 @@ class SocialMediaConnections extends Page
         } catch (Throwable $exception) {
 
             Notification::make()
-                ->title(
-                    'Konfigurasi belum berhasil dimuat'
-                )
+                ->title('Konfigurasi belum berhasil dimuat')
                 ->body(
-                    'Periksa environment, migration database, dan status akun. Akun aktif harus dinonaktifkan terlebih dahulu.'
+                    'Periksa environment, struktur database, dan status akun. Akun aktif harus dinonaktifkan terlebih dahulu.'
                 )
                 ->danger()
                 ->send();
-
         }
     }
 
@@ -245,10 +245,7 @@ class SocialMediaConnections extends Page
      */
     private function verifyConnections(): void
     {
-        abort_unless(
-            static::canAccess(),
-            403
-        );
+        $this->authorizedUser();
 
         $results = app(
             MetaAccountVerificationService::class
@@ -264,75 +261,62 @@ class SocialMediaConnections extends Page
 
                 Notification::make()
                     ->title(
-                        $label . ' berhasil terhubung'
+                        $label . ' berhasil diverifikasi'
                     )
                     ->body(
-                        'Identitas akun berhasil diverifikasi melalui Meta API.'
+                        'Identitas akun, token, permission, dan masa berlaku akses telah diperiksa.'
                     )
                     ->success()
                     ->send();
 
-            } else {
-
-                $message = $result['message']
-                    ?? 'Koneksi belum berhasil.';
-
-                if (filled(
-                    $result['error_code'] ?? null
-                )) {
-
-                    $message .= ' Kode: '
-                        . $result['error_code'];
-
-                }
-
-                Notification::make()
-                    ->title(
-                        $label . ' belum terhubung'
-                    )
-                    ->body($message)
-                    ->danger()
-                    ->send();
-
+                continue;
             }
+
+            $message = $result['message']
+                ?? 'Koneksi belum berhasil diverifikasi.';
+
+            if (
+                $result['account_deactivated'] ?? false
+            ) {
+
+                $message .= ' Akun telah dinonaktifkan.';
+            }
+
+            if (
+                filled($result['error_code'] ?? null)
+            ) {
+
+                $message .= ' Kode: '
+                    . $result['error_code'];
+            }
+
+            Notification::make()
+                ->title(
+                    $label . ' membutuhkan perhatian'
+                )
+                ->body($message)
+                ->warning()
+                ->send();
         }
     }
 
     /**
-     * Mengaktifkan akun pilihan administrator.
+     * Mengaktifkan akun.
      */
     private function activateAccount(
         array $data
     ): void {
 
-        abort_unless(
-            static::canAccess(),
-            403
-        );
+        $user = $this->authorizedUser();
 
-        $user = Filament::auth()->user();
-
-        abort_unless(
-            $user instanceof User,
-            403
-        );
-
-        $validated = Validator::make($data, [
-
-            'platform' => [
-                'required',
-                'string',
-                'in:facebook,instagram',
-            ],
-
-        ])->validate();
+        $platform = $this->validatePlatform($data);
 
         try {
 
             $result = app(
                 SocialMediaAccountActivationService::class
             )->activate(
-                $validated['platform'],
+                $platform,
                 $user
             );
 
@@ -350,53 +334,32 @@ class SocialMediaConnections extends Page
         } catch (Throwable $exception) {
 
             Notification::make()
-                ->title(
-                    'Aktivasi akun belum berhasil'
-                )
+                ->title('Aktivasi akun belum berhasil')
                 ->body(
-                    'Pastikan konfigurasi telah dimuat, token masih valid, dan publikasi otomatis dinonaktifkan.'
+                    'Pastikan konfigurasi lengkap, token valid, dan publikasi otomatis dinonaktifkan.'
                 )
                 ->danger()
                 ->send();
-
         }
     }
 
     /**
-     * Menonaktifkan akun pilihan administrator.
+     * Menonaktifkan akun.
      */
     private function deactivateAccount(
         array $data
     ): void {
 
-        abort_unless(
-            static::canAccess(),
-            403
-        );
+        $user = $this->authorizedUser();
 
-        $user = Filament::auth()->user();
-
-        abort_unless(
-            $user instanceof User,
-            403
-        );
-
-        $validated = Validator::make($data, [
-
-            'platform' => [
-                'required',
-                'string',
-                'in:facebook,instagram',
-            ],
-
-        ])->validate();
+        $platform = $this->validatePlatform($data);
 
         try {
 
             $result = app(
                 SocialMediaAccountActivationService::class
             )->deactivate(
-                $validated['platform'],
+                $platform,
                 $user
             );
 
@@ -414,28 +377,22 @@ class SocialMediaConnections extends Page
         } catch (Throwable $exception) {
 
             Notification::make()
-                ->title(
-                    'Akun belum berhasil dinonaktifkan'
-                )
+                ->title('Akun belum berhasil dinonaktifkan')
                 ->body(
                     'Periksa konfigurasi akun dan koneksi database.'
                 )
                 ->danger()
                 ->send();
-
         }
     }
 
     /**
      * Mengambil informasi akun tanpa
-     * menampilkan access token.
+     * mengekspos Access Token.
      */
     public function getConnectionRows(): array
     {
-        abort_unless(
-            static::canAccess(),
-            403
-        );
+        $this->authorizedUser();
 
         $accounts = SocialMediaAccount::query()
             ->get()
@@ -448,9 +405,7 @@ class SocialMediaConnections extends Page
             as $platform => $label
         ) {
 
-            $account = $accounts->get(
-                $platform
-            );
+            $account = $accounts->get($platform);
 
             $tokenAvailable = false;
 
@@ -467,54 +422,15 @@ class SocialMediaConnections extends Page
                 } catch (Throwable $exception) {
 
                     $tokenReadable = false;
-
                 }
             }
 
-            $tokenExpired = $account !== null
-                && $account->tokenHasExpired();
-
-            $status = match (true) {
-
-                $account === null =>
-                    'Belum Dikonfigurasi',
-
-                ! $tokenReadable =>
-                    'Token Tidak Dapat Dibaca',
-
-                ! $tokenAvailable =>
-                    'Token Belum Tersedia',
-
-                $tokenExpired =>
-                    'Token Kedaluwarsa',
-
-                $account->connected_at === null =>
-                    'Menunggu Verifikasi',
-
-                ! $account->is_active =>
-                    'Terverifikasi - Nonaktif',
-
-                default =>
-                    'Aktif',
-
-            };
-
-            $statusColor = match (true) {
-
-                ! $tokenReadable,
-                $tokenExpired => 'danger',
-
-                $account === null,
-                ! $tokenAvailable => 'gray',
-
-                $account->connected_at === null =>
-                    'warning',
-
-                ! $account->is_active => 'info',
-
-                default => 'success',
-
-            };
+            [$status, $statusColor] =
+                $this->resolveConnectionStatus(
+                    $account,
+                    $tokenAvailable,
+                    $tokenReadable
+                );
 
             $rows[$platform] = [
 
@@ -522,7 +438,8 @@ class SocialMediaConnections extends Page
 
                 'label' => $label,
 
-                'name' => $account?->name
+                'name' =>
+                    $account?->name
                     ?? 'Belum dikonfigurasi',
 
                 'account_id' =>
@@ -544,17 +461,40 @@ class SocialMediaConnections extends Page
                     $account?->token_expires_at
                         ?->format('d/m/Y H:i'),
 
+                'data_access_expires_at' =>
+                    $account?->data_access_expires_at
+                        ?->format('d/m/Y H:i'),
+
                 'connected_at' =>
                     $account?->connected_at
                         ?->format('d/m/Y H:i'),
 
+                'last_verification_at' =>
+                    $account?->last_verification_at
+                        ?->format('d/m/Y H:i'),
+
+                'verification_status' =>
+                    $account?->verification_status
+                    ?? 'pending',
+
+                'verification_status_label' =>
+                    $account?->getVerificationStatusLabel()
+                    ?? 'Menunggu Verifikasi',
+
+                'verification_fresh' =>
+                    $account?->hasFreshVerification()
+                    ?? false,
+
                 'is_active' =>
                     (bool) $account?->is_active,
+
+                'ready_for_publishing' =>
+                    $account?->isConfigured()
+                    ?? false,
 
                 'status' => $status,
 
                 'status_color' => $statusColor,
-
             ];
         }
 
@@ -562,22 +502,156 @@ class SocialMediaConnections extends Page
     }
 
     /**
-     * Mengambil konfigurasi sistem tanpa
-     * menampilkan informasi rahasia.
+     * Menentukan status kesehatan koneksi.
+     */
+    private function resolveConnectionStatus(
+        ?SocialMediaAccount $account,
+        bool $tokenAvailable,
+        bool $tokenReadable
+    ): array {
+
+        if ($account === null) {
+
+            return [
+                'Belum Dikonfigurasi',
+                'gray',
+            ];
+        }
+
+        if (! $tokenReadable) {
+
+            return [
+                'Token Tidak Dapat Dibaca',
+                'danger',
+            ];
+        }
+
+        if (
+            ! $tokenAvailable
+            || blank($account->external_account_id)
+        ) {
+
+            return [
+                'Belum Dikonfigurasi',
+                'gray',
+            ];
+        }
+
+        if ($account->tokenHasExpired()) {
+
+            return [
+                'Token Kedaluwarsa',
+                'danger',
+            ];
+        }
+
+        if ($account->dataAccessHasExpired()) {
+
+            return [
+                'Akses Data Kedaluwarsa',
+                'danger',
+            ];
+        }
+
+        if (
+            $account->verification_status === 'invalid'
+        ) {
+
+            return [
+                'Token Tidak Valid',
+                'danger',
+            ];
+        }
+
+        if (
+            $account->verification_status === 'unavailable'
+        ) {
+
+            return [
+                'Pemeriksaan Terganggu',
+                'warning',
+            ];
+        }
+
+        if (
+            $account->verification_status !== 'valid'
+        ) {
+
+            return [
+                'Menunggu Verifikasi',
+                'warning',
+            ];
+        }
+
+        if (
+            ! $account->hasFreshVerification()
+        ) {
+
+            return [
+                'Perlu Verifikasi Ulang',
+                'warning',
+            ];
+        }
+
+        $expectedId = match ($account->platform) {
+
+            'facebook' => config(
+                'social_media.meta.facebook.page_id'
+            ),
+
+            'instagram' => config(
+                'social_media.meta.instagram.account_id'
+            ),
+
+            default => null,
+        };
+
+        if (
+            blank($expectedId)
+            || (string) $expectedId
+                !== (string) $account->external_account_id
+        ) {
+
+            return [
+                'Identitas Akun Tidak Sesuai',
+                'danger',
+            ];
+        }
+
+        if (! $account->is_active) {
+
+            return [
+                'Terverifikasi - Nonaktif',
+                'info',
+            ];
+        }
+
+        if ($account->isConfigured()) {
+
+            return [
+                'Aktif - Terverifikasi',
+                'success',
+            ];
+        }
+
+        return [
+            'Belum Siap Digunakan',
+            'warning',
+        ];
+    }
+
+    /**
+     * Mengambil konfigurasi sistem
+     * tanpa menampilkan kredensial.
      */
     public function getSystemConfiguration(): array
     {
-        abort_unless(
-            static::canAccess(),
-            403
-        );
+        $this->authorizedUser();
 
         return [
 
             'publishing_enabled' =>
-                (bool) config(
-                    'social_media.publishing.enabled'
-                ),
+                $this->publishingEnabled(),
 
             'meta_version' =>
                 config(
@@ -606,9 +680,7 @@ class SocialMediaConnections extends Page
 
             'gemini_key_available' =>
                 filled(
-                    config(
-                        'social_media.gemini.api_key'
-                    )
+                    config('social_media.gemini.api_key')
                 ),
 
             'gemini_daily_limit' =>
@@ -619,6 +691,72 @@ class SocialMediaConnections extends Page
             'queue_connection' =>
                 config('queue.default'),
 
+            'verification_interval_minutes' =>
+                config(
+                    'meta_token.verification_interval_minutes',
+                    60
+                ),
+
+            'max_verification_age_minutes' =>
+                config(
+                    'meta_token.max_verification_age_minutes',
+                    120
+                ),
+
+            'approval_not_before_configured' =>
+                filled(
+                    config(
+                        'social_media_safety.approval_not_before'
+                    )
+                ),
         ];
+    }
+
+    /**
+     * Memastikan administrator berwenang.
+     */
+    private function authorizedUser(): User
+    {
+        $user = Filament::auth()->user();
+
+        abort_unless(
+            $user instanceof User
+                && static::canAccess(),
+            403
+        );
+
+        return $user;
+    }
+
+    /**
+     * Memvalidasi pilihan platform.
+     */
+    private function validatePlatform(
+        array $data
+    ): string {
+
+        $validated = Validator::make(
+            $data,
+            [
+                'platform' => [
+                    'required',
+                    'string',
+                    'in:facebook,instagram',
+                ],
+            ]
+        )->validate();
+
+        return $validated['platform'];
+    }
+
+    /**
+     * Membaca sakelar utama publikasi.
+     */
+    private function publishingEnabled(): bool
+    {
+        return (bool) config(
+            'social_media.publishing.enabled',
+            false
+        );
     }
 }
