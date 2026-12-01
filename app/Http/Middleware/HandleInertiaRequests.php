@@ -70,6 +70,15 @@ class HandleInertiaRequests extends Middleware
                     ->values()
                     ->toArray(),
 
+            // PESAN FLASH
+
+            'flash' => [
+                'success' => fn (): ?string =>
+                    $request->session()->get('success'),
+                'error' => fn (): ?string =>
+                    $request->session()->get('error'),
+            ],
+
         ];
     }
 }

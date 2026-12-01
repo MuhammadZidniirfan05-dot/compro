@@ -71,9 +71,7 @@ class ProjectTechnologyController extends Controller
                 'published_at',
                 'created_at',
             ])
-            ->appends([
-                'search' => $search,
-            ]);
+            ->withQueryString();
 
         return Inertia::render(
             'Publications/TechnologyProjects/Index',
