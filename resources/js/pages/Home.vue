@@ -629,7 +629,7 @@ function formatStatus(status) {
                                 class="mt-6 flex flex-wrap items-center justify-center gap-3 md:justify-start md:gap-3.5 lg:mt-7 lg:gap-4"
                             >
                                 <Link
-                                    href="/tim"
+                                    href="/tim-ahli"
                                     class="btn-pill-navy inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-white transition active:translate-y-px md:text-[13px] lg:px-6 lg:py-3 lg:text-sm"
                                 >
                                     <span>Kenali Tim Kami</span>

@@ -639,9 +639,16 @@ onUnmounted(() => {
                             </li>
                             <li>
                                 <Link
-                                    href="/nilai-pencapaian"
+                                    href="/nilai-perusahaan"
                                     class="transition hover:text-brand-blue"
-                                    >Nilai &amp; Pencapaian</Link
+                                    >Nilai Perusahaan</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    href="/pencapaian"
+                                    class="transition hover:text-brand-blue"
+                                    >Pencapaian</Link
                                 >
                             </li>
                         </ul>
