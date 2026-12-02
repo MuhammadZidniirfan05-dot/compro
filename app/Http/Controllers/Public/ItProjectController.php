@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\ItProject;
-use App\Models\ProjectCategory;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,16 +17,13 @@ class ItProjectController extends Controller
     {
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'category' => ['nullable', 'string', 'max:255'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $search = trim($validated['search'] ?? '');
-        $category = $validated['category'] ?? '';
 
         // Mengambil proyek yang sudah boleh dipublikasikan.
-        $query = ItProject::published()
-            ->with('category:id,name,slug');
+        $query = ItProject::published();
 
         // Pencarian proyek.
         if ($search !== '') {
@@ -46,18 +42,6 @@ class ItProjectController extends Controller
             });
         }
 
-        // Filter berdasarkan kategori aktif.
-        if ($category !== '') {
-            $query->whereHas(
-                'category',
-                function ($query) use ($category) {
-                    $query
-                        ->where('slug', $category)
-                        ->where('is_active', true);
-                }
-            );
-        }
-
         // Pagination proyek.
         $projects = $query
             ->orderByRaw(
@@ -66,7 +50,6 @@ class ItProjectController extends Controller
             ->orderByDesc('id')
             ->paginate(9, [
                 'id',
-                'category_id',
                 'title',
                 'slug',
                 'excerpt',
@@ -82,17 +65,6 @@ class ItProjectController extends Controller
             ])
             ->withQueryString();
 
-        // Mengambil kategori proyek yang aktif.
-        $categories = ProjectCategory::query()
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get([
-                'id',
-                'name',
-                'slug',
-            ]);
-
         return Inertia::render(
             'Publications/ITProjects/Index',
             [
@@ -100,11 +72,8 @@ class ItProjectController extends Controller
 
                 'projects' => $projects,
 
-                'categories' => $categories,
-
                 'filters' => [
                     'search' => $search,
-                    'category' => $category,
                 ],
             ]
         );
@@ -116,11 +85,10 @@ class ItProjectController extends Controller
     public function show(string $slug): Response
     {
         $project = ItProject::published()
-            ->with('category:id,name,slug')
             ->where('slug', $slug)
             ->firstOrFail([
                 'id',
-                'category_id',
+                'user_id',
                 'title',
                 'slug',
                 'excerpt',
@@ -139,19 +107,9 @@ class ItProjectController extends Controller
                 'created_at',
             ]);
 
-        // Mengambil proyek terkait.
+        // Mengambil proyek terkait berdasarkan proyek terbaru.
         $relatedProjects = ItProject::published()
-            ->with('category:id,name,slug')
             ->where('id', '!=', $project->id)
-            ->when(
-                $project->category_id !== null,
-                function ($query) use ($project) {
-                    $query->where(
-                        'category_id',
-                        $project->category_id
-                    );
-                }
-            )
             ->orderByRaw(
                 'COALESCE(published_at, created_at) DESC'
             )
@@ -159,7 +117,6 @@ class ItProjectController extends Controller
             ->limit(3)
             ->get([
                 'id',
-                'category_id',
                 'title',
                 'slug',
                 'excerpt',

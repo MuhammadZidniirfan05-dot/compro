@@ -2,9 +2,10 @@
 
 namespace App\Filament\Resources\News\Schemas;
 
+use App\Filament\Shared\Schemas\SocialMediaPublishingForm;
+use App\Models\News;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -22,6 +23,8 @@ class NewsForm
         return $schema
             ->components([
 
+                // 1. INFORMASI BERITA
+
                 Section::make('Informasi Berita')
                     ->description('Masukkan informasi utama berita.')
                     ->schema([
@@ -38,7 +41,9 @@ class NewsForm
                                     ?string $old,
                                     ?string $state
                                 ): void {
-                                    $currentSlug = $get('slug') ?? '';
+
+                                    $currentSlug =
+                                        $get('slug') ?? '';
 
                                     if (
                                         blank($currentSlug) ||
@@ -66,15 +71,6 @@ class NewsForm
                                 'Slug otomatis dibuat dari judul dan dapat diubah secara manual.'
                             )
                             ->columnSpanFull(),
-
-                        Select::make('category_id')
-                            ->label('Kategori Berita')
-                            ->relationship('category', 'name')
-                            ->searchable()
-                            ->preload()
-                            ->native(false)
-                            ->placeholder('Pilih kategori berita')
-                            ->required(),
 
                         Textarea::make('excerpt')
                             ->label('Ringkasan Berita')
@@ -106,8 +102,12 @@ class NewsForm
                     ])
                     ->columns(2),
 
+                // 2. PENGATURAN PUBLIKASI WEBSITE
+
                 Section::make('Publikasi')
-                    ->description('Atur status dan jadwal penayangan berita.')
+                    ->description(
+                        'Atur status dan jadwal penayangan berita.'
+                    )
                     ->schema([
 
                         Select::make('status')
@@ -132,8 +132,12 @@ class NewsForm
                     ])
                     ->columns(2),
 
+                // 3. SEARCH ENGINE OPTIMIZATION
+
                 Section::make('Optimasi Mesin Pencari (SEO)')
-                    ->description('Informasi untuk mesin pencari.')
+                    ->description(
+                        'Informasi untuk mesin pencari.'
+                    )
                     ->schema([
 
                         TextInput::make('seo_title')
@@ -157,16 +161,25 @@ class NewsForm
                     ->collapsible()
                     ->collapsed(),
 
-                
-Select::make('user_id')
-    ->label('Penulis')
-    ->relationship('author', 'name')
-    ->default(fn () => auth()->id())
-    ->disabled()
-    ->dehydrated()
-    ->required()
-    ->native(false)
-    ->helperText('Penulis otomatis mengikuti akun administrator yang sedang login.'),
+                // 4. PENULIS BERITA
+
+                Select::make('user_id')
+                    ->label('Penulis')
+                    ->relationship('author', 'name')
+                    ->default(fn () => auth()->id())
+                    ->disabled()
+                    ->dehydrated()
+                    ->required()
+                    ->native(false)
+                    ->helperText(
+                        'Penulis otomatis mengikuti akun administrator yang sedang login.'
+                    ),
+
+                // 5. PUBLIKASI MEDIA SOSIAL
+
+                SocialMediaPublishingForm::make(
+                    News::class
+                ),
 
             ]);
     }

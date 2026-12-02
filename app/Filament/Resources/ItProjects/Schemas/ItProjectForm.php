@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\ItProjects\Schemas;
 
+use App\Filament\Shared\Schemas\SocialMediaPublishingForm;
+use App\Models\ItProject;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
@@ -22,12 +24,12 @@ class ItProjectForm
     {
         return $schema->components([
 
-            // ==========================================
-            // INFORMASI PROYEK
-            // ==========================================
+            // 1. INFORMASI PROYEK
 
             Section::make('Informasi Proyek')
-                ->description('Informasi dasar proyek teknologi informasi.')
+                ->description(
+                    'Informasi dasar proyek teknologi informasi.'
+                )
                 ->schema([
 
                     TextInput::make('title')
@@ -42,7 +44,9 @@ class ItProjectForm
                                 ?string $old,
                                 ?string $state
                             ): void {
-                                $currentSlug = $get('slug') ?? '';
+
+                                $currentSlug =
+                                    $get('slug') ?? '';
 
                                 if (
                                     blank($currentSlug) ||
@@ -71,19 +75,12 @@ class ItProjectForm
                         )
                         ->columnSpanFull(),
 
-                    Select::make('category_id')
-                        ->label('Kategori Proyek')
-                        ->relationship('category', 'name')
-                        ->searchable()
-                        ->preload()
-                        ->native(false)
-                        ->required()
-                        ->placeholder('Pilih kategori proyek'),
-
                     TextInput::make('client')
                         ->label('Klien / Instansi')
                         ->maxLength(255)
-                        ->placeholder('Nama klien atau instansi'),
+                        ->placeholder(
+                            'Nama klien atau instansi'
+                        ),
 
                     Textarea::make('excerpt')
                         ->label('Ringkasan Proyek')
@@ -98,12 +95,12 @@ class ItProjectForm
                 ])
                 ->columns(2),
 
-            // ==========================================
-            // DOKUMENTASI PROYEK
-            // ==========================================
+            // 2. DOKUMENTASI PROYEK
 
             Section::make('Dokumentasi Proyek')
-                ->description('Unggah gambar utama dan dokumentasi proyek.')
+                ->description(
+                    'Unggah gambar utama dan dokumentasi proyek.'
+                )
                 ->schema([
 
                     FileUpload::make('thumbnail')
@@ -137,17 +134,19 @@ class ItProjectForm
                 ])
                 ->columns(2),
 
-            // ==========================================
-            // TEKNOLOGI DAN TAUTAN
-            // ==========================================
+            // 3. TEKNOLOGI DAN TAUTAN PROYEK
 
             Section::make('Teknologi dan Tautan Proyek')
-                ->description('Informasi teknologi dan akses proyek.')
+                ->description(
+                    'Informasi teknologi dan akses proyek.'
+                )
                 ->schema([
 
                     TagsInput::make('technologies')
                         ->label('Teknologi yang Digunakan')
-                        ->placeholder('Masukkan teknologi, lalu tekan Enter')
+                        ->placeholder(
+                            'Masukkan teknologi, lalu tekan Enter'
+                        )
                         ->helperText(
                             'Contoh: Laravel, Vue.js, MySQL, React, dan lainnya.'
                         )
@@ -168,12 +167,12 @@ class ItProjectForm
                 ])
                 ->columns(2),
 
-            // ==========================================
-            // WAKTU PELAKSANAAN
-            // ==========================================
+            // 4. WAKTU PELAKSANAAN
 
             Section::make('Waktu Pelaksanaan')
-                ->description('Tanggal mulai dan penyelesaian proyek.')
+                ->description(
+                    'Tanggal mulai dan penyelesaian proyek.'
+                )
                 ->schema([
 
                     DatePicker::make('started_at')
@@ -189,12 +188,12 @@ class ItProjectForm
                 ])
                 ->columns(2),
 
-            // ==========================================
-            // PENGATURAN PUBLIKASI
-            // ==========================================
+            // 5. PENGATURAN PUBLIKASI
 
             Section::make('Pengaturan Publikasi')
-                ->description('Atur status dan jadwal penayangan proyek.')
+                ->description(
+                    'Atur status dan jadwal penayangan proyek.'
+                )
                 ->schema([
 
                     Select::make('status')
@@ -232,12 +231,12 @@ class ItProjectForm
                 ])
                 ->columns(2),
 
-            // ==========================================
-            // SEO
-            // ==========================================
+            // 6. SEARCH ENGINE OPTIMIZATION
 
             Section::make('Optimasi Mesin Pencari (SEO)')
-                ->description('Metadata untuk mesin pencari.')
+                ->description(
+                    'Metadata untuk mesin pencari.'
+                )
                 ->schema([
 
                     TextInput::make('seo_title')
@@ -254,6 +253,12 @@ class ItProjectForm
                 ->columns(2)
                 ->collapsible()
                 ->collapsed(),
+
+            // 7. PUBLIKASI MEDIA SOSIAL
+
+            SocialMediaPublishingForm::make(
+                ItProject::class
+            ),
 
         ]);
     }

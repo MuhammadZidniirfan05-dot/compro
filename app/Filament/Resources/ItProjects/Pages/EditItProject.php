@@ -3,17 +3,60 @@
 namespace App\Filament\Resources\ItProjects\Pages;
 
 use App\Filament\Resources\ItProjects\ItProjectResource;
+use App\Filament\Shared\Concerns\InteractsWithSocialMediaPublishing;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditItProject extends EditRecord
 {
-    protected static string $resource = ItProjectResource::class;
+    use InteractsWithSocialMediaPublishing;
 
+    protected ?bool $hasDatabaseTransactions = true;
+
+    protected static string $resource =
+        ItProjectResource::class;
+
+    protected static ?string $title =
+        'Edit Project IT';
+
+    /**
+     * Aksi pada halaman edit.
+     */
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+
+            DeleteAction::make()
+                ->label('Hapus Project IT'),
+
         ];
+    }
+
+    /**
+     * Mempertahankan administrator pembuat proyek.
+     */
+    protected function mutateFormDataBeforeSave(
+        array $data
+    ): array {
+
+        unset($data['user_id']);
+
+        return $data;
+    }
+
+    /**
+     * Notifikasi setelah proyek diperbarui.
+     */
+    protected function getSavedNotificationTitle(): ?string
+    {
+        return 'Project IT berhasil diperbarui';
+    }
+
+    /**
+     * Kembali ke halaman daftar proyek.
+     */
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
     }
 }

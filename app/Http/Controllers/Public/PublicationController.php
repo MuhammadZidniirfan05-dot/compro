@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Publication;
-use App\Models\PublicationCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -15,21 +14,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class PublicationController extends Controller
 {
     /**
-     * Menampilkan daftar publikasi dan kajian.
+     * Menampilkan daftar publikasi riset.
      */
     public function index(Request $request): Response
     {
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'category' => ['nullable', 'string', 'max:255'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $search = trim($validated['search'] ?? '');
-        $category = $validated['category'] ?? '';
 
-        $query = Publication::published()
-            ->with('category:id,name,slug');
+        $query = Publication::published();
 
         // Pencarian publikasi.
         if ($search !== '') {
@@ -43,18 +39,7 @@ class PublicationController extends Controller
             });
         }
 
-        // Filter kategori publikasi.
-        if ($category !== '') {
-            $query->whereHas(
-                'category',
-                function ($query) use ($category) {
-                    $query->where('slug', $category)
-                        ->where('is_active', true);
-                }
-            );
-        }
-
-        // Pagination.
+        // Pagination publikasi.
         $publications = $query
             ->orderByRaw(
                 'COALESCE(published_at, created_at) DESC'
@@ -62,7 +47,6 @@ class PublicationController extends Controller
             ->orderByDesc('id')
             ->paginate(9, [
                 'id',
-                'category_id',
                 'title',
                 'slug',
                 'abstract',
@@ -76,27 +60,14 @@ class PublicationController extends Controller
             ])
             ->withQueryString();
 
-        // Kategori publikasi yang aktif.
-        $categories = PublicationCategory::query()
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get([
-                'id',
-                'name',
-                'slug',
-            ]);
-
         return Inertia::render(
             'Publications/Research/Index',
             [
-                'title' => 'Publikasi dan Kajian',
+                'title' => 'Publikasi Riset',
                 'publications' => $publications,
-                'categories' => $categories,
 
                 'filters' => [
                     'search' => $search,
-                    'category' => $category,
                 ],
             ]
         );
@@ -108,11 +79,9 @@ class PublicationController extends Controller
     public function show(string $slug): Response
     {
         $publication = Publication::published()
-            ->with('category:id,name,slug')
             ->where('slug', $slug)
             ->firstOrFail([
                 'id',
-                'category_id',
                 'title',
                 'slug',
                 'abstract',
@@ -141,26 +110,16 @@ class PublicationController extends Controller
         // Tidak mengirim lokasi penyimpanan privat ke frontend.
         $publication->makeHidden('document_path');
 
-        // Mengambil publikasi terkait.
+        // Mengambil publikasi terkait berdasarkan publikasi terbaru.
         $relatedPublications = Publication::published()
-            ->with('category:id,name,slug')
             ->where('id', '!=', $publication->id)
-            ->when(
-                $publication->category_id !== null,
-                function ($query) use ($publication) {
-                    $query->where(
-                        'category_id',
-                        $publication->category_id
-                    );
-                }
-            )
             ->orderByRaw(
                 'COALESCE(published_at, created_at) DESC'
             )
+            ->orderByDesc('id')
             ->limit(3)
             ->get([
                 'id',
-                'category_id',
                 'title',
                 'slug',
                 'abstract',

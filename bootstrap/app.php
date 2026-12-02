@@ -100,6 +100,7 @@ return Application::configure(
                     'news.*',
                     'publications.*',
                     'projects.*',
+                    'technology-projects.*',
                     'contact.*',
                     'search.*'
                 )

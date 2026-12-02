@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Publications\Schemas;
 
+use App\Filament\Shared\Schemas\SocialMediaPublishingForm;
+use App\Models\Publication;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
@@ -21,10 +23,12 @@ class PublicationForm
     {
         return $schema->components([
 
-            // INFORMASI PUBLIKASI
+            // 1. INFORMASI PUBLIKASI
 
             Section::make('Informasi Publikasi')
-                ->description('Informasi dasar publikasi dan kajian.')
+                ->description(
+                    'Informasi dasar publikasi dan kajian.'
+                )
                 ->schema([
 
                     TextInput::make('title')
@@ -39,7 +43,9 @@ class PublicationForm
                                 ?string $old,
                                 ?string $state
                             ): void {
-                                $currentSlug = $get('slug') ?? '';
+
+                                $currentSlug =
+                                    $get('slug') ?? '';
 
                                 if (
                                     blank($currentSlug) ||
@@ -64,14 +70,6 @@ class PublicationForm
                             'Gunakan huruf kecil, angka, dan tanda hubung.'
                         )
                         ->columnSpanFull(),
-
-                    Select::make('category_id')
-                        ->label('Kategori Publikasi')
-                        ->relationship('category', 'name')
-                        ->searchable()
-                        ->preload()
-                        ->native(false)
-                        ->required(),
 
                     TextInput::make('authors')
                         ->label('Penulis / Tim Penyusun')
@@ -98,10 +96,12 @@ class PublicationForm
                 ])
                 ->columns(2),
 
-            // DOKUMEN DAN MEDIA
+            // 2. DOKUMEN DAN MEDIA
 
             Section::make('Dokumen dan Media')
-                ->description('Unggah cover dan dokumen publikasi.')
+                ->description(
+                    'Unggah cover dan dokumen publikasi.'
+                )
                 ->schema([
 
                     FileUpload::make('cover_image')
@@ -143,10 +143,12 @@ class PublicationForm
                 ])
                 ->columns(2),
 
-            // PENGATURAN PUBLIKASI
+            // 3. PENGATURAN PUBLIKASI
 
             Section::make('Pengaturan Publikasi')
-                ->description('Atur status dan jadwal penayangan.')
+                ->description(
+                    'Atur status dan jadwal penayangan.'
+                )
                 ->schema([
 
                     Select::make('status')
@@ -183,7 +185,7 @@ class PublicationForm
                 ])
                 ->columns(2),
 
-            // SEO
+            // 4. SEARCH ENGINE OPTIMIZATION
 
             Section::make('Optimasi Mesin Pencari (SEO)')
                 ->schema([
@@ -202,6 +204,12 @@ class PublicationForm
                 ->columns(2)
                 ->collapsible()
                 ->collapsed(),
+
+            // 5. PUBLIKASI MEDIA SOSIAL
+
+            SocialMediaPublishingForm::make(
+                Publication::class
+            ),
 
         ]);
     }

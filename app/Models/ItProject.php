@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSocialMediaPublications;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,9 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ItProject extends Model
 {
     use HasFactory;
+    use HasSocialMediaPublications;
 
     protected $fillable = [
-        'category_id',
         'user_id',
         'title',
         'slug',
@@ -41,17 +42,6 @@ class ItProject extends Model
             'completed_at' => 'date',
             'published_at' => 'datetime',
         ];
-    }
-
-    /**
-     * Relasi dengan kategori proyek.
-     */
-    public function category(): BelongsTo
-    {
-        return $this->belongsTo(
-            ProjectCategory::class,
-            'category_id'
-        );
     }
 
     /**

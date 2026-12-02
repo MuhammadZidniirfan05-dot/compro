@@ -7,6 +7,7 @@ use App\Filament\Resources\News\Pages\EditNews;
 use App\Filament\Resources\News\Pages\ListNews;
 use App\Filament\Resources\News\Schemas\NewsForm;
 use App\Filament\Resources\News\Tables\NewsTable;
+use App\Filament\Shared\Tables\SocialMediaStatusColumns;
 use App\Models\News;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -15,43 +16,72 @@ use UnitEnum;
 
 class NewsResource extends Resource
 {
-    protected static ?string $model = News::class;
+    protected static ?string $model =
+        News::class;
 
-    protected static ?string $recordTitleAttribute = 'title';
+    protected static ?string $recordTitleAttribute =
+        'title';
 
-    protected static ?string $navigationLabel = 'Berita';
+    protected static ?string $navigationLabel =
+        'Berita';
 
-    protected static ?string $modelLabel = 'berita';
+    protected static ?string $modelLabel =
+        'berita';
 
-    protected static ?string $pluralModelLabel = 'berita';
+    protected static ?string $pluralModelLabel =
+        'berita';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Publikasi';
+    protected static string|UnitEnum|null $navigationGroup =
+        'Publikasi';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
-    public static function form(Schema $schema): Schema
-    {
-        return NewsForm::configure($schema);
+    /**
+     * Konfigurasi Form Berita.
+     */
+    public static function form(
+        Schema $schema
+    ): Schema {
+
+        return NewsForm::configure(
+            $schema
+        );
     }
 
-    public static function table(Table $table): Table
-    {
-        return NewsTable::configure($table);
+    /**
+     * Konfigurasi tabel dan status distribusi.
+     */
+    public static function table(
+        Table $table
+    ): Table {
+
+        return SocialMediaStatusColumns::configure(
+
+            NewsTable::configure(
+                $table
+            )
+
+        );
     }
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => ListNews::route('/'),
-            'create' => CreateNews::route('/create'),
-            'edit' => EditNews::route('/{record}/edit'),
+
+            'index' =>
+                ListNews::route('/'),
+
+            'create' =>
+                CreateNews::route('/create'),
+
+            'edit' =>
+                EditNews::route('/{record}/edit'),
+
         ];
     }
 }

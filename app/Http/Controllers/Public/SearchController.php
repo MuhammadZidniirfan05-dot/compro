@@ -9,6 +9,7 @@ use App\Models\ItProject;
 use App\Models\News;
 use App\Models\OrganizationUnit;
 use App\Models\Page;
+use App\Models\ProjectTechnology;
 use App\Models\Publication;
 use App\Models\TeamMember;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,7 +33,11 @@ class SearchController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
         ]);
 
-        abort_if($validator->fails(), 422, 'Kata kunci tidak valid.');
+        abort_if(
+            $validator->fails(),
+            422,
+            'Kata kunci tidak valid.'
+        );
 
         $keyword = trim(
             $validator->validated()['q'] ?? ''
@@ -47,6 +52,7 @@ class SearchController extends Controller
                 ->concat($this->searchNews($keyword))
                 ->concat($this->searchPublications($keyword))
                 ->concat($this->searchProjects($keyword))
+                ->concat($this->searchTechnologyProjects($keyword))
                 ->concat($this->searchTeamMembers($keyword))
                 ->concat($this->searchOrganizationUnits($keyword))
                 ->concat($this->searchCompanyValues($keyword))
@@ -55,6 +61,7 @@ class SearchController extends Controller
         }
 
         return Inertia::render('Search', [
+
             'title' => 'Pencarian',
 
             'keyword' => $keyword,
@@ -67,9 +74,11 @@ class SearchController extends Controller
 
             'seo' => [
                 'title' => 'Pencarian BATANI',
+
                 'description' =>
-                    'Temukan informasi, berita, publikasi, kajian, dan proyek BATANI.',
+                    'Temukan informasi, berita, publikasi riset, project IT, dan project teknologi BATANI.',
             ],
+
         ]);
     }
 
@@ -145,7 +154,7 @@ class SearchController extends Controller
     }
 
     /**
-     * Pencarian publikasi dan kajian.
+     * Pencarian publikasi riset.
      */
     private function searchPublications(
         string $keyword
@@ -164,7 +173,7 @@ class SearchController extends Controller
 
             'type' => 'publication',
 
-            'typeLabel' => 'Publikasi dan Kajian',
+            'typeLabel' => 'Publikasi Riset',
 
             'title' => $publication->title,
 
@@ -183,7 +192,7 @@ class SearchController extends Controller
     }
 
     /**
-     * Pencarian proyek IT.
+     * Pencarian Project IT.
      */
     private function searchProjects(
         string $keyword
@@ -213,6 +222,47 @@ class SearchController extends Controller
 
             'url' => route(
                 'projects.show',
+                ['slug' => $project->slug],
+                false
+            ),
+
+        ]);
+    }
+
+    /**
+     * Pencarian Project Teknologi.
+     */
+    private function searchTechnologyProjects(
+        string $keyword
+    ): Collection {
+        return $this->search(
+            ProjectTechnology::published(),
+            $keyword,
+            [
+                'title',
+                'excerpt',
+                'description',
+                'specifications',
+                'client',
+                'location',
+            ],
+            true
+        )->map(fn ($project) => [
+
+            'type' => 'technology_project',
+
+            'typeLabel' => 'Project Teknologi',
+
+            'title' => $project->title,
+
+            'description' => $this->excerpt(
+                $project->excerpt
+                    ?: $project->description
+                    ?: $project->specifications
+            ),
+
+            'url' => route(
+                'technology-projects.show',
                 ['slug' => $project->slug],
                 false
             ),

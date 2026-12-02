@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSocialMediaPublications;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,9 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class News extends Model
 {
     use HasFactory;
+    use HasSocialMediaPublications;
 
     protected $fillable = [
-        'category_id',
         'user_id',
         'title',
         'slug',
@@ -32,17 +33,6 @@ class News extends Model
             'published_at' => 'datetime',
             'views_count' => 'integer',
         ];
-    }
-
-    /**
-     * Relasi kategori berita.
-     */
-    public function category(): BelongsTo
-    {
-        return $this->belongsTo(
-            NewsCategory::class,
-            'category_id'
-        );
     }
 
     /**

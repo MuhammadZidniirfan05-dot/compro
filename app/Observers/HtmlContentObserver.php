@@ -7,6 +7,7 @@ use App\Models\ItProject;
 use App\Models\News;
 use App\Models\OrganizationUnit;
 use App\Models\Page;
+use App\Models\ProjectTechnology;
 use App\Models\Publication;
 use App\Models\TeamMember;
 use App\Services\HtmlSanitizerService;
@@ -27,6 +28,11 @@ class HtmlContentObserver
 
         ItProject::class => [
             'description',
+        ],
+
+        ProjectTechnology::class => [
+            'description',
+            'specifications',
         ],
 
         Page::class => [
@@ -96,6 +102,7 @@ class HtmlContentObserver
             $sanitized = $sanitizer->sanitize($value);
 
             // Menyesuaikan batas kolom TEXT MySQL.
+
             if (
                 $model instanceof TeamMember
                 || $model instanceof OrganizationUnit

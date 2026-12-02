@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\News;
-use App\Models\NewsCategory;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,16 +17,13 @@ class NewsController extends Controller
     {
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'category' => ['nullable', 'string', 'max:255'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $search = trim($validated['search'] ?? '');
-        $category = $validated['category'] ?? '';
 
         // Mengambil berita yang sudah layak dipublikasikan.
-        $query = News::published()
-            ->with('category:id,name,slug');
+        $query = News::published();
 
         // Pencarian berita.
         if ($search !== '') {
@@ -38,17 +34,6 @@ class NewsController extends Controller
             });
         }
 
-        // Filter berdasarkan kategori aktif.
-        if ($category !== '') {
-            $query->whereHas(
-                'category',
-                function ($query) use ($category) {
-                    $query->where('slug', $category)
-                        ->where('is_active', true);
-                }
-            );
-        }
-
         // Pagination berita.
         $news = $query
             ->orderByRaw(
@@ -57,7 +42,6 @@ class NewsController extends Controller
             ->orderByDesc('id')
             ->paginate(9, [
                 'id',
-                'category_id',
                 'title',
                 'slug',
                 'excerpt',
@@ -68,27 +52,14 @@ class NewsController extends Controller
             ])
             ->withQueryString();
 
-        // Mengambil kategori berita yang aktif.
-        $categories = NewsCategory::query()
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get([
-                'id',
-                'name',
-                'slug',
-            ]);
-
         return Inertia::render(
             'Publications/News/Index',
             [
                 'title' => 'Berita',
                 'news' => $news,
-                'categories' => $categories,
 
                 'filters' => [
                     'search' => $search,
-                    'category' => $category,
                 ],
             ]
         );
@@ -102,14 +73,10 @@ class NewsController extends Controller
         // Hanya berita yang sudah boleh ditampilkan
         // kepada pengunjung yang dapat diakses.
         $news = News::published()
-            ->with([
-                'category:id,name,slug',
-                'author:id,name',
-            ])
+            ->with('author:id,name')
             ->where('slug', $slug)
             ->firstOrFail([
                 'id',
-                'category_id',
                 'user_id',
                 'title',
                 'slug',
@@ -127,26 +94,16 @@ class NewsController extends Controller
         // Menambah jumlah kunjungan berita.
         $news->increment('views_count');
 
-        // Mengambil berita terkait.
+        // Mengambil berita terkait berdasarkan publikasi terbaru.
         $relatedNews = News::published()
-            ->with('category:id,name,slug')
             ->where('id', '!=', $news->id)
-            ->when(
-                $news->category_id !== null,
-                function ($query) use ($news) {
-                    $query->where(
-                        'category_id',
-                        $news->category_id
-                    );
-                }
-            )
             ->orderByRaw(
                 'COALESCE(published_at, created_at) DESC'
             )
+            ->orderByDesc('id')
             ->limit(3)
             ->get([
                 'id',
-                'category_id',
                 'title',
                 'slug',
                 'excerpt',

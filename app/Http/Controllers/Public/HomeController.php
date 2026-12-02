@@ -8,6 +8,7 @@ use App\Models\CompanyValue;
 use App\Models\ItProject;
 use App\Models\News;
 use App\Models\Page;
+use App\Models\ProjectTechnology;
 use App\Models\Publication;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -16,7 +17,8 @@ class HomeController extends Controller
 {
     public function index(): Response
     {
-        // Profil singkat perusahaan
+        // PROFIL SINGKAT PERUSAHAAN
+
         $about = Page::published()
             ->where('page_key', 'about')
             ->first([
@@ -26,15 +28,16 @@ class HomeController extends Controller
                 'featured_image',
             ]);
 
-        // Berita terbaru
+        // 6 BERITA TERBARU
+
         $latestNews = News::published()
-            ->with('category:id,name,slug')
-            ->latest('published_at')
-            ->latest('created_at')
-            ->limit(3)
+            ->orderByRaw(
+                'COALESCE(published_at, created_at) DESC'
+            )
+            ->orderByDesc('id')
+            ->limit(6)
             ->get([
                 'id',
-                'category_id',
                 'title',
                 'slug',
                 'excerpt',
@@ -42,15 +45,16 @@ class HomeController extends Controller
                 'published_at',
             ]);
 
-        // Publikasi dan kajian terbaru
+        // 6 PUBLIKASI RISET TERBARU
+
         $latestPublications = Publication::published()
-            ->with('category:id,name,slug')
-            ->latest('published_at')
-            ->latest('created_at')
-            ->limit(3)
+            ->orderByRaw(
+                'COALESCE(published_at, created_at) DESC'
+            )
+            ->orderByDesc('id')
+            ->limit(6)
             ->get([
                 'id',
-                'category_id',
                 'title',
                 'slug',
                 'abstract',
@@ -59,15 +63,16 @@ class HomeController extends Controller
                 'publication_date',
             ]);
 
-        // Proyek IT terbaru
+        // 6 PROJECT IT TERBARU
+
         $latestProjects = ItProject::published()
-            ->with('category:id,name,slug')
-            ->latest('published_at')
-            ->latest('created_at')
-            ->limit(3)
+            ->orderByRaw(
+                'COALESCE(published_at, created_at) DESC'
+            )
+            ->orderByDesc('id')
+            ->limit(6)
             ->get([
                 'id',
-                'category_id',
                 'title',
                 'slug',
                 'excerpt',
@@ -76,7 +81,29 @@ class HomeController extends Controller
                 'client',
             ]);
 
-        // Nilai perusahaan
+        // 6 PROJECT TEKNOLOGI TERBARU
+
+        $latestTechnologyProjects = ProjectTechnology::published()
+            ->orderByRaw(
+                'COALESCE(published_at, created_at) DESC'
+            )
+            ->orderByDesc('id')
+            ->limit(6)
+            ->get([
+                'id',
+                'title',
+                'slug',
+                'excerpt',
+                'thumbnail',
+                'technologies',
+                'client',
+                'location',
+                'development_status',
+                'published_at',
+            ]);
+
+        // NILAI PERUSAHAAN
+
         $companyValues = CompanyValue::active()
             ->orderBy('sort_order')
             ->limit(6)
@@ -86,7 +113,8 @@ class HomeController extends Controller
                 'icon',
             ]);
 
-        // Pencapaian perusahaan
+        // PENCAPAIAN PERUSAHAAN
+
         $achievements = Achievement::active()
             ->orderBy('sort_order')
             ->limit(6)
@@ -98,13 +126,25 @@ class HomeController extends Controller
                 'achieved_at',
             ]);
 
+        // MENGIRIM DATA KE FRONTEND
+
         return Inertia::render('Home', [
+
             'about' => $about,
+
             'latestNews' => $latestNews,
+
             'latestPublications' => $latestPublications,
+
             'latestProjects' => $latestProjects,
+
+            'latestTechnologyProjects' =>
+                $latestTechnologyProjects,
+
             'companyValues' => $companyValues,
+
             'achievements' => $achievements,
+
         ]);
     }
 }
