@@ -28,14 +28,14 @@ class HomeController extends Controller
                 'featured_image',
             ]);
 
-        // 4 BERITA TERBARU
+        // 6 BERITA TERBARU
 
         $latestNews = News::published()
             ->orderByRaw(
                 'COALESCE(published_at, created_at) DESC'
             )
             ->orderByDesc('id')
-            ->limit(4)
+            ->limit(6)
             ->get([
                 'id',
                 'title',
@@ -45,14 +45,14 @@ class HomeController extends Controller
                 'published_at',
             ]);
 
-        // 4 PUBLIKASI RISET TERBARU
+        // 6 PUBLIKASI RISET TERBARU
 
         $latestPublications = Publication::published()
             ->orderByRaw(
                 'COALESCE(published_at, created_at) DESC'
             )
             ->orderByDesc('id')
-            ->limit(4)
+            ->limit(6)
             ->get([
                 'id',
                 'title',
@@ -63,14 +63,14 @@ class HomeController extends Controller
                 'publication_date',
             ]);
 
-        // 4 PROJECT IT TERBARU
+        // 6 PROJECT IT TERBARU
 
         $latestProjects = ItProject::published()
             ->orderByRaw(
                 'COALESCE(published_at, created_at) DESC'
             )
             ->orderByDesc('id')
-            ->limit(4)
+            ->limit(6)
             ->get([
                 'id',
                 'title',
@@ -81,14 +81,14 @@ class HomeController extends Controller
                 'client',
             ]);
 
-        // 4 PROJECT TEKNOLOGI TERBARU
+        // 6 PROJECT TEKNOLOGI TERBARU
 
         $latestTechnologyProjects = ProjectTechnology::published()
             ->orderByRaw(
                 'COALESCE(published_at, created_at) DESC'
             )
             ->orderByDesc('id')
-            ->limit(4)
+            ->limit(6)
             ->get([
                 'id',
                 'title',

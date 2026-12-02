@@ -41,6 +41,15 @@ class SiteSettingSeeder extends Seeder
                 'sort_order' => 3,
             ],
 
+            [
+                'group' => 'general',
+                'key' => 'company_profile_video_url',
+                'value' => null,
+                'type' => 'url',
+                'is_public' => true,
+                'sort_order' => 4,
+            ],
+
             // IDENTITAS VISUAL
 
             [

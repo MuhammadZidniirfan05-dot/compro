@@ -30,10 +30,16 @@ export function useSiteSettings() {
         getSetting("company_description", ""),
     );
 
-    const companyLogo = computed(() => mediaUrl(getSetting("company_logo")));
+    const companyLogo = computed(
+        () => mediaUrl(getSetting("company_logo")) || "/images/logo-batani.png",
+    );
 
     const companyFavicon = computed(() =>
         mediaUrl(getSetting("company_favicon")),
+    );
+
+    const companyProfileVideoUrl = computed(() =>
+        safeHttpUrl(getSetting("company_profile_video_url")),
     );
 
     const companyEmail = computed(() => getSetting("company_email", ""));
@@ -74,6 +80,7 @@ export function useSiteSettings() {
         companyDescription,
         companyLogo,
         companyFavicon,
+        companyProfileVideoUrl,
 
         companyEmail,
         companyPhone,
