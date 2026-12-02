@@ -374,7 +374,7 @@ function formatStatus(status) {
         <!-- SECTION 2: STRIP 4 PILAR (IKON JPG) + KARTU FITUR     -->
         <!-- ===================================================== -->
         <section
-            class="relative z-20 bg-gradient-to-b from-white via-brand-mist/70 via-20% to-brand-mist pb-14 pt-2 sm:pb-20 sm:pt-3"
+            class="relative z-20 bg-gradient-to-b from-white via-brand-mist/70 via-20% to-brand-mist pb-8 pt-2 sm:pb-10 sm:pt-3"
         >
             <div class="mx-auto max-w-6xl px-5 sm:px-8">
                 <!-- Strip Putih Horizontal 4 Pilar: Mobile 2 kolom, Tablet 4 kolom ringkas, Desktop 4 kolom penuh -->
@@ -479,9 +479,9 @@ function formatStatus(status) {
         <!-- ===================================================== -->
         <HorizontalCarousel
             eyebrow="Katalog Ilmiah"
-            title="Publikasi Riset &"
-            title-italic="Kajian Terapan"
-            subtitle="Gulir ke bawah untuk menelusuri laporan penelitian, makalah ilmiah, dan dokumen kajian BATANI."
+            title="Publikasi"
+            title-italic="Riset"
+            subtitle="Telusuri laporan penelitian, makalah ilmiah, dan dokumen kajian BATANI."
             view-all-href="/publikasi"
             bg-class="bg-surface"
         >
@@ -490,10 +490,10 @@ function formatStatus(status) {
                     v-for="item in latestPublications"
                     :key="item.id"
                     :href="`/publikasi/${item.slug}`"
-                    class="group flex w-[82vw] max-w-[370px] shrink-0 flex-col overflow-hidden rounded-[24px] border border-slate-200/70 bg-white p-3 shadow-ambient transition duration-300 hover:-translate-y-1"
+                    class="group flex w-[58vw] max-w-[235px] shrink-0 flex-col sm:w-[250px] sm:max-w-none lg:w-[270px]"
                 >
                     <div
-                        class="aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-brand-mist"
+                        class="aspect-[3/4] w-full overflow-hidden rounded-[14px] border border-slate-200/80 bg-white shadow-ambient transition duration-300 ease-out group-hover:-translate-y-1.5 group-hover:shadow-lg"
                     >
                         <img
                             v-if="mediaUrl(item.cover_image)"
@@ -504,36 +504,36 @@ function formatStatus(status) {
                         />
                         <div
                             v-else
-                            class="flex h-full w-full items-center justify-center bg-brand-navy p-6 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300"
+                            class="flex h-full w-full flex-col justify-between bg-brand-navy p-5 text-white"
                         >
-                            Publikasi Riset
+                            <span
+                                class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-300"
+                            >
+                                Publikasi Riset
+                            </span>
+                            <p
+                                class="line-clamp-4 font-display text-base font-bold leading-snug text-white"
+                            >
+                                {{ item.title }}
+                            </p>
+                            <span class="text-[11px] text-slate-300">
+                                {{ formatDate(item.publication_date, "Terbaru") }}
+                            </span>
                         </div>
                     </div>
 
-                    <div class="flex flex-1 flex-col px-3 pb-3 pt-5">
-                        <p class="text-xs font-medium text-brand-blue">
-                            {{ formatDate(item.publication_date, "Terbaru") }}
-                            <span v-if="item.authors" class="text-slate-400">
-                                &middot; {{ item.authors }}
-                            </span>
+                    <div class="mt-3.5 px-1 text-center">
+                        <p
+                            v-if="item.publication_date"
+                            class="text-xs font-medium text-brand-blue"
+                        >
+                            {{ formatDate(item.publication_date, "") }}
                         </p>
                         <h3
-                            class="mt-2 line-clamp-2 text-lg font-bold leading-snug text-brand-navy group-hover:text-brand-blue"
+                            class="mt-1 line-clamp-3 text-[13px] font-semibold leading-snug text-brand-navy transition group-hover:text-brand-blue sm:text-sm"
                         >
                             {{ item.title }}
                         </h3>
-                        <p
-                            v-if="item.abstract"
-                            class="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-ink-muted"
-                        >
-                            {{ item.abstract }}
-                        </p>
-                        <span
-                            class="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-navy group-hover:text-brand-blue"
-                        >
-                            <span>Baca Publikasi</span>
-                            <span>→</span>
-                        </span>
                     </div>
                 </Link>
             </template>
@@ -547,332 +547,802 @@ function formatStatus(status) {
         </HorizontalCarousel>
 
         <!-- ===================================================== -->
-        <!-- SECTION 5: PROJECT TEKNOLOGI (PINNED HORIZONTAL)      -->
+        <!-- SECTION 5: SAMBUTAN & QUOTE DIREKTUR (VERTIKAL)       -->
         <!-- ===================================================== -->
-        <HorizontalCarousel
-            eyebrow="Rekayasa Lapangan"
-            title="Project"
-            title-italic="Teknologi"
-            subtitle="Gulir ke bawah untuk menelusuri perangkat sensor, prototipe IoT, dan inovasi teknologi terapan."
-            view-all-href="/project-teknologi"
-            bg-class="bg-white"
-        >
-            <template v-if="latestTechnologyProjects.length">
-                <Link
-                    v-for="project in latestTechnologyProjects"
-                    :key="project.id"
-                    :href="`/project-teknologi/${project.slug}`"
-                    class="group flex w-[82vw] max-w-[370px] shrink-0 flex-col overflow-hidden rounded-[24px] border border-slate-200/70 bg-brand-mist p-3 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-ambient"
+        <section class="relative z-20 bg-white py-8 sm:py-10 lg:py-12">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div
+                    class="relative overflow-hidden rounded-[24px] border border-brand-blue/15 bg-gradient-to-br from-brand-ice/80 via-brand-mist to-white p-5 shadow-ambient sm:rounded-[28px] sm:p-7 md:p-8 lg:p-12"
                 >
                     <div
-                        class="aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-white"
+                        class="grid grid-cols-1 items-center gap-7 md:grid-cols-12 md:gap-7 lg:gap-12"
                     >
-                        <img
-                            v-if="mediaUrl(project.thumbnail)"
-                            :src="mediaUrl(project.thumbnail)"
-                            :alt="project.title"
-                            loading="lazy"
-                            class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
-                        />
-                        <div
-                            v-else
-                            class="flex h-full w-full items-center justify-center bg-brand-navy p-6 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300"
-                        >
-                            Project Teknologi
+                        <!-- Kolom Kiri: Foto Potret Direktur + Floating Badge -->
+                        <div class="md:col-span-5">
+                            <div
+                                class="relative mx-auto w-full max-w-[260px] pb-4 sm:max-w-[290px] md:max-w-none"
+                            >
+                                <div
+                                    class="aspect-[4/5] overflow-hidden rounded-[20px] border border-white/90 bg-brand-ice shadow-lg lg:rounded-[22px]"
+                                >
+                                    <img
+                                        :src="'/images/director-portrait.jpg'"
+                                        :alt="`Direktur ${companyName} Innovation Research`"
+                                        loading="lazy"
+                                        class="h-full w-full object-cover object-top"
+                                    />
+                                </div>
+
+                                <div
+                                    class="absolute bottom-0 right-2 rounded-xl border border-white/90 bg-white/90 px-3.5 py-2.5 shadow-lg backdrop-blur-md sm:right-3 md:rounded-2xl md:px-3.5 md:py-2.5 lg:right-5 lg:px-4 lg:py-3"
+                                >
+                                    <p
+                                        class="text-[9px] font-bold uppercase tracking-[0.14em] text-brand-blue lg:text-[10px]"
+                                    >
+                                        Direktur Utama
+                                    </p>
+                                    <p
+                                        class="mt-0.5 font-display text-xs font-bold text-brand-navy lg:text-sm"
+                                    >
+                                        {{ companyName }} Innovation Research
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kolom Kanan: Quote Direktur, CTA & Metrik -->
+                        <div class="md:col-span-7">
+                            <div class="text-center md:text-left">
+                                <p
+                                    class="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-blue lg:gap-2.5 lg:text-[11px]"
+                                >
+                                    <span
+                                        class="h-[2px] w-4 rounded-full bg-brand-blue/60 lg:w-5"
+                                    />
+                                    <span>Visi &amp; Kepemimpinan</span>
+                                </p>
+
+                                <h2
+                                    class="mt-2.5 text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-brand-navy sm:text-3xl md:text-[32px] lg:mt-3 lg:text-[46px] lg:leading-[1.08]"
+                                >
+                                    Riset Terapan.
+                                    <span
+                                        class="block font-editorial-italic text-[1.06em] font-normal tracking-normal text-brand-blue"
+                                    >
+                                        Dampak Nyata.
+                                    </span>
+                                </h2>
+                            </div>
+
+                            <blockquote
+                                class="mt-4 border-l-2 border-brand-blue/40 pl-3.5 text-sm leading-relaxed text-ink-muted md:text-[13.5px] lg:mt-5 lg:pl-4 lg:text-base"
+                            >
+                                &ldquo;Inovasi terbaik lahir ketika kajian
+                                ilmiah bertemu langsung dengan kebutuhan nyata
+                                di lapangan. Di {{ companyName }}, setiap riset,
+                                sistem digital, dan perangkat IoT kami rancang
+                                untuk menghadirkan solusi yang terukur dan
+                                berkelanjutan.&rdquo;
+                            </blockquote>
+
+                            <div
+                                class="mt-6 flex flex-wrap items-center justify-center gap-3 md:justify-start md:gap-3.5 lg:mt-7 lg:gap-4"
+                            >
+                                <Link
+                                    href="/tim"
+                                    class="btn-pill-navy inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-white transition active:translate-y-px md:text-[13px] lg:px-6 lg:py-3 lg:text-sm"
+                                >
+                                    <span>Kenali Tim Kami</span>
+                                    <span>→</span>
+                                </Link>
+                                <Link
+                                    href="/kontak"
+                                    class="text-xs font-semibold text-brand-blue transition hover:text-brand-navy md:text-[13px] lg:text-sm"
+                                >
+                                    Kolaborasi Riset →
+                                </Link>
+                            </div>
+
+                            <div
+                                class="mt-6 grid grid-cols-3 gap-3 border-t border-brand-blue/15 pt-5 text-center md:gap-4 md:text-left lg:mt-9 lg:gap-8 lg:pt-6"
+                            >
+                                <div>
+                                    <p
+                                        class="font-display text-xl font-extrabold tracking-tight text-brand-navy md:text-2xl lg:text-3xl"
+                                    >
+                                        15+
+                                    </p>
+                                    <p
+                                        class="mt-1 text-[11px] font-medium text-ink-muted lg:text-xs"
+                                    >
+                                        Publikasi Riset
+                                    </p>
+                                </div>
+                                <div>
+                                    <p
+                                        class="font-display text-xl font-extrabold tracking-tight text-brand-navy md:text-2xl lg:text-3xl"
+                                    >
+                                        10+
+                                    </p>
+                                    <p
+                                        class="mt-1 text-[11px] font-medium text-ink-muted lg:text-xs"
+                                    >
+                                        Inovasi IoT &amp; IT
+                                    </p>
+                                </div>
+                                <div>
+                                    <p
+                                        class="font-display text-xl font-extrabold tracking-tight text-brand-navy md:text-2xl lg:text-3xl"
+                                    >
+                                        30+
+                                    </p>
+                                    <p
+                                        class="mt-1 text-[11px] font-medium text-ink-muted lg:text-xs"
+                                    >
+                                        Mitra Strategis
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     </div>
-
-                    <div class="flex flex-1 flex-col px-3 pb-3 pt-5">
-                        <p class="text-xs font-medium text-brand-blue">
-                            {{
-                                formatStatus(project.development_status) ||
-                                "Teknologi"
-                            }}
-                            <span
-                                v-if="project.location"
-                                class="text-slate-400"
-                            >
-                                &middot; {{ project.location }}
-                            </span>
-                        </p>
-                        <h3
-                            class="mt-2 line-clamp-2 text-lg font-bold leading-snug text-brand-navy group-hover:text-brand-blue"
-                        >
-                            {{ project.title }}
-                        </h3>
-                        <p
-                            v-if="project.excerpt"
-                            class="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-ink-muted"
-                        >
-                            {{ project.excerpt }}
-                        </p>
-                        <div
-                            v-if="
-                                Array.isArray(project.technologies) &&
-                                project.technologies.length
-                            "
-                            class="mt-4 flex flex-wrap gap-1.5"
-                        >
-                            <span
-                                v-for="tech in project.technologies.slice(0, 3)"
-                                :key="tech"
-                                class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-brand-navy ring-1 ring-slate-200/80"
-                            >
-                                {{ tech }}
-                            </span>
-                        </div>
-                    </div>
-                </Link>
-            </template>
-
-            <div
-                v-else
-                class="w-[82vw] max-w-[480px] rounded-[24px] border border-slate-200 bg-surface px-6 py-12 text-center text-sm text-ink-muted"
-            >
-                Belum ada project teknologi yang ditayangkan.
+                </div>
             </div>
-        </HorizontalCarousel>
+        </section>
 
         <!-- ===================================================== -->
-        <!-- SECTION 6: PROJECT IT (PINNED HORIZONTAL SCROLL)      -->
+        <!-- SECTION 6: BERITA (EDITORIAL FEATURED + LIST)         -->
         <!-- ===================================================== -->
-        <HorizontalCarousel
-            eyebrow="Sistem Digital"
-            title="Portofolio"
-            title-italic="Project IT"
-            subtitle="Gulir ke bawah untuk menelusuri platform web, sistem informasi, dan dashboard analitik BATANI."
-            view-all-href="/project-it"
-            bg-class="bg-surface"
-        >
-            <template v-if="latestProjects.length">
-                <Link
-                    v-for="project in latestProjects"
-                    :key="project.id"
-                    :href="`/project-it/${project.slug}`"
-                    class="group flex w-[82vw] max-w-[370px] shrink-0 flex-col overflow-hidden rounded-[24px] border border-slate-200/70 bg-white p-3 shadow-ambient transition duration-300 hover:-translate-y-1"
+        <section class="relative z-20 bg-surface py-8 sm:py-10 lg:py-12">
+            <div class="mx-auto max-w-7xl px-5 sm:px-8">
+                <!-- Header Editorial -->
+                <div
+                    class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
                 >
-                    <div
-                        class="aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-brand-mist"
-                    >
-                        <img
-                            v-if="mediaUrl(project.thumbnail)"
-                            :src="mediaUrl(project.thumbnail)"
-                            :alt="project.title"
-                            loading="lazy"
-                            class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
-                        />
-                        <div
-                            v-else
-                            class="flex h-full w-full items-center justify-center bg-brand-navy p-6 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300"
-                        >
-                            Project IT
-                        </div>
-                    </div>
-
-                    <div class="flex flex-1 flex-col px-3 pb-3 pt-5">
-                        <p class="text-xs font-medium text-slate-400">
-                            {{ project.client || "Portofolio IT" }}
-                        </p>
-                        <h3
-                            class="mt-2 line-clamp-2 text-lg font-bold leading-snug text-brand-navy group-hover:text-brand-blue"
-                        >
-                            {{ project.title }}
-                        </h3>
+                    <div class="max-w-2xl">
                         <p
-                            v-if="project.excerpt"
-                            class="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-ink-muted"
-                        >
-                            {{ project.excerpt }}
-                        </p>
-                        <div
-                            v-if="
-                                Array.isArray(project.technologies) &&
-                                project.technologies.length
-                            "
-                            class="mt-4 flex flex-wrap gap-1.5"
+                            class="inline-flex items-center gap-2 rounded-full border border-brand-blue/20 bg-brand-ice/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.15em] text-brand-blue"
                         >
                             <span
-                                v-for="tech in project.technologies.slice(0, 3)"
-                                :key="tech"
-                                class="rounded-full bg-brand-ice px-2.5 py-0.5 text-[11px] font-medium text-brand-blue"
-                            >
-                                {{ tech }}
-                            </span>
-                        </div>
-                    </div>
-                </Link>
-            </template>
-
-            <div
-                v-else
-                class="w-[82vw] max-w-[480px] rounded-[24px] border border-slate-200 bg-white px-6 py-12 text-center text-sm text-ink-muted"
-            >
-                Belum ada portofolio project IT yang ditayangkan.
-            </div>
-        </HorizontalCarousel>
-
-        <!-- ===================================================== -->
-        <!-- SECTION 7: BERITA (PINNED HORIZONTAL SCROLL)          -->
-        <!-- ===================================================== -->
-        <HorizontalCarousel
-            eyebrow="Kabar Terbaru"
-            title="Berita &"
-            title-italic="Kegiatan"
-            subtitle="Gulir ke bawah untuk menelusuri dokumentasi kegiatan, kemitraan, dan perkembangan riset terbaru."
-            view-all-href="/berita"
-            bg-class="bg-white"
-        >
-            <template v-if="latestNews.length">
-                <Link
-                    v-for="item in latestNews"
-                    :key="item.id"
-                    :href="`/berita/${item.slug}`"
-                    class="group flex w-[82vw] max-w-[370px] shrink-0 flex-col overflow-hidden rounded-[24px] border border-slate-200/70 bg-brand-mist p-3 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-ambient"
-                >
-                    <div
-                        class="aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-white"
-                    >
-                        <img
-                            v-if="mediaUrl(item.featured_image)"
-                            :src="mediaUrl(item.featured_image)"
-                            :alt="item.title"
-                            loading="lazy"
-                            class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
-                        />
-                        <div
-                            v-else
-                            class="flex h-full w-full items-center justify-center bg-brand-navy p-6 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300"
+                                class="h-1.5 w-1.5 rounded-full bg-brand-blue"
+                            />
+                            <span>Kabar &amp; Sorotan Terbaru</span>
+                        </p>
+                        <h2
+                            class="mt-3 text-3xl font-extrabold tracking-[-0.025em] text-brand-navy sm:text-[40px] sm:leading-[1.1]"
                         >
                             Berita
-                        </div>
-                    </div>
-
-                    <div class="flex flex-1 flex-col px-3 pb-3 pt-5">
-                        <p class="text-xs font-medium text-brand-blue">
-                            {{ formatDate(item.published_at) }}
-                        </p>
-                        <h3
-                            class="mt-2 line-clamp-2 text-lg font-bold leading-snug text-brand-navy group-hover:text-brand-blue"
-                        >
-                            {{ item.title }}
-                        </h3>
+                            <span
+                                class="font-editorial-italic text-[1.06em] font-normal tracking-normal text-brand-blue"
+                            >
+                                Terkini
+                            </span>
+                        </h2>
                         <p
-                            v-if="item.excerpt"
-                            class="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-ink-muted"
+                            class="mt-2.5 text-[15px] leading-relaxed text-ink-muted"
                         >
-                            {{ item.excerpt }}
+                            Ikuti kisah kolaborasi, temuan lapangan, dan
+                            langkah nyata tim BATANI bersama mitra dan
+                            masyarakat.
                         </p>
-                        <span
-                            class="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-navy group-hover:text-brand-blue"
-                        >
-                            <span>Baca Berita</span>
-                            <span>→</span>
-                        </span>
                     </div>
-                </Link>
-            </template>
 
-            <div
-                v-else
-                class="w-[82vw] max-w-[480px] rounded-[24px] border border-slate-200 bg-surface px-6 py-12 text-center text-sm text-ink-muted"
-            >
-                Belum ada berita yang ditayangkan.
-            </div>
-        </HorizontalCarousel>
-
-        <!-- ===================================================== -->
-        <!-- SECTION 8: MICRO-GRID STAGGERED FOCUS / IMPACT BAND   -->
-        <!-- ===================================================== -->
-        <section
-            ref="impactRef"
-            class="bg-micro-grid relative z-20 overflow-hidden bg-gradient-to-b from-white via-brand-mist/70 to-brand-ice py-24"
-        >
-            <div class="mx-auto max-w-7xl px-5 sm:px-8">
-                <div class="mx-auto max-w-2xl text-center">
-                    <p class="text-xs font-medium text-brand-blue">
-                        Pendekatan Kami
-                    </p>
-                    <h2
-                        class="mt-2 text-3xl font-bold tracking-[-0.025em] text-brand-navy sm:text-4xl"
+                    <Link
+                        href="/berita"
+                        class="btn-pill-navy inline-flex shrink-0 items-center gap-2 self-start whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-semibold text-white transition active:translate-y-px sm:self-end"
                     >
-                        <span
-                            class="font-editorial-italic text-[1.12em] text-brand-blue"
-                            >Lebih Dari</span
-                        >
-                        Sekadar Riset di Atas Kertas
-                    </h2>
+                        <span>Jelajahi Semua Berita</span>
+                        <span>→</span>
+                    </Link>
                 </div>
 
-                <!-- 4 Staggered Ascending Cards khas Opteam (dengan Parallax Halus) -->
+                <!-- Layout Majalah: 1 Berita Utama (Kiri) + Daftar Berita Ringkas (Kanan) -->
                 <div
-                    class="mt-14 grid grid-cols-1 items-end gap-5 sm:grid-cols-2 lg:grid-cols-4"
+                    v-if="latestNews.length"
+                    class="grid grid-cols-1 gap-6 md:grid-cols-12 lg:gap-8"
+                >
+                    <!-- Berita Utama -->
+                    <Link
+                        :href="`/berita/${latestNews[0].slug}`"
+                        class="group flex flex-col overflow-hidden rounded-[24px] border border-slate-200/80 bg-white p-3.5 shadow-ambient transition duration-300 hover:-translate-y-1 md:col-span-6 lg:col-span-7 lg:p-4"
+                    >
+                        <div
+                            class="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-brand-mist"
+                        >
+                            <img
+                                v-if="mediaUrl(latestNews[0].featured_image)"
+                                :src="mediaUrl(latestNews[0].featured_image)"
+                                :alt="latestNews[0].title"
+                                loading="lazy"
+                                class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
+                            />
+                            <div
+                                v-else
+                                class="flex h-full w-full items-center justify-center bg-brand-navy p-6 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300"
+                            >
+                                Berita Utama
+                            </div>
+
+                            <span
+                                class="absolute left-3.5 top-3.5 rounded-full bg-brand-navy/85 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm"
+                            >
+                                Berita Utama
+                            </span>
+                        </div>
+
+                        <div class="flex flex-1 flex-col px-2 pb-2 pt-5">
+                            <p class="text-xs font-semibold text-brand-blue">
+                                {{ formatDate(latestNews[0].published_at) }}
+                            </p>
+                            <h3
+                                class="mt-2 line-clamp-2 text-xl font-bold leading-snug text-brand-navy transition group-hover:text-brand-blue lg:text-2xl"
+                            >
+                                {{ latestNews[0].title }}
+                            </h3>
+                            <p
+                                v-if="latestNews[0].excerpt"
+                                class="mt-2.5 line-clamp-3 flex-1 text-sm leading-relaxed text-ink-muted"
+                            >
+                                {{ latestNews[0].excerpt }}
+                            </p>
+                            <span
+                                class="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-navy group-hover:text-brand-blue"
+                            >
+                                <span>Baca Selengkapnya</span>
+                                <span>→</span>
+                            </span>
+                        </div>
+                    </Link>
+
+                    <!-- Daftar Berita Lainnya -->
+                    <div
+                        class="flex flex-col gap-3.5 md:col-span-6 lg:col-span-5"
+                    >
+                        <Link
+                            v-for="item in latestNews.slice(1, 5)"
+                            :key="item.id"
+                            :href="`/berita/${item.slug}`"
+                            class="group flex items-center gap-4 rounded-[20px] border border-slate-200/80 bg-white p-3 shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-brand-blue/30 hover:shadow-ambient"
+                        >
+                            <div
+                                class="h-20 w-24 shrink-0 overflow-hidden rounded-[14px] bg-brand-mist sm:h-24 sm:w-28"
+                            >
+                                <img
+                                    v-if="mediaUrl(item.featured_image)"
+                                    :src="mediaUrl(item.featured_image)"
+                                    :alt="item.title"
+                                    loading="lazy"
+                                    class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.05]"
+                                />
+                                <div
+                                    v-else
+                                    class="flex h-full w-full items-center justify-center bg-brand-navy px-2 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-300"
+                                >
+                                    Berita
+                                </div>
+                            </div>
+
+                            <div class="min-w-0 flex-1">
+                                <p
+                                    class="text-[11px] font-semibold text-brand-blue"
+                                >
+                                    {{ formatDate(item.published_at) }}
+                                </p>
+                                <h3
+                                    class="mt-1 line-clamp-2 text-sm font-bold leading-snug text-brand-navy transition group-hover:text-brand-blue sm:text-[15px]"
+                                >
+                                    {{ item.title }}
+                                </h3>
+                                <p
+                                    v-if="item.excerpt"
+                                    class="mt-1 line-clamp-1 text-xs text-ink-muted"
+                                >
+                                    {{ item.excerpt }}
+                                </p>
+                            </div>
+                        </Link>
+
+                        <div
+                            v-if="latestNews.length === 1"
+                            class="flex flex-1 items-center justify-center rounded-[20px] border border-dashed border-slate-200 bg-white/70 p-6 text-center text-xs text-ink-muted"
+                        >
+                            Berita lainnya akan tampil di sini setelah diterbitkan.
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    v-else
+                    class="rounded-[24px] border border-slate-200 bg-white px-6 py-12 text-center text-sm text-ink-muted"
+                >
+                    Belum ada berita yang ditayangkan.
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SECTION 7: CTA SELINGAN (KEMITRAAN & SOLUSI RISET)    -->
+        <!-- ===================================================== -->
+        <section class="relative z-20 bg-white py-6 sm:py-8">
+            <div class="mx-auto max-w-7xl px-5 sm:px-8">
+                <div
+                    class="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-brand-navy via-[#0a2558] to-brand-blue p-7 text-white shadow-xl shadow-brand-navy/15 sm:p-10 lg:px-12 lg:py-11"
                 >
                     <div
-                        class="rounded-[24px] border border-slate-200/80 bg-white p-6 shadow-ambient lg:min-h-[240px]"
+                        class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-sky-400/15 blur-3xl"
+                    />
+                    <div
+                        class="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-brand-blue/30 blur-3xl"
+                    />
+
+                    <div
+                        class="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10"
                     >
-                        <p
-                            class="font-display text-3xl font-extrabold text-brand-navy"
+                        <div class="lg:col-span-7">
+                            <p
+                                class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.15em] text-sky-200 backdrop-blur-sm"
+                            >
+                                <span
+                                    class="h-1.5 w-1.5 rounded-full bg-sky-300"
+                                />
+                                <span>Kemitraan &amp; Solusi</span>
+                            </p>
+                            <h2
+                                class="mt-3 text-2xl font-extrabold leading-snug tracking-[-0.02em] text-white sm:text-3xl lg:text-[34px]"
+                            >
+                                Punya Tantangan Riset atau Kebutuhan
+                                <span
+                                    class="font-editorial-italic font-normal text-sky-200"
+                                >
+                                    Teknologi Lapangan?
+                                </span>
+                            </h2>
+                            <p
+                                class="mt-2.5 max-w-xl text-sm leading-relaxed text-slate-200/90 sm:text-[15px]"
+                            >
+                                Diskusikan ide riset terapan, pengembangan IoT,
+                                atau sistem digital bersama tim ahli {{ companyName }}.
+                            </p>
+                        </div>
+
+                        <div
+                            class="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end"
                         >
-                            01
+                            <Link
+                                href="/kontak"
+                                class="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-navy shadow-lg transition hover:bg-brand-ice active:translate-y-px"
+                            >
+                                <span>Konsultasi &amp; Kolaborasi</span>
+                                <span>→</span>
+                            </Link>
+                            <Link
+                                href="/tentang-kami"
+                                class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+                            >
+                                <span>Tentang Kami</span>
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SECTION 8: PROJECT IT (SPOTLIGHT + GRID)              -->
+        <!-- ===================================================== -->
+        <section class="relative z-20 bg-surface py-8 sm:py-10 lg:py-12">
+            <div class="mx-auto max-w-7xl px-5 sm:px-8">
+                <!-- Header -->
+                <div
+                    class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+                >
+                    <div class="max-w-2xl">
+                        <p
+                            class="inline-flex items-center gap-2 rounded-full border border-brand-blue/20 bg-brand-ice/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.15em] text-brand-blue"
+                        >
+                            <span
+                                class="h-1.5 w-1.5 rounded-full bg-brand-blue"
+                            />
+                            <span>Sistem &amp; Platform Digital</span>
                         </p>
-                        <h3 class="mt-4 text-base font-bold text-brand-navy">
-                            Riset Lapangan
-                        </h3>
-                        <p class="mt-2 text-sm leading-relaxed text-ink-muted">
-                            Pengumpulan data empiris langsung di lokasi uji
-                            bersama mitra.
+                        <h2
+                            class="mt-3 text-3xl font-extrabold tracking-[-0.025em] text-brand-navy sm:text-[40px] sm:leading-[1.1]"
+                        >
+                            Portofolio
+                            <span
+                                class="font-editorial-italic text-[1.06em] font-normal tracking-normal text-brand-blue"
+                            >
+                                Project IT
+                            </span>
+                        </h2>
+                        <p
+                            class="mt-2.5 text-[15px] leading-relaxed text-ink-muted"
+                        >
+                            Arsitektur perangkat lunak, dashboard analitik, dan
+                            sistem informasi yang dirancang untuk efisiensi
+                            mitra.
                         </p>
                     </div>
 
-                    <div
-                        class="rounded-[24px] border border-slate-200/80 bg-white p-6 shadow-ambient lg:min-h-[205px]"
+                    <Link
+                        href="/project-it"
+                        class="inline-flex shrink-0 items-center gap-1.5 self-start whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-brand-navy shadow-2xs transition hover:border-brand-blue hover:text-brand-blue sm:self-end"
                     >
-                        <p
-                            class="font-display text-3xl font-extrabold text-brand-navy"
+                        <span>Lihat Semua</span>
+                        <span>→</span>
+                    </Link>
+                </div>
+
+                <div v-if="latestProjects.length" class="space-y-5">
+                    <!-- Sorotan Utama Project IT (Split 2 Kolom) -->
+                    <Link
+                        :href="`/project-it/${latestProjects[0].slug}`"
+                        class="group grid grid-cols-1 items-center gap-6 overflow-hidden rounded-[26px] border border-brand-blue/15 bg-gradient-to-br from-white via-brand-mist/50 to-brand-ice/60 p-4 shadow-ambient transition duration-300 hover:-translate-y-0.5 md:grid-cols-12 md:gap-8 md:p-5 lg:p-6"
+                    >
+                        <div
+                            class="relative aspect-[16/10] overflow-hidden rounded-[18px] bg-brand-navy md:col-span-6"
                         >
-                            02
+                            <img
+                                v-if="mediaUrl(latestProjects[0].thumbnail)"
+                                :src="mediaUrl(latestProjects[0].thumbnail)"
+                                :alt="latestProjects[0].title"
+                                loading="lazy"
+                                class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
+                            />
+                            <div
+                                v-else
+                                class="flex h-full w-full items-center justify-center p-6 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300"
+                            >
+                                Project IT
+                            </div>
+
+                            <span
+                                class="absolute left-3.5 top-3.5 rounded-full bg-brand-navy/85 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm"
+                            >
+                                {{
+                                    latestProjects[0].client ||
+                                    "Platform Unggulan"
+                                }}
+                            </span>
+                        </div>
+
+                        <div class="md:col-span-6 lg:pr-4">
+                            <p
+                                class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-blue"
+                            >
+                                Sorotan Sistem Digital
+                            </p>
+                            <h3
+                                class="mt-2 text-2xl font-bold leading-snug text-brand-navy transition group-hover:text-brand-blue lg:text-[26px]"
+                            >
+                                {{ latestProjects[0].title }}
+                            </h3>
+                            <p
+                                v-if="latestProjects[0].excerpt"
+                                class="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-muted sm:text-[15px]"
+                            >
+                                {{ latestProjects[0].excerpt }}
+                            </p>
+
+                            <div
+                                v-if="
+                                    Array.isArray(
+                                        latestProjects[0].technologies,
+                                    ) && latestProjects[0].technologies.length
+                                "
+                                class="mt-4 flex flex-wrap gap-1.5"
+                            >
+                                <span
+                                    v-for="tech in latestProjects[0].technologies.slice(
+                                        0,
+                                        4,
+                                    )"
+                                    :key="tech"
+                                    class="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-brand-navy ring-1 ring-slate-200/90"
+                                >
+                                    {{ tech }}
+                                </span>
+                            </div>
+
+                            <span
+                                class="btn-pill-navy mt-6 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-white transition"
+                            >
+                                <span>Lihat Detail Sistem</span>
+                                <span>→</span>
+                            </span>
+                        </div>
+                    </Link>
+
+                    <!-- Grid 3 Kartu Project IT Lainnya -->
+                    <div
+                        v-if="latestProjects.length > 1"
+                        class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                    >
+                        <Link
+                            v-for="project in latestProjects.slice(1, 4)"
+                            :key="project.id"
+                            :href="`/project-it/${project.slug}`"
+                            class="group flex flex-col overflow-hidden rounded-[22px] border border-slate-200/80 bg-white p-3 shadow-2xs transition duration-300 hover:-translate-y-1 hover:shadow-ambient"
+                        >
+                            <div
+                                class="relative aspect-[16/10] w-full overflow-hidden rounded-[15px] bg-brand-mist"
+                            >
+                                <img
+                                    v-if="mediaUrl(project.thumbnail)"
+                                    :src="mediaUrl(project.thumbnail)"
+                                    :alt="project.title"
+                                    loading="lazy"
+                                    class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
+                                />
+                                <div
+                                    v-else
+                                    class="flex h-full w-full items-center justify-center bg-brand-navy p-6 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300"
+                                >
+                                    Project IT
+                                </div>
+                            </div>
+
+                            <div class="flex flex-1 flex-col px-2.5 pb-2.5 pt-4">
+                                <p
+                                    class="text-[11px] font-semibold text-brand-blue"
+                                >
+                                    {{ project.client || "Portofolio IT" }}
+                                </p>
+                                <h3
+                                    class="mt-1.5 line-clamp-2 text-base font-bold leading-snug text-brand-navy group-hover:text-brand-blue"
+                                >
+                                    {{ project.title }}
+                                </h3>
+                                <p
+                                    v-if="project.excerpt"
+                                    class="mt-2 line-clamp-2 flex-1 text-xs leading-relaxed text-ink-muted sm:text-sm"
+                                >
+                                    {{ project.excerpt }}
+                                </p>
+                                <div
+                                    v-if="
+                                        Array.isArray(project.technologies) &&
+                                        project.technologies.length
+                                    "
+                                    class="mt-3.5 flex flex-wrap gap-1.5"
+                                >
+                                    <span
+                                        v-for="tech in project.technologies.slice(
+                                            0,
+                                            3,
+                                        )"
+                                        :key="tech"
+                                        class="rounded-full bg-brand-ice px-2.5 py-0.5 text-[11px] font-medium text-brand-blue"
+                                    >
+                                        {{ tech }}
+                                    </span>
+                                </div>
+                            </div>
+                        </Link>
+                    </div>
+                </div>
+
+                <div
+                    v-else
+                    class="rounded-[24px] border border-slate-200 bg-white px-6 py-12 text-center text-sm text-ink-muted"
+                >
+                    Belum ada portofolio project IT yang ditayangkan.
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SECTION 9: PROJECT TEKNOLOGI (WINDOW-FRAME GRID)      -->
+        <!-- ===================================================== -->
+        <section class="relative z-20 bg-white py-8 sm:py-10 lg:py-12">
+            <div class="mx-auto max-w-7xl px-5 sm:px-8">
+                <!-- Header -->
+                <div
+                    class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+                >
+                    <div class="max-w-2xl">
+                        <p
+                            class="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-blue"
+                        >
+                            <span
+                                class="h-[2px] w-5 rounded-full bg-brand-blue/60"
+                            />
+                            <span>Rekayasa Lapangan &amp; IoT</span>
                         </p>
-                        <h3 class="mt-4 text-base font-bold text-brand-navy">
-                            Prototipe &amp; Uji
-                        </h3>
-                        <p class="mt-2 text-sm leading-relaxed text-ink-muted">
-                            Validasi perangkat sensor, telemetri, dan sistem
-                            secara terukur.
+                        <h2
+                            class="mt-2.5 text-3xl font-extrabold tracking-[-0.025em] text-brand-navy sm:text-[40px] sm:leading-[1.1]"
+                        >
+                            Project
+                            <span
+                                class="font-editorial-italic text-[1.06em] font-normal tracking-normal text-brand-blue"
+                            >
+                                Teknologi
+                            </span>
+                        </h2>
+                        <p
+                            class="mt-2.5 text-[15px] leading-relaxed text-ink-muted"
+                        >
+                            Dari prototipe sensor hingga sistem telemetri
+                            lapangan — inovasi perangkat keras yang teruji di
+                            dunia nyata.
                         </p>
                     </div>
 
-                    <!-- Focal Tall Card (Brand Blue Gradient khas Opteam) -->
-                    <div
-                        class="relative overflow-hidden rounded-[24px] bg-gradient-to-b from-brand-navy via-brand-blue to-brand-cobalt p-7 text-white shadow-xl shadow-brand-blue/25 will-change-transform lg:min-h-[300px]"
-                        :style="{
-                            transform: `translate3d(0, ${-impactParallax * 0.2}px, 0)`,
-                        }"
+                    <Link
+                        href="/project-teknologi"
+                        class="inline-flex shrink-0 items-center gap-1.5 self-start whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-brand-navy shadow-2xs transition hover:border-brand-blue hover:text-brand-blue sm:self-end"
                     >
-                        <p class="font-display text-4xl font-extrabold">03</p>
-                        <h3 class="mt-4 text-lg font-bold">
-                            Implementasi Terpadu
-                        </h3>
-                        <p class="mt-2 text-sm leading-relaxed text-brand-ice">
-                            Menghubungkan perangkat keras lapangan, dashboard
-                            analitik, dan publikasi ilmiah dalam satu ekosistem.
+                        <span>Lihat Semua</span>
+                        <span>→</span>
+                    </Link>
+                </div>
+
+                <!-- Satu Baris Marquee Berjalan Otomatis ke Kiri -->
+                <div
+                    v-if="latestTechnologyProjects.length"
+                    class="overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]"
+                >
+                    <div class="marquee-track-left flex w-max">
+                        <div
+                            v-for="copyIndex in 2"
+                            :key="`tech-marquee-${copyIndex}`"
+                            :aria-hidden="copyIndex === 2 ? 'true' : undefined"
+                            class="flex shrink-0 gap-6 pr-6"
+                        >
+                            <Link
+                                v-for="(
+                                    project, index
+                                ) in latestTechnologyProjects"
+                                :key="`${copyIndex}-${project.id}`"
+                                :href="`/project-teknologi/${project.slug}`"
+                                :tabindex="copyIndex === 2 ? -1 : undefined"
+                                class="group flex w-[78vw] max-w-[330px] shrink-0 flex-col overflow-hidden rounded-[22px] border border-slate-200/80 bg-white shadow-ambient transition duration-300 hover:-translate-y-1 hover:border-brand-blue/35 sm:w-[330px] lg:w-[350px]"
+                            >
+                                <div
+                                    class="flex items-center justify-between border-b border-slate-100 bg-brand-mist/70 px-4 py-2.5"
+                                >
+                                    <div class="flex items-center gap-1.5">
+                                        <span
+                                            class="h-2 w-2 rounded-full bg-brand-blue/40"
+                                        />
+                                        <span
+                                            class="h-2 w-2 rounded-full bg-brand-blue/25"
+                                        />
+                                        <span
+                                            class="h-2 w-2 rounded-full bg-brand-blue/15"
+                                        />
+                                    </div>
+                                    <span
+                                        class="max-w-[160px] truncate text-[11px] font-medium text-slate-500"
+                                    >
+                                        {{
+                                            formatStatus(
+                                                project.development_status,
+                                            ) ||
+                                            project.location ||
+                                            "Teknologi Terapan"
+                                        }}
+                                    </span>
+                                    <span
+                                        class="font-display text-[11px] font-bold text-brand-blue"
+                                    >
+                                        {{ String(index + 1).padStart(2, "0") }}
+                                    </span>
+                                </div>
+
+                                <div
+                                    class="aspect-[16/10] w-full overflow-hidden bg-brand-mist"
+                                >
+                                    <img
+                                        v-if="mediaUrl(project.thumbnail)"
+                                        :src="mediaUrl(project.thumbnail)"
+                                        :alt="project.title"
+                                        loading="lazy"
+                                        class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
+                                    />
+                                    <div
+                                        v-else
+                                        class="flex h-full w-full items-center justify-center bg-brand-navy p-6 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300"
+                                    >
+                                        Project Teknologi
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-1 flex-col p-5">
+                                    <p
+                                        v-if="project.location"
+                                        class="text-[11px] font-semibold text-brand-blue"
+                                    >
+                                        {{ project.location }}
+                                    </p>
+                                    <h3
+                                        class="mt-1 line-clamp-2 text-lg font-bold leading-snug text-brand-navy transition group-hover:text-brand-blue"
+                                    >
+                                        {{ project.title }}
+                                    </h3>
+                                    <p
+                                        v-if="project.excerpt"
+                                        class="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-ink-muted"
+                                    >
+                                        {{ project.excerpt }}
+                                    </p>
+
+                                    <div
+                                        v-if="
+                                            Array.isArray(
+                                                project.technologies,
+                                            ) && project.technologies.length
+                                        "
+                                        class="mt-4 flex flex-wrap gap-1.5"
+                                    >
+                                        <span
+                                            v-for="tech in project.technologies.slice(
+                                                0,
+                                                3,
+                                            )"
+                                            :key="tech"
+                                            class="rounded-full bg-brand-ice px-2.5 py-0.5 text-[11px] font-medium text-brand-blue"
+                                        >
+                                            {{ tech }}
+                                        </span>
+                                    </div>
+
+                                    <span
+                                        class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-navy group-hover:text-brand-blue"
+                                    >
+                                        <span>Pelajari Detail Perangkat</span>
+                                        <span>→</span>
+                                    </span>
+                                </div>
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    v-else
+                    class="rounded-[24px] border border-slate-200 bg-surface px-6 py-12 text-center text-sm text-ink-muted"
+                >
+                    Belum ada project teknologi yang ditayangkan.
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SECTION 10: CTA KECIL (PENUTUP SEBELUM FOOTER)        -->
+        <!-- ===================================================== -->
+        <section class="relative z-20 bg-white pb-12 pt-2 sm:pb-14">
+            <div class="mx-auto max-w-7xl px-5 sm:px-8">
+                <div
+                    class="flex flex-col items-start justify-between gap-5 rounded-[22px] border border-brand-blue/15 bg-gradient-to-r from-brand-mist via-brand-ice/70 to-white px-6 py-6 shadow-2xs sm:flex-row sm:items-center sm:px-8"
+                >
+                    <div class="max-w-2xl">
+                        <p
+                            class="text-[11px] font-bold uppercase tracking-[0.15em] text-brand-blue"
+                        >
+                            Siap Berkolaborasi?
                         </p>
+                        <h3
+                            class="mt-1 font-display text-lg font-bold text-brand-navy sm:text-xl"
+                        >
+                            Wujudkan solusi riset dan teknologi tepat guna
+                            bersama {{ companyName }}.
+                        </h3>
                     </div>
 
-                    <div
-                        class="rounded-[24px] border border-slate-200/80 bg-white p-6 shadow-ambient lg:min-h-[255px]"
-                    >
-                        <p
-                            class="font-display text-3xl font-extrabold text-brand-navy"
+                    <div class="flex shrink-0 flex-wrap items-center gap-3">
+                        <Link
+                            href="/kontak"
+                            class="btn-pill-navy inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-white transition active:translate-y-px sm:text-sm"
                         >
-                            04
-                        </p>
-                        <h3 class="mt-4 text-base font-bold text-brand-navy">
-                            Diseminasi Ilmiah
-                        </h3>
-                        <p class="mt-2 text-sm leading-relaxed text-ink-muted">
-                            Publikasi terbuka dan transfer pengetahuan bagi
-                            komunitas luas.
-                        </p>
+                            <span>Hubungi Kami</span>
+                            <span>→</span>
+                        </Link>
+                        <Link
+                            href="/tim-ahli"
+                            class="inline-flex items-center rounded-full border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-brand-navy transition hover:border-brand-blue hover:text-brand-blue sm:text-sm"
+                        >
+                            Kenali Tim Ahli
+                        </Link>
                     </div>
                 </div>
             </div>

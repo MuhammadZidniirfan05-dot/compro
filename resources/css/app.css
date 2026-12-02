@@ -57,6 +57,7 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.25),
         0 10px 24px -6px rgba(16, 30, 61, 0.42);
 }
+
 .btn-pill-navy:hover {
     background: linear-gradient(180deg, #2D5399 0%, #182B54 100%);
     box-shadow:
@@ -103,8 +104,28 @@
     animation: heroEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes marqueeLeft {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+.marquee-track-left {
+    animation: marqueeLeft 38s linear infinite;
+    will-change: transform;
+}
+
+.marquee-track-left:hover {
+    animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .hero-enter {
+    .hero-enter,
+    .marquee-track-left {
         animation: none;
     }
 }

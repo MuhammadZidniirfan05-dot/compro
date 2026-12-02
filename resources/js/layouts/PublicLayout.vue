@@ -221,7 +221,7 @@ onUnmounted(() => {
                                 : 'text-slate-600 hover:text-brand-navy'
                         "
                     >
-                        Proyek IT
+                        Project IT
                     </Link>
 
                     <Link
@@ -233,7 +233,7 @@ onUnmounted(() => {
                                 : 'text-slate-600 hover:text-brand-navy'
                         "
                     >
-                        Proyek Teknologi
+                        Project Teknologi
                     </Link>
 
                     <Link
@@ -403,14 +403,14 @@ onUnmounted(() => {
                         @click="closeAllMenus"
                         class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-brand-navy hover:bg-brand-mist"
                     >
-                        Proyek IT
+                        Project IT
                     </Link>
                     <Link
                         href="/project-teknologi"
                         @click="closeAllMenus"
                         class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-brand-navy hover:bg-brand-mist"
                     >
-                        Proyek Teknologi
+                        Project Teknologi
                     </Link>
                     <Link
                         href="/kontak"
@@ -436,7 +436,7 @@ onUnmounted(() => {
                     v-model="searchQuery"
                     type="search"
                     maxlength="100"
-                    placeholder="Cari publikasi, berita, proyek IT, atau teknologi..."
+                    placeholder="Cari publikasi, berita, project IT, atau teknologi..."
                     class="w-full rounded-full bg-transparent px-4 py-1.5 text-sm text-ink placeholder:text-slate-400 focus:outline-none"
                 />
                 <button
@@ -453,129 +453,321 @@ onUnmounted(() => {
             <slot />
         </main>
 
-        <!-- CLOSING + FOOTER PASTEL ATMOSPHERIC WASH (OPTEAM x BIR) -->
+        <!-- FOOTER LENGKAP PERUSAHAAN -->
         <footer
-            class="relative z-20 overflow-hidden bg-gradient-to-b from-brand-ice via-[#DCEBFA] to-[#CBE1F8] pt-20 pb-10 text-brand-navy"
+            class="relative z-20 border-t border-brand-navy/10 bg-gradient-to-b from-brand-ice/90 via-[#DCEBFA] to-[#CBE1F8] pt-10 pb-6 text-brand-navy sm:pt-14 sm:pb-8"
         >
             <div class="mx-auto max-w-7xl px-5 sm:px-8">
-                <!-- Editorial Closing Row -->
                 <div
-                    class="flex flex-col items-start justify-between gap-8 pb-16 lg:flex-row lg:items-end"
+                    class="grid grid-cols-2 gap-x-6 gap-y-7 pb-8 sm:pb-10 lg:grid-cols-12 lg:gap-8 lg:pb-12"
                 >
-                    <div class="max-w-2xl">
-                        <p class="text-xs font-medium text-brand-blue">
-                            Kerja Sama &amp; Kemitraan Riset
-                        </p>
-                        <h2
-                            class="mt-3 text-4xl font-bold leading-[1.08] tracking-[-0.025em] text-brand-navy sm:text-5xl"
+                    <!-- Kolom 1: Identitas Perusahaan & Media Sosial -->
+                    <div
+                        class="col-span-2 border-b border-brand-navy/10 pb-7 lg:col-span-4 lg:border-b-0 lg:pb-0"
+                    >
+                        <Link
+                            href="/"
+                            class="inline-flex items-center rounded-2xl bg-white/80 px-4 py-2.5 shadow-2xs ring-1 ring-white/90"
                         >
-                            Berbasis Sains,<br />
-                            <span
-                                class="font-editorial-italic text-[1.12em] text-brand-blue"
-                                >Didorong oleh Inovasi</span
+                            <div class="leading-tight">
+                                <span
+                                    class="block font-display text-base font-extrabold tracking-[0.04em] text-brand-navy"
+                                >
+                                    {{ companyName }}
+                                </span>
+                                <span
+                                    class="block text-[9px] font-semibold uppercase tracking-[0.16em] text-brand-blue"
+                                >
+                                    Innovation Research
+                                </span>
+                            </div>
+                        </Link>
+
+                        <p
+                            class="mt-4 max-w-sm text-sm leading-relaxed text-slate-600"
+                        >
+                            Lembaga riset terapan, rekayasa teknologi lapangan,
+                            dan pengembangan sistem digital yang berorientasi
+                            pada dampak nyata dan berkelanjutan.
+                        </p>
+
+                        <div class="mt-5">
+                            <p
+                                class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-blue"
                             >
-                        </h2>
+                                Ikuti Kami
+                            </p>
+                            <div
+                                v-if="socialLinks.length"
+                                class="mt-2.5 flex flex-wrap items-center gap-2"
+                            >
+                                <a
+                                    v-for="link in socialLinks"
+                                    :key="link.id"
+                                    :href="link.url"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-brand-navy shadow-2xs backdrop-blur-sm transition hover:bg-white hover:text-brand-blue"
+                                >
+                                    <span>{{
+                                        link.label || link.platform
+                                    }}</span>
+                                </a>
+                            </div>
+                            <div
+                                v-else
+                                class="mt-2.5 flex flex-wrap items-center gap-2"
+                            >
+                                <a
+                                    href="https://www.instagram.com/batani.research/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Instagram BATANI"
+                                    class="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-brand-navy shadow-2xs backdrop-blur-sm transition hover:bg-white hover:text-brand-blue"
+                                >
+                                    <svg
+                                        class="h-3.5 w-3.5"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    >
+                                        <rect
+                                            x="2"
+                                            y="2"
+                                            width="20"
+                                            height="20"
+                                            rx="5"
+                                            ry="5"
+                                        />
+                                        <path
+                                            d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"
+                                        />
+                                        <line
+                                            x1="17.5"
+                                            y1="6.5"
+                                            x2="17.51"
+                                            y2="6.5"
+                                        />
+                                    </svg>
+                                    <span>Instagram</span>
+                                </a>
+                                <a
+                                    href="https://www.facebook.com/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Facebook BATANI"
+                                    class="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-brand-navy shadow-2xs backdrop-blur-sm transition hover:bg-white hover:text-brand-blue"
+                                >
+                                    <svg
+                                        class="h-3.5 w-3.5"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    >
+                                        <path
+                                            d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"
+                                        />
+                                    </svg>
+                                    <span>Facebook</span>
+                                </a>
+                                <a
+                                    href="https://www.youtube.com/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="YouTube BATANI"
+                                    class="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-brand-navy shadow-2xs backdrop-blur-sm transition hover:bg-white hover:text-brand-blue"
+                                >
+                                    <svg
+                                        class="h-3.5 w-3.5"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    >
+                                        <path
+                                            d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"
+                                        />
+                                        <polygon
+                                            points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"
+                                        />
+                                    </svg>
+                                    <span>YouTube</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-3">
+                    <!-- Kolom 2: Profil Perusahaan -->
+                    <div class="col-span-1 lg:col-span-2">
+                        <p
+                            class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-blue sm:text-xs"
+                        >
+                            Perusahaan
+                        </p>
+                        <ul
+                            class="mt-3.5 space-y-2 text-[13px] text-slate-700 sm:mt-4 sm:space-y-2.5 sm:text-sm"
+                        >
+                            <li>
+                                <Link
+                                    href="/tentang-kami"
+                                    class="transition hover:text-brand-blue"
+                                    >Tentang Kami</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    href="/visi-misi"
+                                    class="transition hover:text-brand-blue"
+                                    >Visi &amp; Misi</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    href="/tim-ahli"
+                                    class="transition hover:text-brand-blue"
+                                    >Tim Ahli</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    href="/struktur-organisasi"
+                                    class="transition hover:text-brand-blue"
+                                    >Struktur Organisasi</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    href="/nilai-pencapaian"
+                                    class="transition hover:text-brand-blue"
+                                    >Nilai &amp; Pencapaian</Link
+                                >
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Kolom 3: Publikasi & Solusi -->
+                    <div class="col-span-1 lg:col-span-3">
+                        <p
+                            class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-blue sm:text-xs"
+                        >
+                            Publikasi &amp; Solusi
+                        </p>
+                        <ul
+                            class="mt-3.5 space-y-2 text-[13px] text-slate-700 sm:mt-4 sm:space-y-2.5 sm:text-sm"
+                        >
+                            <li>
+                                <Link
+                                    href="/publikasi"
+                                    class="transition hover:text-brand-blue"
+                                    >Publikasi Riset</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    href="/berita"
+                                    class="transition hover:text-brand-blue"
+                                    >Berita Terkini</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    href="/project-it"
+                                    class="transition hover:text-brand-blue"
+                                    >Project IT</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    href="/project-teknologi"
+                                    class="transition hover:text-brand-blue"
+                                    >Project Teknologi</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    href="/search"
+                                    class="transition hover:text-brand-blue"
+                                    >Pencarian Konten</Link
+                                >
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Kolom 4: Kontak & Alamat -->
+                    <div
+                        class="col-span-2 border-t border-brand-navy/10 pt-7 lg:col-span-3 lg:border-t-0 lg:pt-0"
+                    >
+                        <p
+                            class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-blue sm:text-xs"
+                        >
+                            Kontak &amp; Lokasi
+                        </p>
+                        <ul
+                            class="mt-3.5 grid grid-cols-1 gap-3 text-[13px] text-slate-700 sm:mt-4 sm:grid-cols-2 sm:text-sm lg:grid-cols-1"
+                        >
+                            <li class="break-words leading-relaxed">
+                                <span
+                                    class="block text-xs font-semibold text-brand-navy"
+                                    >Alamat Kantor</span
+                                >
+                                {{
+                                    companyAddress ||
+                                    "Jl. Kaliurang KM 14,5, Sleman, D.I. Yogyakarta, Indonesia"
+                                }}
+                            </li>
+                            <li class="break-all sm:break-words">
+                                <span
+                                    class="block text-xs font-semibold text-brand-navy"
+                                    >Email</span
+                                >
+                                <a
+                                    :href="`mailto:${companyEmail || 'info@batani.id'}`"
+                                    class="transition hover:text-brand-blue"
+                                    >{{ companyEmail || "info@batani.id" }}</a
+                                >
+                            </li>
+                            <li>
+                                <span
+                                    class="block text-xs font-semibold text-brand-navy"
+                                    >Telepon</span
+                                >
+                                <a
+                                    :href="`tel:${companyPhone || '+6281200000000'}`"
+                                    class="transition hover:text-brand-blue"
+                                    >{{ companyPhone || "+62 812-0000-0000" }}</a
+                                >
+                            </li>
+                            <li>
+                                <span
+                                    class="block text-xs font-semibold text-brand-navy"
+                                    >Jam Operasional</span
+                                >
+                                Senin – Jumat · 08.00 – 17.00 WIB
+                            </li>
+                        </ul>
+
                         <Link
                             href="/kontak"
-                            class="btn-pill-navy inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white transition active:translate-y-px"
+                            class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-brand-blue transition hover:text-brand-navy"
                         >
-                            <span>Mulai Kolaborasi</span>
+                            <span>Kirim Pesan atau Kerja Sama</span>
                             <span>→</span>
                         </Link>
-                        <Link
-                            href="/tim-ahli"
-                            class="inline-flex items-center rounded-full border border-brand-navy/20 bg-white/75 px-6 py-3.5 text-sm font-semibold text-brand-navy backdrop-blur-sm transition hover:bg-white"
-                        >
-                            Kenali Tim Ahli
-                        </Link>
                     </div>
                 </div>
 
-                <!-- Info Ringkas & Sosial Media -->
+                <!-- Floating Frosted Capsule Bottom Bar -->
                 <div
-                    v-if="
-                        companyEmail ||
-                        companyPhone ||
-                        companyAddress ||
-                        socialLinks.length
-                    "
-                    class="mb-10 flex flex-wrap items-center justify-between gap-4 border-t border-brand-navy/10 pt-8 text-sm text-slate-700"
+                    class="flex items-center justify-center rounded-2xl border border-white/75 bg-white/75 px-4 py-3 text-center backdrop-blur-md sm:rounded-full sm:px-6 sm:py-3.5"
                 >
-                    <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-                        <a
-                            v-if="companyEmail"
-                            :href="`mailto:${companyEmail}`"
-                            class="font-medium hover:text-brand-blue"
-                            >{{ companyEmail }}</a
-                        >
-                        <a
-                            v-if="companyPhone"
-                            :href="`tel:${companyPhone}`"
-                            class="font-medium hover:text-brand-blue"
-                            >{{ companyPhone }}</a
-                        >
-                        <span v-if="companyAddress">{{ companyAddress }}</span>
-                    </div>
-
-                    <div
-                        v-if="socialLinks.length"
-                        class="flex flex-wrap items-center gap-2"
+                    <p
+                        class="text-[11px] font-medium leading-relaxed text-slate-600 sm:text-xs"
                     >
-                        <a
-                            v-for="link in socialLinks"
-                            :key="link.id"
-                            :href="link.url"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="rounded-full bg-white/70 px-3.5 py-1.5 text-xs font-semibold text-brand-navy backdrop-blur-sm transition hover:bg-white hover:text-brand-blue"
-                        >
-                            {{ link.label || link.platform }}
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Floating Frosted Capsule Footer Bar -->
-                <div
-                    class="flex flex-col items-center justify-between gap-4 rounded-3xl border border-white/70 bg-white/70 px-6 py-4 backdrop-blur-md sm:flex-row sm:rounded-full"
-                >
-                    <p class="text-xs font-medium text-slate-600">
                         &copy; {{ new Date().getFullYear() }} {{ companyName }}
                         Innovation Research. All Rights Reserved.
                     </p>
-
-                    <nav
-                        class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600"
-                        aria-label="Navigasi Footer"
-                    >
-                        <Link href="/" class="hover:text-brand-navy"
-                            >Beranda</Link
-                        >
-                        <Link
-                            href="/tentang-kami"
-                            class="hover:text-brand-navy"
-                            >Tentang Kami</Link
-                        >
-                        <Link href="/publikasi" class="hover:text-brand-navy"
-                            >Publikasi</Link
-                        >
-                        <Link href="/berita" class="hover:text-brand-navy"
-                            >Berita</Link
-                        >
-                        <Link href="/project-it" class="hover:text-brand-navy"
-                            >Proyek IT</Link
-                        >
-                        <Link
-                            href="/project-teknologi"
-                            class="hover:text-brand-navy"
-                            >Proyek Teknologi</Link
-                        >
-                        <Link href="/kontak" class="hover:text-brand-navy"
-                            >Kontak</Link
-                        >
-                    </nav>
                 </div>
             </div>
         </footer>
