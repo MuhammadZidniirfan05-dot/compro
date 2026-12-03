@@ -30,6 +30,11 @@ Route::get(
     [CompanyProfileController::class, 'about']
 )->name('company.about');
 
+Route::get(
+    '/layanan',
+    [CompanyProfileController::class, 'services']
+)->name('services');
+
 /*
 |--------------------------------------------------------------------------
 | LAYANAN

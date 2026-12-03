@@ -14,27 +14,63 @@ use Inertia\Response;
 class CompanyProfileController extends Controller
 {
     /**
-     * Halaman Tentang Kami.
+     * Halaman Tentang Kami (dipertahankan untuk kompatibilitas rute).
      */
     public function about(): Response
     {
-        return $this->renderPage(
-            'about',
-            'Tentang Kami',
-            'Company/About'
-        );
+        $page = Page::published()
+            ->where('page_key', 'about')
+            ->first([
+                'id',
+                'page_key',
+                'title',
+                'slug',
+                'excerpt',
+                'content',
+                'featured_image',
+                'seo_title',
+                'seo_description',
+                'published_at',
+            ]);
+
+        return Inertia::render('Company/About', [
+            'title' => $page?->title ?? 'Tentang Kami',
+            'page' => $page,
+        ]);
     }
 
     /**
-     * Halaman Visi dan Misi.
+     * Halaman Layanan.
+     */
+    public function services(): Response
+    {
+        return Inertia::render('Services', [
+            'title' => 'Layanan',
+        ]);
+    }
+
+    /**
+     * Halaman Visi dan Misi (membuka profil interaktif pada bagian Visi & Misi).
      */
     public function visionMission(): Response
     {
-        return $this->renderPage(
-            'vision-mission',
-            'Visi dan Misi',
-            'Company/VisionMission'
-        );
+        return $this->renderOverview('visi-misi', 'Visi & Misi');
+    }
+
+    /**
+     * Halaman Tujuan Perusahaan.
+     */
+    public function companyGoals(): Response
+    {
+        return $this->renderOverview('tujuan-perusahaan', 'Tujuan Perusahaan');
+    }
+
+    /**
+     * Halaman Nilai Perusahaan.
+     */
+    public function companyValues(): Response
+    {
+        return $this->renderOverview('nilai-perusahaan', 'Nilai Perusahaan');
     }
 
     /**
@@ -42,6 +78,55 @@ class CompanyProfileController extends Controller
      */
     public function executiveDirector(): Response
     {
+        return $this->renderOverview('direktur-eksekutif', 'Direktur Eksekutif');
+    }
+
+    /**
+     * Halaman Tim Ahli.
+     */
+    public function experts(): Response
+    {
+        return $this->renderOverview('tim-ahli', 'Tim Ahli');
+    }
+
+    /**
+     * Halaman Struktur Organisasi.
+     */
+    public function organizationStructure(): Response
+    {
+        return $this->renderOverview('struktur-organisasi', 'Struktur Organisasi');
+    }
+
+    /**
+     * Halaman Pencapaian Perusahaan.
+     */
+    public function achievements(): Response
+    {
+        return $this->renderOverview('pencapaian', 'Pencapaian');
+    }
+
+    /**
+     * Merender satu halaman profil perusahaan interaktif
+     * yang mencakup Visi & Misi hingga Pencapaian.
+     */
+    private function renderOverview(string $initialSection, string $title): Response
+    {
+        $pages = Page::published()
+            ->whereIn('page_key', ['vision-mission', 'company-goals'])
+            ->get([
+                'id',
+                'page_key',
+                'title',
+                'slug',
+                'excerpt',
+                'content',
+                'featured_image',
+                'seo_title',
+                'seo_description',
+                'published_at',
+            ])
+            ->keyBy('page_key');
+
         $directors = TeamMember::active()
             ->executiveDirector()
             ->orderBy('sort_order')
@@ -56,20 +141,6 @@ class CompanyProfileController extends Controller
                 'linkedin_url',
             ]);
 
-        return Inertia::render(
-            'Company/ExecutiveDirector',
-            [
-                'title' => 'Direktur Eksekutif',
-                'directors' => $directors,
-            ]
-        );
-    }
-
-    /**
-     * Halaman Tim Ahli.
-     */
-    public function experts(): Response
-    {
         $experts = TeamMember::active()
             ->experts()
             ->orderBy('sort_order')
@@ -84,17 +155,6 @@ class CompanyProfileController extends Controller
                 'linkedin_url',
             ]);
 
-        return Inertia::render('Company/ExpertTeam', [
-            'title' => 'Tim Ahli',
-            'experts' => $experts,
-        ]);
-    }
-
-    /**
-     * Halaman Struktur Organisasi.
-     */
-    public function organizationStructure(): Response
-    {
         $units = OrganizationUnit::active()
             ->orderBy('sort_order')
             ->orderBy('name')
@@ -110,32 +170,6 @@ class CompanyProfileController extends Controller
                 'sort_order',
             ]);
 
-        return Inertia::render(
-            'Company/OrganizationStructure',
-            [
-                'title' => 'Struktur Organisasi',
-                'units' => $units,
-            ]
-        );
-    }
-
-    /**
-     * Halaman Tujuan Perusahaan.
-     */
-    public function companyGoals(): Response
-    {
-        return $this->renderPage(
-            'company-goals',
-            'Tujuan Perusahaan',
-            'Company/CompanyGoals'
-        );
-    }
-
-    /**
-     * Halaman Nilai Perusahaan.
-     */
-    public function companyValues(): Response
-    {
         $values = CompanyValue::active()
             ->orderBy('sort_order')
             ->get([
@@ -146,17 +180,6 @@ class CompanyProfileController extends Controller
                 'icon',
             ]);
 
-        return Inertia::render('Company/CompanyValues', [
-            'title' => 'Nilai Perusahaan',
-            'values' => $values,
-        ]);
-    }
-
-    /**
-     * Halaman Pencapaian Perusahaan.
-     */
-    public function achievements(): Response
-    {
         $achievements = Achievement::active()
             ->orderBy('sort_order')
             ->orderByDesc('achieved_at')
@@ -170,39 +193,16 @@ class CompanyProfileController extends Controller
                 'achieved_at',
             ]);
 
-        return Inertia::render('Company/Achievements', [
-            'title' => 'Pencapaian',
+        return Inertia::render('Company/ProfileOverview', [
+            'title' => $title,
+            'initialSection' => $initialSection,
+            'visionMissionPage' => $pages->get('vision-mission'),
+            'companyGoalsPage' => $pages->get('company-goals'),
+            'companyValues' => $values,
+            'directors' => $directors,
+            'experts' => $experts,
+            'units' => $units,
             'achievements' => $achievements,
-        ]);
-    }
-
-    /**
-     * Mengambil konten halaman perusahaan
-     * berdasarkan page_key.
-     */
-    private function renderPage(
-        string $pageKey,
-        string $title,
-        string $component
-    ): Response {
-        $page = Page::published()
-            ->where('page_key', $pageKey)
-            ->first([
-                'id',
-                'page_key',
-                'title',
-                'slug',
-                'excerpt',
-                'content',
-                'featured_image',
-                'seo_title',
-                'seo_description',
-                'published_at',
-            ]);
-
-        return Inertia::render($component, [
-            'title' => $page?->title ?? $title,
-            'page' => $page,
         ]);
     }
 }

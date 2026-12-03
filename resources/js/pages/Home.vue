@@ -290,7 +290,7 @@ function formatStatus(status) {
                         <span>→</span>
                     </Link>
                     <Link
-                        href="/tentang-kami"
+                        href="/visi-misi"
                         class="inline-flex items-center rounded-full border border-white/40 bg-white/85 px-6 py-3.5 text-sm font-semibold text-brand-navy backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white"
                     >
                         Tentang BATANI
@@ -446,7 +446,7 @@ function formatStatus(status) {
                             </p>
                             <div class="mt-6 flex flex-wrap items-center gap-4">
                                 <Link
-                                    href="/tentang-kami"
+                                    href="/visi-misi"
                                     class="btn-pill-navy inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition active:translate-y-px"
                                 >
                                     <span>Baca Profil Lengkap</span>
@@ -915,7 +915,7 @@ function formatStatus(status) {
                                 <span>→</span>
                             </Link>
                             <Link
-                                href="/tentang-kami"
+                                href="/visi-misi"
                                 class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
                             >
                                 <span>Tentang Kami</span>

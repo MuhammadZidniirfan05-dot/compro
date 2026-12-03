@@ -30,7 +30,6 @@ const mobileAccordion = ref(null);
 const currentUrl = computed(() => page.url || "/");
 
 const companyLinks = [
-    { label: "Tentang Kami", href: "/tentang-kami" },
     { label: "Visi & Misi", href: "/visi-misi" },
     { label: "Tujuan Perusahaan", href: "/tujuan-perusahaan" },
     { label: "Nilai Perusahaan", href: "/nilai-perusahaan" },
@@ -96,7 +95,7 @@ onUnmounted(() => {
                     <img
                         :src="companyLogo"
                         :alt="companyName"
-                        class="h-12 w-auto -translate-y-1 object-contain sm:h-14"
+                        class="h-8 w-auto object-contain sm:h-9"
                     />
                 </Link>
 
@@ -187,6 +186,18 @@ onUnmounted(() => {
                             </div>
                         </div>
                     </div>
+
+                    <Link
+                        href="/layanan"
+                        class="rounded-full px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition"
+                        :class="
+                            isActive('/layanan')
+                                ? 'bg-white font-semibold text-brand-navy shadow-xs'
+                                : 'text-slate-600 hover:text-brand-navy'
+                        "
+                    >
+                        Layanan
+                    </Link>
 
                     <Link
                         href="/publikasi"
@@ -384,6 +395,13 @@ onUnmounted(() => {
                         </div>
                     </div>
 
+                    <Link
+                        href="/layanan"
+                        @click="closeAllMenus"
+                        class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-brand-navy hover:bg-brand-mist"
+                    >
+                        Layanan
+                    </Link>
                     <Link
                         href="/publikasi"
                         @click="closeAllMenus"
@@ -609,13 +627,6 @@ onUnmounted(() => {
                         <ul
                             class="mt-3.5 space-y-2 text-[13px] text-slate-700 sm:mt-4 sm:space-y-2.5 sm:text-sm"
                         >
-                            <li>
-                                <Link
-                                    href="/tentang-kami"
-                                    class="transition hover:text-brand-blue"
-                                    >Tentang Kami</Link
-                                >
-                            </li>
                             <li>
                                 <Link
                                     href="/visi-misi"
