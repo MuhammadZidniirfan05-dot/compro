@@ -483,8 +483,20 @@ onUnmounted(() => {
                         <!-- Dock 01: Kiri -->
                         <div
                             :ref="setDockRef(0)"
-                            class="h-14 w-28 shrink-0 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
-                        />
+                            class="relative h-14 w-28 shrink-0 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
+                        >
+                            <img
+                                :src="companyLogo"
+                                alt=""
+                                aria-hidden="true"
+                                class="pointer-events-none h-full w-full object-contain transition-opacity duration-500"
+                                :class="
+                                    activeChapterId === 'visi-misi'
+                                        ? 'opacity-0'
+                                        : 'opacity-20 grayscale-[35%]'
+                                "
+                            />
+                        </div>
                         <div class="min-w-0 flex-1">
                             <p
                                 class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-blue"
@@ -604,8 +616,20 @@ onUnmounted(() => {
                         <!-- Dock 02: Kanan -->
                         <div
                             :ref="setDockRef(1)"
-                            class="h-14 w-28 shrink-0 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
-                        />
+                            class="relative h-14 w-28 shrink-0 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
+                        >
+                            <img
+                                :src="companyLogo"
+                                alt=""
+                                aria-hidden="true"
+                                class="pointer-events-none h-full w-full object-contain transition-opacity duration-500"
+                                :class="
+                                    activeChapterId === 'tujuan-perusahaan'
+                                        ? 'opacity-0'
+                                        : 'opacity-20 grayscale-[35%]'
+                                "
+                            />
+                        </div>
                     </div>
 
                     <div
@@ -692,8 +716,20 @@ onUnmounted(() => {
                         <!-- Dock 03: Tengah -->
                         <div
                             :ref="setDockRef(2)"
-                            class="h-14 w-28 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
-                        />
+                            class="relative h-14 w-28 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
+                        >
+                            <img
+                                :src="companyLogo"
+                                alt=""
+                                aria-hidden="true"
+                                class="pointer-events-none h-full w-full object-contain transition-opacity duration-500"
+                                :class="
+                                    activeChapterId === 'nilai-perusahaan'
+                                        ? 'opacity-0'
+                                        : 'opacity-20 grayscale-[35%]'
+                                "
+                            />
+                        </div>
                         <p
                             class="mt-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-blue"
                         >
@@ -814,8 +850,20 @@ onUnmounted(() => {
                         <!-- Dock 04: Kiri -->
                         <div
                             :ref="setDockRef(3)"
-                            class="h-14 w-28 shrink-0 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
-                        />
+                            class="relative h-14 w-28 shrink-0 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
+                        >
+                            <img
+                                :src="companyLogo"
+                                alt=""
+                                aria-hidden="true"
+                                class="pointer-events-none h-full w-full object-contain transition-opacity duration-500"
+                                :class="
+                                    activeChapterId === 'direktur-eksekutif'
+                                        ? 'opacity-0'
+                                        : 'opacity-20 grayscale-[35%]'
+                                "
+                            />
+                        </div>
                         <div class="min-w-0 flex-1">
                             <p
                                 class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-blue"
@@ -941,8 +989,20 @@ onUnmounted(() => {
                         <!-- Dock 05: Kanan -->
                         <div
                             :ref="setDockRef(4)"
-                            class="h-14 w-28 shrink-0 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
-                        />
+                            class="relative h-14 w-28 shrink-0 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
+                        >
+                            <img
+                                :src="companyLogo"
+                                alt=""
+                                aria-hidden="true"
+                                class="pointer-events-none h-full w-full object-contain transition-opacity duration-500"
+                                :class="
+                                    activeChapterId === 'tim-ahli'
+                                        ? 'opacity-0'
+                                        : 'opacity-20 grayscale-[35%]'
+                                "
+                            />
+                        </div>
                     </div>
 
                     <div
@@ -1022,8 +1082,20 @@ onUnmounted(() => {
                         <!-- Dock 06: Tengah -->
                         <div
                             :ref="setDockRef(5)"
-                            class="h-14 w-28 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
-                        />
+                            class="relative h-14 w-28 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
+                        >
+                            <img
+                                :src="companyLogo"
+                                alt=""
+                                aria-hidden="true"
+                                class="pointer-events-none h-full w-full object-contain transition-opacity duration-500"
+                                :class="
+                                    activeChapterId === 'struktur-organisasi'
+                                        ? 'opacity-0'
+                                        : 'opacity-20 grayscale-[35%]'
+                                "
+                            />
+                        </div>
                         <p
                             class="mt-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-blue"
                         >
@@ -1129,8 +1201,20 @@ onUnmounted(() => {
                         <!-- Dock 07: Kiri -->
                         <div
                             :ref="setDockRef(6)"
-                            class="h-14 w-28 shrink-0 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
-                        />
+                            class="relative h-14 w-28 shrink-0 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
+                        >
+                            <img
+                                :src="companyLogo"
+                                alt=""
+                                aria-hidden="true"
+                                class="pointer-events-none h-full w-full object-contain transition-opacity duration-500"
+                                :class="
+                                    activeChapterId === 'pencapaian'
+                                        ? 'opacity-0'
+                                        : 'opacity-20 grayscale-[35%]'
+                                "
+                            />
+                        </div>
                         <div class="min-w-0 flex-1">
                             <p
                                 class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-blue"
