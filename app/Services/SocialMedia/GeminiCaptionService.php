@@ -21,8 +21,7 @@ class GeminiCaptionService
     {
         return config('social_media.gemini.enabled')
             && config('social_media.gemini.free_tier_confirmed')
-            && filled(config('social_media.gemini.api_key'))
-            && config('social_media.gemini.daily_limit') > 0;
+            && filled(config('social_media.gemini.api_key'));
     }
 
     /**
@@ -170,6 +169,12 @@ class GeminiCaptionService
 
                 $failureCode = 'rate_limit';
 
+                Cache::store('database')->put(
+                    'batani:gemini:quota_exhausted',
+                    true,
+                    now()->addMinutes(15)
+                );
+
                 throw new RuntimeException(
                     'Batas penggunaan Gemini tercapai.'
                 );
@@ -269,7 +274,7 @@ class GeminiCaptionService
     }
 
     /**
-     * Membatasi request untuk seluruh aplikasi.
+     * Memeriksa jeda otomatis saat kuota Gemini habis dan mencatat log request.
      */
     private function reserveRequest(
         string $model,
@@ -287,29 +292,42 @@ class GeminiCaptionService
                     $requestedBy
                 ): AiGenerationLog {
 
-                    $limit = min(
-                        10,
-                        (int) config(
-                            'social_media.gemini.daily_limit',
-                            10
+                    if (
+                        Cache::store('database')->get(
+                            'batani:gemini:quota_exhausted'
                         )
+                    ) {
+                        throw new RuntimeException(
+                            'Kuota gratis Gemini sedang habis. Menggunakan caption cadangan.'
+                        );
+                    }
+
+                    $limit = (int) config(
+                        'social_media.gemini.daily_limit',
+                        0
                     );
 
-                    $used = AiGenerationLog::query()
-                        ->gemini()
-                        ->where(
-                            'created_at',
-                            '>=',
-                            now()->subDay()
-                        )
-                        ->count();
+                    if ($limit > 0) {
+                        $used = AiGenerationLog::query()
+                            ->gemini()
+                            ->whereIn('status', [
+                                'success',
+                                'quota_exceeded',
+                            ])
+                            ->where(
+                                'created_at',
+                                '>=',
+                                now()->subDay()
+                            )
+                            ->count();
 
-                    if ($used >= $limit) {
+                        if ($used >= $limit) {
 
-                        throw new RuntimeException(
-                            'Batas request AI BATANI tercapai.'
-                        );
+                            throw new RuntimeException(
+                                'Batas request AI BATANI tercapai.'
+                            );
 
+                        }
                     }
 
                     // Satu log mewakili satu request,

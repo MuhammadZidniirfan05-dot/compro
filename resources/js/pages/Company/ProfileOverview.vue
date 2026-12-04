@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
-import { Head, Link } from "@inertiajs/vue3";
+import { Head } from "@inertiajs/vue3";
 
 import PublicLayout from "../../layouts/PublicLayout.vue";
 import { useSiteSettings } from "../../composables/useSiteSettings";
@@ -171,10 +171,27 @@ function formatDate(value) {
 }
 
 const fallbackMissions = [
-    "Melaksanakan penelitian terapan yang metodologis, terukur, dan relevan dengan kebutuhan masyarakat serta mitra strategis.",
-    "Mengembangkan perangkat teknologi dan sistem IoT tepat guna untuk mendukung efisiensi di lapangan.",
-    "Membangun platform sistem informasi dan analitik data yang transparan, andal, dan mudah dioperasikan.",
-    "Menyebarluaskan hasil kajian ilmiah melalui publikasi terbuka dan kolaborasi lintas disiplin.",
+    {
+        code: "01",
+        icon: "experts",
+        title: "Tenaga Ahli Kompeten",
+        description:
+            "Menyediakan tenaga ahli yang kompeten dan profesional untuk mendukung layanan jasa konsultan riset dan layanan jasa teknologi informasi yang inovatif.",
+    },
+    {
+        code: "02",
+        icon: "infra",
+        title: "Infrastruktur Riset Handal",
+        description:
+            "Menyediakan infrastruktur riset untuk mendukung pelaksanaan riset yang handal.",
+    },
+    {
+        code: "03",
+        icon: "data",
+        title: "Data Valid & Akurat",
+        description:
+            "Menyediakan data dan informasi yang valid dan akurat untuk mendukung bukti-bukti dalam pengambilan keputusan.",
+    },
 ];
 
 const fallbackGoals = [
@@ -369,64 +386,6 @@ onUnmounted(() => {
     </Head>
 
     <PublicLayout>
-        <!-- HEADER + NAVIGASI 7 BAB PROFIL -->
-        <section
-            class="border-b border-slate-200/80 bg-gradient-to-b from-[#F2F7FD] to-white pb-5 pt-7 sm:pt-9"
-        >
-            <div class="mx-auto max-w-7xl px-5 sm:px-8">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <nav
-                        class="flex items-center gap-2 text-xs font-medium text-slate-500"
-                        aria-label="Breadcrumb"
-                    >
-                        <Link href="/" class="transition hover:text-brand-blue"
-                            >Beranda</Link
-                        >
-                        <span>/</span>
-                        <span>Tentang Kami</span>
-                        <span>/</span>
-                        <span class="font-semibold text-brand-navy">{{
-                            activeChapter.label
-                        }}</span>
-                    </nav>
-
-                    <span
-                        class="rounded-full border border-brand-blue/20 bg-white px-3 py-1 font-display text-[11px] font-bold tracking-[0.16em] text-brand-blue"
-                    >
-                        BAB {{ activeChapter.code }} / 07
-                    </span>
-                </div>
-
-                <div
-                    class="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap"
-                >
-                    <button
-                        v-for="chapter in chapters"
-                        :key="chapter.id"
-                        type="button"
-                        @click="scrollToChapter(chapter.id)"
-                        class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition"
-                        :class="
-                            activeChapterId === chapter.id
-                                ? 'bg-brand-navy text-white shadow-sm'
-                                : 'border border-slate-200 bg-white text-slate-600 hover:border-brand-blue/40 hover:text-brand-blue'
-                        "
-                    >
-                        <span
-                            class="text-[10px] font-bold"
-                            :class="
-                                activeChapterId === chapter.id
-                                    ? 'text-sky-200'
-                                    : 'text-slate-400'
-                            "
-                            >{{ chapter.code }}</span
-                        >
-                        <span>{{ chapter.label }}</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
         <!-- PANGGUNG SCROLL: LOGO BATANI POLOS TANPA SHAPE, MENGALIR KE SLOT POTRAIT TIAP SECTION -->
         <div ref="stageContainerRef" class="relative overflow-x-clip bg-white">
             <!-- SATU LOGO BATANI MENGAMBANG (BERPINDAH SMOOTH ANTAR DOCK SAAT GANTI SECTION) -->
@@ -474,7 +433,7 @@ onUnmounted(() => {
             <!-- ===================================================== -->
             <section
                 id="visi-misi"
-                class="scroll-mt-24 border-b border-slate-100 py-9 sm:py-12 lg:py-16"
+                class="scroll-mt-24 border-b border-slate-100 pb-9 pt-4 sm:pb-12 sm:pt-6 lg:pb-16 lg:pt-8"
             >
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div
@@ -513,9 +472,9 @@ onUnmounted(() => {
                                 >
                             </h1>
                             <p class="mt-1.5 max-w-2xl text-xs text-ink-muted sm:text-sm">
-                                Landasan strategis dan komitmen riset
-                                berkelanjutan {{ companyName }} Innovation
-                                Research.
+                                Landasan strategis PT. {{ companyName }}
+                                Innovation Research dalam layanan konsultan
+                                riset sosial dan teknologi informasi.
                             </p>
                         </div>
                     </div>
@@ -530,53 +489,195 @@ onUnmounted(() => {
                         />
                     </div>
 
-                    <div
-                        v-else
-                        class="mt-6 grid grid-cols-1 gap-4 sm:mt-8 md:grid-cols-12 md:gap-5 lg:gap-6"
-                    >
-                        <div
-                            class="flex flex-col justify-between rounded-[20px] bg-gradient-to-br from-brand-navy via-[#0a2558] to-brand-blue p-5 text-white shadow-lg sm:rounded-[24px] md:col-span-5 md:p-5 lg:p-7"
-                        >
-                            <div>
-                                <p
-                                    class="text-[10px] font-bold uppercase tracking-[0.16em] text-sky-200"
+                    <div v-else class="mt-8 space-y-10 sm:mt-10 sm:space-y-12">
+                        <!-- BLOK 1: VISI PERUSAHAAN (TERPISAH) -->
+                        <div>
+                            <h2
+                                class="text-center text-lg font-extrabold uppercase tracking-[0.08em] text-brand-navy sm:text-2xl"
+                            >
+                                Visi
+                                <span class="text-brand-blue"
+                                    >Perusahaan</span
                                 >
-                                    Visi {{ companyName }}
-                                </p>
-                                <p
-                                    class="mt-2.5 font-display text-lg font-bold leading-snug sm:text-xl md:text-lg lg:text-2xl"
-                                >
-                                    Menjadi pusat riset terapan dan rekayasa
-                                    teknologi yang terpercaya dalam membangun
-                                    solusi berkelanjutan.
-                                </p>
+                            </h2>
+
+                            <div
+                                class="mt-6 grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-8"
+                            >
+                                <!-- Visual Pendukung Kiri -->
+                                <div class="md:col-span-5">
+                                    <div
+                                        class="overflow-hidden rounded-xl border border-slate-200/80 bg-brand-mist p-2 shadow-2xs"
+                                    >
+                                        <div
+                                            class="aspect-[16/10] overflow-hidden rounded-lg"
+                                        >
+                                            <img
+                                                :src="'/images/nilai-ilustrasi.jpg'"
+                                                :alt="`Visi ${companyName}`"
+                                                class="h-full w-full object-cover"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Kartu Visi Bergaris Tipis (Gaya Referensi) -->
+                                <div class="md:col-span-7">
+                                    <div
+                                        class="flex flex-col items-center rounded-xl border border-brand-blue/30 bg-white px-6 py-7 text-center shadow-2xs transition duration-300 hover:border-brand-blue hover:shadow-ambient sm:px-8 sm:py-9"
+                                    >
+                                        <div
+                                            class="flex h-12 w-12 items-center justify-center text-brand-navy"
+                                        >
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.6"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                class="h-10 w-10"
+                                            >
+                                                <circle cx="12" cy="12" r="9" />
+                                                <circle cx="12" cy="12" r="5" />
+                                                <circle cx="12" cy="12" r="1.5" />
+                                            </svg>
+                                        </div>
+                                        <h3
+                                            class="mt-3 text-xs font-extrabold uppercase tracking-[0.14em] text-brand-blue sm:text-sm"
+                                        >
+                                            Visi PT. {{ companyName }} Innovation Research
+                                        </h3>
+                                        <p
+                                            class="mt-3 text-sm font-medium leading-relaxed text-slate-700 sm:text-base"
+                                        >
+                                            Menjadi perusahaan jasa konsultan
+                                            riset sosial, sektor-sektor
+                                            strategis, dan layanan jasa
+                                            teknologi informasi yang inovatif
+                                            dalam memberikan solusi dan
+                                            rekomendasi yang tepat dan berdaya
+                                            guna untuk mendukung pengambilan
+                                            keputusan klien yang efektif dan
+                                            efisien.
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
-                            <p class="mt-4 text-[11px] text-slate-200/90 lg:mt-5 lg:text-xs">
-                                Menghubungkan kajian ilmiah, perangkat IoT, dan
-                                sistem digital secara terukur.
-                            </p>
                         </div>
 
-                        <ul
-                            class="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:col-span-7 md:gap-3 lg:gap-3.5"
-                        >
-                            <li
-                                v-for="(mission, idx) in fallbackMissions"
-                                :key="idx"
-                                class="flex flex-col items-start gap-2 rounded-2xl border border-slate-200/80 bg-surface p-3 sm:flex-row sm:gap-3 sm:p-4 lg:p-5"
+                        <!-- BLOK 2: MISI PERUSAHAAN (TERPISAH) -->
+                        <div class="border-t border-slate-100 pt-8 sm:pt-10">
+                            <h2
+                                class="text-center text-lg font-extrabold uppercase tracking-[0.08em] text-brand-navy sm:text-2xl"
                             >
-                                <span
-                                    class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-ice font-display text-[10px] font-extrabold text-brand-blue sm:h-7 sm:w-7 sm:text-xs"
+                                Misi
+                                <span class="text-brand-blue"
+                                    >Perusahaan</span
                                 >
-                                    {{ String(idx + 1).padStart(2, "0") }}
-                                </span>
-                                <p
-                                    class="text-[11px] leading-snug text-slate-700 sm:text-xs sm:leading-relaxed lg:text-sm"
+                            </h2>
+
+                            <ul
+                                class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5"
+                            >
+                                <li
+                                    v-for="mission in fallbackMissions"
+                                    :key="mission.code"
+                                    class="flex flex-col items-center rounded-xl border border-brand-blue/30 bg-white px-5 py-6 text-center shadow-2xs transition duration-300 hover:border-brand-blue hover:shadow-ambient sm:px-6 sm:py-7"
                                 >
-                                    {{ mission }}
-                                </p>
-                            </li>
-                        </ul>
+                                    <!-- Ikon Line-Art di Tengah Atas -->
+                                    <div
+                                        class="flex h-11 w-11 items-center justify-center text-brand-navy"
+                                    >
+                                        <svg
+                                            v-if="mission.icon === 'experts'"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.6"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            class="h-9 w-9"
+                                        >
+                                            <path
+                                                d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+                                            />
+                                            <circle cx="9" cy="7" r="4" />
+                                            <path
+                                                d="M23 21v-2a4 4 0 0 0-3-3.87"
+                                            />
+                                            <path
+                                                d="M16 3.13a4 4 0 0 1 0 7.75"
+                                            />
+                                        </svg>
+                                        <svg
+                                            v-else-if="mission.icon === 'infra'"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.6"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            class="h-9 w-9"
+                                        >
+                                            <rect
+                                                x="2"
+                                                y="3"
+                                                width="20"
+                                                height="7"
+                                                rx="2"
+                                            />
+                                            <rect
+                                                x="2"
+                                                y="14"
+                                                width="20"
+                                                height="7"
+                                                rx="2"
+                                            />
+                                            <line
+                                                x1="6"
+                                                y1="6.5"
+                                                x2="6.01"
+                                                y2="6.5"
+                                            />
+                                            <line
+                                                x1="6"
+                                                y1="17.5"
+                                                x2="6.01"
+                                                y2="17.5"
+                                            />
+                                        </svg>
+                                        <svg
+                                            v-else
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.6"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            class="h-9 w-9"
+                                        >
+                                            <path d="M3 3v18h18" />
+                                            <path
+                                                d="m19 9-5 5-4-4-3 3"
+                                            />
+                                        </svg>
+                                    </div>
+
+                                    <h3
+                                        class="mt-3 text-xs font-extrabold uppercase tracking-[0.08em] text-brand-navy sm:text-sm"
+                                    >
+                                        {{ mission.code }} · {{ mission.title }}
+                                    </h3>
+
+                                    <p
+                                        class="mt-2.5 text-xs leading-relaxed text-slate-600 sm:text-[13px]"
+                                    >
+                                        {{ mission.description }}
+                                    </p>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </section>

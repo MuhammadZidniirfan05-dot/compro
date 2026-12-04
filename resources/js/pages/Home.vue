@@ -157,7 +157,7 @@ const aboutSummary = computed(
     () =>
         props.about?.excerpt ||
         companyDescription.value ||
-        "BATANI Innovation Research adalah lembaga riset dan pengembangan teknologi yang mengerjakan kajian ilmiah, sistem informasi, serta perangkat teknologi terapan untuk sektor pertanian dan industri.",
+        "PT. Batani Innovation Research adalah perusahaan konsultan yang berfokus pada riset sosial dan teknologi informasi untuk menghadirkan solusi inovatif, analisis mendalam, dan rekomendasi berbasis bukti dalam pengambilan keputusan strategis.",
 );
 
 // Split manifesto untuk efek dua warna khas Opteam (gelap -> abu lembut)
@@ -192,7 +192,7 @@ function formatStatus(status) {
         :description="
             companyTagline ||
             companyDescription ||
-            'BATANI Innovation Research — Riset Terapan, Proyek IT, dan Teknologi Presisi.'
+            'PT. Batani Innovation Research — Perusahaan Konsultan Riset Sosial dan Teknologi Informasi Berbasis Data & Bukti.'
         "
     />
 
@@ -275,9 +275,9 @@ function formatStatus(status) {
                 <p
                     class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/90 sm:text-lg"
                 >
-                    Menggabungkan kajian ilmiah, perangkat IoT pertanian
-                    presisi, dan rekayasa sistem digital untuk dampak yang
-                    terukur di lapangan.
+                    Menghadirkan layanan konsultan riset sosial, analisis
+                    mendalam, dan teknologi informasi berbasis data yang valid
+                    untuk mendukung keputusan strategis klien.
                 </p>
 
                 <!-- Primary Glossy Pill CTA -->

@@ -1,23 +1,42 @@
 <script setup>
-import { Head, Link, router } from "@inertiajs/vue3";
-import { ref } from "vue";
+import { Head, Link } from "@inertiajs/vue3";
+import { computed } from "vue";
 
 import PublicLayout from "../../../layouts/PublicLayout.vue";
+import PublicationCategoryNav from "../../../components/Publications/PublicationCategoryNav.vue";
+import PaginationLinks from "../../../components/Publications/PaginationLinks.vue";
+import { mediaUrl } from "../../../utils/media";
 
 const props = defineProps({
     title: { type: String, default: "Berita" },
-    news: { type: Object, default: () => ({ data: [], links: [] }) },
+    news: { type: Object, default: () => ({ data: [], links: [], total: 0 }) },
     filters: { type: Object, default: () => ({ search: "" }) },
 });
 
-const search = ref(props.filters?.search || "");
+const showFeatured = computed(() => {
+    const items = props.news?.data || [];
+    const currentPage = props.news?.current_page || 1;
+    return !props.filters?.search && currentPage === 1 && items.length > 1;
+});
 
-function submitSearch() {
-    router.get(
-        "/berita",
-        search.value.trim() ? { search: search.value.trim() } : {},
-        { preserveState: true },
-    );
+const featuredItem = computed(() =>
+    showFeatured.value ? props.news.data[0] : null,
+);
+
+const gridItems = computed(() => {
+    const items = props.news?.data || [];
+    return showFeatured.value ? items.slice(1) : items;
+});
+
+function formatDate(dateString) {
+    if (!dateString) return "";
+    const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return dateString;
+    return new Intl.DateTimeFormat("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+    }).format(date);
 }
 </script>
 
@@ -25,55 +44,170 @@ function submitSearch() {
     <Head :title="title" />
 
     <PublicLayout>
-        <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8">
-            <div class="border-b border-slate-200 pb-6">
-                <p class="text-xs font-medium text-slate-500">
-                    <Link href="/" class="hover:text-brand-blue">Beranda</Link>
-                    / {{ title }}
-                </p>
-                <h1 class="mt-2 text-3xl font-bold text-brand-navy">
-                    {{ title }}
-                </h1>
-                <form @submit.prevent="submitSearch" class="mt-4 flex max-w-md gap-2">
-                    <input
-                        v-model="search"
-                        type="search"
-                        placeholder="Cari berita..."
-                        class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-                    />
-                    <button
-                        type="submit"
-                        class="rounded-lg bg-brand-navy px-4 py-2 text-sm font-semibold text-white"
+        <PublicationCategoryNav
+            active-channel="berita"
+            title="Berita & Kabar"
+            accent-word="Kabar"
+            eyebrow="Informasi & Agenda Terbaru"
+            subtitle="Liputan kegiatan riset, kolaborasi mitra, implementasi lapangan, dan pembaruan resmi BATANI."
+            search-placeholder="Cari judul atau topik berita..."
+            :initial-search="filters?.search || ''"
+            :total-count="news.total ?? news.data?.length ?? 0"
+            search-endpoint="/berita"
+        />
+
+        <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+            <template v-if="news.data?.length">
+                <!-- Berita Utama (Halaman 1 tanpa filter pencarian) -->
+                <Link
+                    v-if="featuredItem"
+                    :href="`/berita/${featuredItem.slug}`"
+                    class="group mb-8 grid grid-cols-1 items-center gap-6 overflow-hidden rounded-[26px] border border-brand-blue/15 bg-gradient-to-br from-white via-brand-mist/40 to-brand-ice/50 p-4 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:border-brand-blue/35 md:grid-cols-12 md:gap-8 md:p-5 lg:p-6"
+                >
+                    <div
+                        class="relative aspect-[16/10] overflow-hidden rounded-[18px] bg-brand-navy md:col-span-7"
                     >
-                        Cari
-                    </button>
-                </form>
-            </div>
+                        <img
+                            v-if="mediaUrl(featuredItem.featured_image)"
+                            :src="mediaUrl(featuredItem.featured_image)"
+                            :alt="featuredItem.title"
+                            class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                        <div
+                            v-else
+                            class="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-navy to-brand-blue p-6 text-xs font-bold uppercase tracking-[0.18em] text-sky-200"
+                        >
+                            Berita Utama BATANI
+                        </div>
+                        <span
+                            class="absolute left-3.5 top-3.5 rounded-full bg-brand-navy/85 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm"
+                        >
+                            Sorotan Terbaru
+                        </span>
+                    </div>
+
+                    <div class="px-1 md:col-span-5 md:pr-2">
+                        <div
+                            class="flex items-center gap-2 text-xs font-semibold text-brand-blue"
+                        >
+                            <span>{{
+                                formatDate(
+                                    featuredItem.published_at ||
+                                        featuredItem.created_at,
+                                )
+                            }}</span>
+                            <span>·</span>
+                            <span>{{ featuredItem.views_count || 0 }} dibaca</span>
+                        </div>
+                        <h2
+                            class="mt-2.5 text-2xl font-extrabold leading-snug tracking-[-0.02em] text-brand-navy transition group-hover:text-brand-blue lg:text-[28px]"
+                        >
+                            {{ featuredItem.title }}
+                        </h2>
+                        <p
+                            v-if="featuredItem.excerpt"
+                            class="mt-3 line-clamp-4 text-sm leading-relaxed text-ink-muted"
+                        >
+                            {{ featuredItem.excerpt }}
+                        </p>
+                        <span
+                            class="btn-pill-navy mt-6 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-white transition"
+                        >
+                            <span>Baca Selengkapnya</span>
+                            <span>→</span>
+                        </span>
+                    </div>
+                </Link>
+
+                <!-- Grid Kartu Berita -->
+                <div
+                    class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+                >
+                    <Link
+                        v-for="item in gridItems"
+                        :key="item.id"
+                        :href="`/berita/${item.slug}`"
+                        class="group flex flex-col overflow-hidden rounded-[22px] border border-slate-200/80 bg-white p-3.5 shadow-2xs transition duration-300 hover:-translate-y-0.5 hover:border-brand-blue/35 hover:shadow-ambient"
+                    >
+                        <div
+                            class="relative aspect-[16/10] overflow-hidden rounded-[16px] bg-brand-mist"
+                        >
+                            <img
+                                v-if="mediaUrl(item.featured_image)"
+                                :src="mediaUrl(item.featured_image)"
+                                :alt="item.title"
+                                loading="lazy"
+                                class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
+                            />
+                            <div
+                                v-else
+                                class="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-navy to-brand-blue p-5 text-xs font-bold uppercase tracking-[0.16em] text-sky-200"
+                            >
+                                Berita BATANI
+                            </div>
+                            <span
+                                v-if="item.published_at || item.created_at"
+                                class="absolute left-3 top-3 rounded-full bg-brand-navy/85 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm"
+                            >
+                                {{
+                                    formatDate(
+                                        item.published_at || item.created_at,
+                                    )
+                                }}
+                            </span>
+                        </div>
+
+                        <div class="flex flex-1 flex-col px-2 pb-1.5 pt-3.5">
+                            <h2
+                                class="line-clamp-2 text-[16px] font-bold leading-snug tracking-[-0.01em] text-brand-navy transition group-hover:text-brand-blue"
+                            >
+                                {{ item.title }}
+                            </h2>
+                            <p
+                                v-if="item.excerpt"
+                                class="mt-2 line-clamp-2 flex-1 text-[13px] leading-relaxed text-ink-muted"
+                            >
+                                {{ item.excerpt }}
+                            </p>
+                            <div
+                                class="mt-4 flex items-center justify-center border-t border-slate-100 pt-3 text-xs text-slate-400"
+                            >
+                                <span>
+                                    {{ item.views_count || 0 }} dibaca
+                                </span>
+                            </div>
+                        </div>
+                    </Link>
+                </div>
+            </template>
 
             <div
-                v-if="news.data?.length"
-                class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                v-else
+                class="mx-auto max-w-lg rounded-[24px] border border-slate-200/80 bg-surface p-8 text-center"
             >
+                <p class="font-display text-base font-bold text-brand-navy">
+                    Berita tidak ditemukan
+                </p>
+                <p class="mt-1.5 text-sm text-ink-muted">
+                    <template v-if="filters?.search">
+                        Tidak ada berita yang cocok dengan kata kunci "{{
+                            filters.search
+                        }}".
+                    </template>
+                    <template v-else>
+                        Belum ada berita yang ditayangkan saat ini.
+                    </template>
+                </p>
                 <Link
-                    v-for="item in news.data"
-                    :key="item.id"
-                    :href="`/berita/${item.slug}`"
-                    class="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-brand-blue"
+                    v-if="filters?.search"
+                    href="/berita"
+                    class="btn-pill-navy mt-5 inline-flex rounded-full px-5 py-2 text-xs font-semibold text-white"
                 >
-                    <h2 class="text-base font-bold text-brand-navy">
-                        {{ item.title }}
-                    </h2>
-                    <p
-                        v-if="item.excerpt"
-                        class="mt-2 line-clamp-3 text-sm text-slate-600"
-                    >
-                        {{ item.excerpt }}
-                    </p>
+                    Reset Pencarian
                 </Link>
             </div>
-            <p v-else class="mt-8 text-sm text-slate-500">
-                Belum ada berita yang ditayangkan.
-            </p>
+
+            <PaginationLinks :links="news.links" />
         </section>
     </PublicLayout>
 </template>

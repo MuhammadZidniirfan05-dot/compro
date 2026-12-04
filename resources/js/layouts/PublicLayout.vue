@@ -504,9 +504,10 @@ onUnmounted(() => {
                         <p
                             class="mt-4 max-w-sm text-sm leading-relaxed text-slate-600"
                         >
-                            Lembaga riset terapan, rekayasa teknologi lapangan,
-                            dan pengembangan sistem digital yang berorientasi
-                            pada dampak nyata dan berkelanjutan.
+                            PT. Batani Innovation Research adalah perusahaan
+                            konsultan yang berfokus pada riset sosial dan
+                            teknologi informasi untuk mendukung pengambilan
+                            keputusan strategis berbasis data dan bukti.
                         </p>
 
                         <div class="mt-5">

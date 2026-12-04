@@ -21,7 +21,7 @@ return [
 
         'model' => env(
             'GEMINI_MODEL',
-            'gemini-2.5-flash-lite'
+            'gemini-3.5-flash-lite'
         ),
 
         'free_tier_confirmed' => env(
@@ -31,12 +31,12 @@ return [
 
         'daily_limit' => (int) env(
             'GEMINI_DAILY_LIMIT',
-            10
+            0
         ),
 
         'timeout' => 25,
 
-        'max_output_tokens' => 2048,
+        'max_output_tokens' => 4096,
 
     ],
 
