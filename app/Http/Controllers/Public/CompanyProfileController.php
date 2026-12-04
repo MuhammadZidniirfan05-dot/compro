@@ -78,7 +78,7 @@ class CompanyProfileController extends Controller
      */
     public function executiveDirector(): Response
     {
-        return $this->renderOverview('direktur-eksekutif', 'Direktur Eksekutif');
+        return $this->renderOverview('direktur-eksekutif', 'Direktur');
     }
 
     /**

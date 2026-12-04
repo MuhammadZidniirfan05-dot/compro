@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Pages\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -36,6 +37,7 @@ class PageForm
                             'company-goals' => 'Tujuan Perusahaan',
                         ])
                         ->required()
+                        ->live()
                         ->native(false)
                         ->unique(ignoreRecord: true)
                         ->helperText(
@@ -102,9 +104,78 @@ class PageForm
                 ->description('Kelola isi informasi perusahaan.')
                 ->schema([
 
+                    Textarea::make('vision_text')
+                        ->label('1. Visi Perusahaan')
+                        ->rows(4)
+                        ->required(fn (Get $get): bool => $get('page_key') === 'vision-mission')
+                        ->visible(fn (Get $get): bool => $get('page_key') === 'vision-mission')
+                        ->helperText('Teks Visi ini akan tampil pada kartu Visi tanpa mengubah desain halaman.')
+                        ->columnSpanFull(),
+
+                    Repeater::make('mission_items')
+                        ->label('2. Misi Perusahaan')
+                        ->visible(fn (Get $get): bool => $get('page_key') === 'vision-mission')
+                        ->addActionLabel('Tambah Misi')
+                        ->reorderable()
+                        ->defaultItems(1)
+                        ->minItems(1)
+                        ->schema([
+                            TextInput::make('title')
+                                ->label('Judul Singkat Misi')
+                                ->required()
+                                ->maxLength(120),
+
+                            Select::make('icon')
+                                ->label('Ikon Kartu')
+                                ->options([
+                                    'experts' => 'Tenaga Ahli / SDM',
+                                    'infra' => 'Infrastruktur / Riset',
+                                    'data' => 'Data & Grafik',
+                                ])
+                                ->default('experts')
+                                ->native(false),
+
+                            Textarea::make('description')
+                                ->label('Uraian Misi')
+                                ->rows(3)
+                                ->required()
+                                ->columnSpanFull(),
+                        ])
+                        ->columns(2)
+                        ->columnSpanFull(),
+
+                    Repeater::make('goal_items')
+                        ->label('Daftar Tujuan Perusahaan')
+                        ->visible(fn (Get $get): bool => $get('page_key') === 'company-goals')
+                        ->addActionLabel('Tambah Tujuan')
+                        ->reorderable()
+                        ->defaultItems(1)
+                        ->minItems(1)
+                        ->schema([
+                            TextInput::make('tag')
+                                ->label('Label Singkat / Tag')
+                                ->placeholder('Contoh: Hilirisasi')
+                                ->required()
+                                ->maxLength(40),
+
+                            TextInput::make('title')
+                                ->label('Judul Tujuan')
+                                ->required()
+                                ->maxLength(120),
+
+                            Textarea::make('description')
+                                ->label('Uraian Tujuan')
+                                ->rows(3)
+                                ->required()
+                                ->columnSpanFull(),
+                        ])
+                        ->columns(2)
+                        ->columnSpanFull(),
+
                     RichEditor::make('content')
                         ->label('Isi Halaman')
-                        ->required()
+                        ->required(fn (Get $get): bool => ! in_array($get('page_key'), ['vision-mission', 'company-goals'], true))
+                        ->visible(fn (Get $get): bool => ! in_array($get('page_key'), ['vision-mission', 'company-goals'], true))
                         ->columnSpanFull(),
 
                     FileUpload::make('featured_image')
@@ -177,5 +248,166 @@ class PageForm
                 ->collapsed(),
 
         ]);
+    }
+
+    /**
+     * Mengubah JSON/HTML terstruktur menjadi field form admin (Visi & Misi / Tujuan Perusahaan).
+     */
+    public static function unpackStructuredPageData(array $data): array
+    {
+        $pageKey = $data['page_key'] ?? null;
+
+        if ($pageKey === 'company-goals') {
+            $raw = trim((string) ($data['content'] ?? ''));
+            $decoded = json_decode($raw, true);
+
+            if (is_array($decoded) && isset($decoded['goals']) && is_array($decoded['goals'])) {
+                $data['goal_items'] = array_values(array_map(
+                    fn ($item): array => [
+                        'tag' => (string) ($item['tag'] ?? ''),
+                        'title' => (string) ($item['title'] ?? ''),
+                        'description' => (string) ($item['description'] ?? ''),
+                    ],
+                    $decoded['goals']
+                ));
+
+                return $data;
+            }
+
+            $goals = [];
+            if ($raw !== '' && preg_match_all('/<li[^>]*>(.*?)<\/li>/is', $raw, $matches)) {
+                foreach ($matches[1] as $idx => $li) {
+                    $title = '';
+                    $desc = trim(html_entity_decode(strip_tags($li), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                    if (preg_match('/<strong[^>]*>(.*?)<\/strong>\s*:?\s*(.*)$/is', $li, $parts)) {
+                        $title = rtrim(trim(html_entity_decode(strip_tags($parts[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')), ':');
+                        $desc = trim(html_entity_decode(strip_tags($parts[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                    }
+                    $goals[] = [
+                        'tag' => 'Sasaran ' . ($idx + 1),
+                        'title' => $title ?: 'Tujuan ' . ($idx + 1),
+                        'description' => $desc,
+                    ];
+                }
+            }
+
+            $data['goal_items'] = $goals ?: [['tag' => '', 'title' => '', 'description' => '']];
+
+            return $data;
+        }
+
+        if ($pageKey !== 'vision-mission') {
+            return $data;
+        }
+
+        $raw = trim((string) ($data['content'] ?? ''));
+        $decoded = json_decode($raw, true);
+
+        if (is_array($decoded) && (isset($decoded['vision']) || isset($decoded['missions']))) {
+            $data['vision_text'] = (string) ($decoded['vision'] ?? '');
+            $data['mission_items'] = array_values(array_map(
+                fn ($item): array => [
+                    'title' => (string) ($item['title'] ?? ''),
+                    'icon' => (string) ($item['icon'] ?? 'experts'),
+                    'description' => (string) ($item['description'] ?? ''),
+                ],
+                is_array($decoded['missions'] ?? null) ? $decoded['missions'] : []
+            ));
+
+            return $data;
+        }
+
+        // Fallback parsing jika data sebelumnya disimpan sebagai HTML.
+        $vision = '';
+        $missions = [];
+        if ($raw !== '') {
+            if (preg_match('/<p[^>]*>(.*?)<\/p>/is', $raw, $m)) {
+                $vision = trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            }
+            if (preg_match_all('/<li[^>]*>(.*?)<\/li>/is', $raw, $matches)) {
+                $icons = ['experts', 'infra', 'data'];
+                foreach ($matches[1] as $idx => $li) {
+                    $title = '';
+                    $desc = trim(html_entity_decode(strip_tags($li), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                    if (preg_match('/<strong[^>]*>(.*?)<\/strong>\s*:?\s*(.*)$/is', $li, $parts)) {
+                        $title = rtrim(trim(html_entity_decode(strip_tags($parts[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')), ':');
+                        $desc = trim(html_entity_decode(strip_tags($parts[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                    }
+                    $missions[] = [
+                        'title' => $title ?: 'Misi ' . ($idx + 1),
+                        'icon' => $icons[$idx % count($icons)],
+                        'description' => $desc,
+                    ];
+                }
+            }
+        }
+
+        $data['vision_text'] = $vision;
+        $data['mission_items'] = $missions ?: [['title' => '', 'icon' => 'experts', 'description' => '']];
+
+        return $data;
+    }
+
+    /**
+     * Mengemas field terstruktur (Visi & Misi / Tujuan Perusahaan) menjadi JSON di kolom content.
+     */
+    public static function packStructuredPageData(array $data): array
+    {
+        $pageKey = $data['page_key'] ?? null;
+
+        if ($pageKey === 'company-goals') {
+            $goals = [];
+            foreach (($data['goal_items'] ?? []) as $idx => $item) {
+                $title = trim((string) ($item['title'] ?? ''));
+                $desc = trim((string) ($item['description'] ?? ''));
+                $tag = trim((string) ($item['tag'] ?? ''));
+                if ($title === '' && $desc === '') {
+                    continue;
+                }
+                $goals[] = [
+                    'code' => (string) ($idx + 1),
+                    'tag' => $tag ?: ('Sasaran ' . ($idx + 1)),
+                    'title' => $title ?: ('Tujuan ' . ($idx + 1)),
+                    'description' => $desc,
+                ];
+            }
+
+            $data['content'] = json_encode([
+                'goals' => $goals,
+            ], JSON_UNESCAPED_UNICODE);
+
+            unset($data['vision_text'], $data['mission_items'], $data['goal_items']);
+
+            return $data;
+        }
+
+        if ($pageKey !== 'vision-mission') {
+            unset($data['vision_text'], $data['mission_items'], $data['goal_items']);
+            return $data;
+        }
+
+        $missions = [];
+        foreach (($data['mission_items'] ?? []) as $idx => $item) {
+            $desc = trim((string) ($item['description'] ?? ''));
+            $title = trim((string) ($item['title'] ?? ''));
+            if ($title === '' && $desc === '') {
+                continue;
+            }
+            $missions[] = [
+                'code' => str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT),
+                'icon' => (string) ($item['icon'] ?? 'experts'),
+                'title' => $title ?: ('Misi ' . ($idx + 1)),
+                'description' => $desc,
+            ];
+        }
+
+        $data['content'] = json_encode([
+            'vision' => trim((string) ($data['vision_text'] ?? '')),
+            'missions' => $missions,
+        ], JSON_UNESCAPED_UNICODE);
+
+        unset($data['vision_text'], $data['mission_items'], $data['goal_items']);
+
+        return $data;
     }
 }

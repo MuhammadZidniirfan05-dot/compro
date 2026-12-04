@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Pages\Pages;
 
 use App\Filament\Resources\Pages\PageResource;
+use App\Filament\Resources\Pages\Schemas\PageForm;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
@@ -15,5 +16,15 @@ class EditPage extends EditRecord
         return [
             DeleteAction::make(),
         ];
+    }
+
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        return PageForm::unpackStructuredPageData($data);
+    }
+
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        return PageForm::packStructuredPageData($data);
     }
 }

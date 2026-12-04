@@ -12,7 +12,7 @@ defineProps({
 const { companyName } = useSiteSettings();
 
 const activeDivisionFilter = ref("all");
-const hoveredStackIndex = ref(0);
+const serviceQuery = ref("");
 
 const divisions = [
     {
@@ -126,12 +126,44 @@ const divisions = [
 ];
 
 const visibleDivisions = computed(() => {
-    if (activeDivisionFilter.value === "all") return divisions;
-    return divisions.filter((d) => d.id === activeDivisionFilter.value);
+    const q = serviceQuery.value.trim().toLowerCase();
+    const base =
+        activeDivisionFilter.value === "all" || q
+            ? divisions
+            : divisions.filter((d) => d.id === activeDivisionFilter.value);
+
+    if (!q) return base;
+
+    return base
+        .map((div) => {
+            const divMatches =
+                div.name.toLowerCase().includes(q) ||
+                div.summary.toLowerCase().includes(q);
+            const matchedServices = div.services.filter(
+                (s) =>
+                    s.title.toLowerCase().includes(q) ||
+                    s.description.toLowerCase().includes(q),
+            );
+            if (divMatches) return div;
+            if (matchedServices.length) {
+                return { ...div, services: matchedServices };
+            }
+            return null;
+        })
+        .filter(Boolean);
 });
 
-function selectDivisionFromHero(id, idx) {
-    hoveredStackIndex.value = idx;
+function submitServiceSearch() {
+    if (typeof document !== "undefined") {
+        const el = document.getElementById("eksplorasi-layanan");
+        if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }
+}
+
+function selectDivisionFromHero(id) {
+    serviceQuery.value = "";
     activeDivisionFilter.value = id;
     if (typeof document !== "undefined") {
         const el = document.getElementById("eksplorasi-layanan");
@@ -152,154 +184,182 @@ function selectDivisionFromHero(id, idx) {
 
     <PublicLayout>
         <!-- ========================================================= -->
-        <!-- 1. HERO TERPUSAT (KONSEP REFERENSI + BG GAMBAR & WARNA BATANI + ANIMASI) -->
+        <!-- 1. HERO 2-KOLOM (HEADLINE + SEARCH + NAVIGASI LAYANAN | 3 PANEL FOTO STAGGERED) -->
         <!-- ========================================================= -->
         <section
-            class="relative overflow-hidden bg-brand-navy pb-14 pt-10 text-white sm:pb-20 sm:pt-14"
+            class="relative overflow-hidden bg-gradient-to-br from-[#EEF5FF] via-white to-[#F7FAFF] pb-16 pt-8 sm:pb-24 sm:pt-12"
         >
-            <!-- Background Gambar + Overlay Gradasi Warna BATANI -->
-            <div class="pointer-events-none absolute inset-0">
-                <img
-                    :src="'/images/nilai-ilustrasi.jpg'"
-                    alt=""
-                    aria-hidden="true"
-                    class="h-full w-full object-cover opacity-25"
-                />
-                <div
-                    class="absolute inset-0 bg-gradient-to-b from-[#061539]/90 via-brand-navy/85 to-[#0d3b8c]/92"
-                />
-            </div>
-
-            <!-- Efek Cahaya Bergerak Lembut -->
+            <!-- Ambient glow biru lembut di sisi kiri & kanan -->
             <div
-                class="pointer-events-none absolute -left-20 top-10 h-64 w-64 animate-pulse rounded-full bg-sky-400/15 blur-3xl"
+                class="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-brand-blue/10 blur-3xl"
             />
             <div
-                class="pointer-events-none absolute -right-20 bottom-6 h-72 w-72 animate-pulse rounded-full bg-brand-blue/25 blur-3xl"
+                class="pointer-events-none absolute right-10 top-12 h-80 w-80 rounded-full bg-sky-300/15 blur-3xl"
             />
 
             <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <!-- Judul & Subjudul Rata Tengah -->
-                <div class="mx-auto max-w-2xl text-center">
-                    <h1
-                        class="text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl lg:text-[46px]"
-                    >
-                        Layanan Terbaik
-                        <span class="text-sky-300">{{ companyName }}</span>
-                    </h1>
-                    <p
-                        class="mt-3 text-sm leading-relaxed text-slate-200/90 sm:text-base"
-                    >
-                        Solusi konsultan riset sosial, teknologi informasi,
-                        pengembangan SDM, teknik, dan manajemen acara untuk
-                        mendukung keputusan strategis organisasi Anda.
-                    </p>
-                </div>
-
-                <!-- 4 Kartu Divisi Terpusat (Ikon Persegi Berwarna dengan Ikon Putih di Bawah) -->
                 <div
-                    class="mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6"
+                    class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12"
                 >
-                    <button
-                        v-for="(div, idx) in divisions"
-                        :key="div.id"
-                        type="button"
-                        @mouseenter="hoveredStackIndex = idx"
-                        @click="selectDivisionFromHero(div.id, idx)"
-                        class="group flex flex-col items-center rounded-[22px] border px-6 py-8 text-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                        :class="
-                            hoveredStackIndex === idx
-                                ? '-translate-y-2 border-white bg-white text-brand-navy shadow-[0_26px_55px_-14px_rgba(6,21,57,0.5)]'
-                                : 'border-white/25 bg-white/90 text-brand-navy backdrop-blur-md hover:-translate-y-1.5 hover:bg-white'
-                        "
-                    >
-                        <!-- Kotak Ikon Berwarna dengan Ikon Putih di Bagian Bawah -->
-                        <div
-                            class="relative flex h-16 w-16 items-end justify-center overflow-hidden rounded-2xl pb-2 text-white shadow-md transition-transform duration-300 group-hover:scale-110"
-                            :class="div.cardBg"
+                    <!-- KOLOM KIRI: Judul Two-Tone, Deskripsi, Search Bar, dan Navigasi Tiap Layanan -->
+                    <div class="lg:col-span-5">
+                        <h1
+                            class="text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-[#0F172A] sm:text-4xl lg:text-[46px]"
                         >
-                            <!-- Shield -->
-                            <svg
-                                v-if="div.icon === 'shield'"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="h-8 w-8"
-                            >
-                                <path
-                                    d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
-                                />
-                                <path d="m9 12 2 2 4-4" />
-                            </svg>
-                            <!-- Strategy -->
-                            <svg
-                                v-else-if="div.icon === 'strategy'"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="h-8 w-8"
-                            >
-                                <path d="M9 3h6l-1 4h-4L9 3z" />
-                                <path d="M10 7v4l-2 7h8l-2-7V7" />
-                                <path d="M6 21h12" />
-                            </svg>
-                            <!-- Compass -->
-                            <svg
-                                v-else-if="div.icon === 'compass'"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="h-8 w-8"
-                            >
-                                <circle cx="12" cy="5" r="2" />
-                                <path d="M11 7 5 21" />
-                                <path d="M13 7 19 21" />
-                                <path d="M7 15h10" />
-                            </svg>
-                            <!-- Mic -->
-                            <svg
-                                v-else
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="h-8 w-8"
-                            >
-                                <rect
-                                    x="9"
-                                    y="2"
-                                    width="6"
-                                    height="11"
-                                    rx="3"
-                                />
-                                <path d="M5 10a7 7 0 0 0 14 0" />
-                                <path d="M12 17v5" />
-                                <path d="M8 22h8" />
-                            </svg>
-                        </div>
+                            Temukan
+                            <span class="text-brand-blue">layanan</span>
+                            yang Anda butuhkan
+                        </h1>
 
-                        <h2
-                            class="mt-6 text-base font-extrabold leading-snug text-brand-navy"
-                        >
-                            {{ div.shortLabel }}
-                        </h2>
                         <p
-                            class="mt-2.5 text-xs leading-relaxed text-slate-600 sm:text-[13px]"
+                            class="mt-4 max-w-md text-sm leading-relaxed text-slate-500 sm:text-[15px]"
                         >
-                            {{ div.summary }}
+                            PT. {{ companyName }} Innovation Research membantu
+                            organisasi menghadirkan solusi riset, teknologi
+                            informasi, pengembangan SDM, teknik, dan MICE dengan
+                            lebih cepat dan terukur.
                         </p>
-                    </button>
+
+                        <!-- Search Bar ala Referensi -->
+                        <form
+                            @submit.prevent="submitServiceSearch"
+                            class="mt-6 flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-[0_18px_40px_-14px_rgba(15,82,186,0.16)]"
+                        >
+                            <div class="flex flex-1 items-center gap-2.5 pl-2.5">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    class="h-4 w-4 shrink-0 text-slate-400"
+                                >
+                                    <circle cx="11" cy="11" r="7" />
+                                    <path d="m20 20-3.5-3.5" />
+                                </svg>
+                                <input
+                                    v-model="serviceQuery"
+                                    type="search"
+                                    placeholder="Cari layanan atau divisi..."
+                                    class="w-full bg-transparent text-sm text-brand-navy outline-none placeholder:text-slate-400"
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                class="shrink-0 rounded-xl bg-gradient-to-r from-[#0F52BA] to-[#3B82F6] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110 active:translate-y-px"
+                            >
+                                Cari
+                            </button>
+                        </form>
+
+                        <!-- Navigasi Cepat Untuk Setiap Layanan / Divisi -->
+                        <div class="mt-5">
+                            <p
+                                class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400"
+                            >
+                                Navigasi Divisi Layanan
+                            </p>
+                            <div class="mt-2.5 flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    @click="selectDivisionFromHero('all')"
+                                    class="inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition"
+                                    :class="
+                                        activeDivisionFilter === 'all' &&
+                                        !serviceQuery
+                                            ? 'bg-brand-navy text-white shadow-xs'
+                                            : 'border border-slate-200 bg-white text-slate-600 hover:border-brand-blue/40 hover:text-brand-blue'
+                                    "
+                                >
+                                    Semua
+                                </button>
+                                <button
+                                    v-for="div in divisions"
+                                    :key="div.id"
+                                    type="button"
+                                    @click="selectDivisionFromHero(div.id)"
+                                    class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition"
+                                    :class="
+                                        activeDivisionFilter === div.id
+                                            ? 'bg-brand-blue text-white shadow-xs'
+                                            : 'border border-slate-200 bg-white text-slate-600 hover:border-brand-blue/40 hover:text-brand-blue'
+                                    "
+                                >
+                                    <span class="text-[10px] opacity-75">
+                                        {{ div.code }}
+                                    </span>
+                                    <span>{{ div.shortLabel }}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KOLOM KANAN: 3 Panel Vertikal Staggered Berbagi Satu Foto + Kartu Kaca Mengambang -->
+                    <div class="relative lg:col-span-7">
+                        <div
+                            class="relative mx-auto grid max-w-2xl grid-cols-3 items-start gap-3 pb-8 sm:gap-4 sm:pb-10"
+                        >
+                            <!-- Panel Kiri -->
+                            <div
+                                class="h-[230px] overflow-hidden rounded-[22px] bg-brand-navy shadow-ambient transition duration-500 hover:-translate-y-1 sm:h-[310px]"
+                                :style="{
+                                    backgroundImage: `linear-gradient(180deg, rgba(10,37,88,0.18), rgba(10,37,88,0.38)), url('/images/tujuan-ilustrasi.jpg')`,
+                                    backgroundSize: '320% 115%',
+                                    backgroundPosition: '8% 50%',
+                                }"
+                            />
+
+                            <!-- Panel Tengah (Turun ke Bawah / Staggered) -->
+                            <div
+                                class="h-[245px] translate-y-6 overflow-hidden rounded-[22px] bg-brand-navy shadow-[0_24px_50px_-15px_rgba(15,82,186,0.38)] transition duration-500 hover:translate-y-5 sm:h-[330px] sm:translate-y-9 sm:hover:translate-y-8"
+                                :style="{
+                                    backgroundImage: `linear-gradient(180deg, rgba(10,37,88,0.12), rgba(10,37,88,0.35)), url('/images/tujuan-ilustrasi.jpg')`,
+                                    backgroundSize: '320% 115%',
+                                    backgroundPosition: '50% 50%',
+                                }"
+                            />
+
+                            <!-- Panel Kanan -->
+                            <div
+                                class="h-[230px] overflow-hidden rounded-[22px] bg-brand-navy shadow-ambient transition duration-500 hover:-translate-y-1 sm:h-[310px]"
+                                :style="{
+                                    backgroundImage: `linear-gradient(180deg, rgba(10,37,88,0.18), rgba(10,37,88,0.38)), url('/images/tujuan-ilustrasi.jpg')`,
+                                    backgroundSize: '320% 115%',
+                                    backgroundPosition: '92% 50%',
+                                }"
+                            />
+
+                            <!-- Frosted Glass Card Kiri -->
+                            <div
+                                class="pointer-events-none absolute left-2 top-1/2 hidden -translate-y-1/2 items-center gap-2.5 rounded-2xl border border-white/60 bg-white/85 px-3.5 py-2.5 shadow-xl backdrop-blur-md sm:flex"
+                            >
+                                <span
+                                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-blue text-xs font-extrabold text-white"
+                                >
+                                    4
+                                </span>
+                                <div>
+                                    <p class="text-[11px] font-extrabold text-brand-navy">
+                                        {{ companyName }} Services
+                                    </p>
+                                    <p class="text-[10px] text-slate-500">
+                                        4 Divisi · 10 Layanan Terpadu
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Frosted Glass Icon Tengah Bawah -->
+                            <div
+                                class="pointer-events-none absolute bottom-1 left-1/2 hidden -translate-x-1/2 items-center gap-2 rounded-full border border-white/70 bg-white/90 px-3.5 py-1.5 shadow-lg backdrop-blur-md sm:flex"
+                            >
+                                <span
+                                    class="h-2 w-2 rounded-full bg-brand-blue"
+                                />
+                                <span class="text-[11px] font-bold text-brand-navy">
+                                    Riset · TI · SDM · Teknik · MICE
+                                </span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -362,7 +422,10 @@ function selectDivisionFromHero(id, idx) {
                 </div>
 
                 <!-- Daftar Divisi dengan Tipografi Lega & Nyaman Dibaca -->
-                <div class="divide-y divide-slate-100">
+                <div
+                    v-if="visibleDivisions.length"
+                    class="divide-y divide-slate-100"
+                >
                     <div
                         v-for="division in visibleDivisions"
                         :key="division.id"
@@ -625,6 +688,30 @@ function selectDivisionFromHero(id, idx) {
                             </article>
                         </div>
                     </div>
+                </div>
+
+                <div
+                    v-else
+                    class="mx-auto mt-6 max-w-lg rounded-[24px] border border-slate-200/80 bg-[#F9FBFE] p-8 text-center"
+                >
+                    <p class="font-display text-base font-bold text-brand-navy">
+                        Layanan tidak ditemukan
+                    </p>
+                    <p class="mt-1.5 text-sm text-slate-500">
+                        Tidak ada layanan yang cocok dengan kata kunci "{{
+                            serviceQuery
+                        }}".
+                    </p>
+                    <button
+                        type="button"
+                        @click="
+                            serviceQuery = '';
+                            activeDivisionFilter = 'all';
+                        "
+                        class="btn-pill-navy mt-5 inline-flex rounded-full px-5 py-2 text-xs font-semibold text-white"
+                    >
+                        Reset Pencarian
+                    </button>
                 </div>
             </div>
         </section>

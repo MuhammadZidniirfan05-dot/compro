@@ -33,10 +33,9 @@ const companyLinks = [
     { label: "Visi & Misi", href: "/visi-misi" },
     { label: "Tujuan Perusahaan", href: "/tujuan-perusahaan" },
     { label: "Nilai Perusahaan", href: "/nilai-perusahaan" },
-    { label: "Direktur Eksekutif", href: "/direktur-eksekutif" },
+    { label: "Direktur", href: "/direktur-eksekutif" },
     { label: "Tim Ahli", href: "/tim-ahli" },
     { label: "Struktur Organisasi", href: "/struktur-organisasi" },
-    { label: "Pencapaian", href: "/pencapaian" },
 ];
 
 function isActive(href) {

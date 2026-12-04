@@ -48,8 +48,8 @@ const chapters = [
     {
         id: "direktur-eksekutif",
         code: "04",
-        label: "Direktur Eksekutif",
-        caption: "Arah kebijakan, tata kelola, dan kepemimpinan eksekutif.",
+        label: "Direktur",
+        caption: "Arah kebijakan, tata kelola, dan kepemimpinan perusahaan.",
         rotate: 0,
         scale: 1,
     },
@@ -66,14 +66,6 @@ const chapters = [
         code: "06",
         label: "Struktur Organisasi",
         caption: "Susunan unit kerja dan pembagian peran lintas divisi.",
-        rotate: 0,
-        scale: 1,
-    },
-    {
-        id: "pencapaian",
-        code: "07",
-        label: "Pencapaian",
-        caption: "Rekam jejak penghargaan, sertifikasi, dan kontribusi nyata.",
         rotate: 0,
         scale: 1,
     },
@@ -170,6 +162,19 @@ function formatDate(value) {
     }).format(parsed);
 }
 
+function cleanHtmlText(value, separator = "\n") {
+    if (!value) return "";
+    return String(value)
+        .replace(/<\/(p|h[1-6]|div|li)>/gi, separator)
+        .replace(/<br\s*\/?>/gi, separator)
+        .replace(/<[^>]+>/g, "")
+        .replace(/&nbsp;/gi, " ")
+        .replace(/&amp;/gi, "&")
+        .replace(/\n{3,}/g, "\n\n")
+        .replace(new RegExp(`(?:\\s*${separator.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*)+$`), "")
+        .trim();
+}
+
 const fallbackMissions = [
     {
         code: "01",
@@ -193,6 +198,77 @@ const fallbackMissions = [
             "Menyediakan data dan informasi yang valid dan akurat untuk mendukung bukti-bukti dalam pengambilan keputusan.",
     },
 ];
+
+const fallbackVision =
+    "Menjadi perusahaan jasa konsultan riset sosial, sektor-sektor strategis, dan layanan jasa teknologi informasi yang inovatif dalam memberikan solusi dan rekomendasi yang tepat dan berdaya guna untuk mendukung pengambilan keputusan klien yang efektif dan efisien.";
+
+const visionMissionData = computed(() => {
+    const raw = (props.visionMissionPage?.content || "").trim();
+    if (!raw) {
+        return { vision: fallbackVision, missions: fallbackMissions };
+    }
+
+    // Format JSON terstruktur dari Form Visi & Misi di Admin
+    if (raw.startsWith("{")) {
+        try {
+            const parsed = JSON.parse(raw);
+            const vision = (parsed?.vision || "").trim() || fallbackVision;
+            const missions = Array.isArray(parsed?.missions)
+                ? parsed.missions
+                      .filter((m) => m && (m.title || m.description))
+                      .map((m, idx) => ({
+                          code: String(idx + 1).padStart(2, "0"),
+                          icon: m.icon || ["experts", "infra", "data"][idx % 3],
+                          title: m.title || `Misi ${idx + 1}`,
+                          description: m.description || "",
+                      }))
+                : [];
+            return {
+                vision,
+                missions: missions.length ? missions : fallbackMissions,
+            };
+        } catch {
+            // Lanjut ke parser HTML jika JSON tidak valid
+        }
+    }
+
+    // Fallback parser jika database masih menyimpan format HTML lama
+    let vision = fallbackVision;
+    const pMatch = raw.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+    if (pMatch && cleanHtmlText(pMatch[1])) {
+        vision = cleanHtmlText(pMatch[1]);
+    }
+
+    const liMatches = [...raw.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)];
+    const icons = ["experts", "infra", "data"];
+    const missions = liMatches
+        .map((match, idx) => {
+            const inner = match[1];
+            const strongMatch = inner.match(
+                /<strong[^>]*>([\s\S]*?)<\/strong>\s*:?\s*([\s\S]*)/i,
+            );
+            if (strongMatch) {
+                return {
+                    code: String(idx + 1).padStart(2, "0"),
+                    icon: icons[idx % icons.length],
+                    title: cleanHtmlText(strongMatch[1]).replace(/:$/, ""),
+                    description: cleanHtmlText(strongMatch[2]),
+                };
+            }
+            return {
+                code: String(idx + 1).padStart(2, "0"),
+                icon: icons[idx % icons.length],
+                title: `Misi ${idx + 1}`,
+                description: cleanHtmlText(inner),
+            };
+        })
+        .filter((m) => m.description || m.title);
+
+    return {
+        vision,
+        missions: missions.length ? missions : fallbackMissions,
+    };
+});
 
 const fallbackGoals = [
     {
@@ -228,6 +304,55 @@ const fallbackGoals = [
             "Membangun kolaborasi jangka panjang bersama akademisi, pemerintah, dan industri.",
     },
 ];
+
+const companyGoalsData = computed(() => {
+    const raw = (props.companyGoalsPage?.content || "").trim();
+    if (!raw) return fallbackGoals;
+
+    if (raw.startsWith("{")) {
+        try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed?.goals) && parsed.goals.length) {
+                return parsed.goals
+                    .filter((g) => g && (g.title || g.description))
+                    .map((g, idx) => ({
+                        code: String(idx + 1),
+                        tag: g.tag || `Sasaran ${idx + 1}`,
+                        title: g.title || `Tujuan ${idx + 1}`,
+                        description: g.description || "",
+                    }));
+            }
+        } catch {
+            // Lanjut ke parser HTML
+        }
+    }
+
+    const liMatches = [...raw.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)];
+    if (liMatches.length) {
+        return liMatches.map((match, idx) => {
+            const inner = match[1];
+            const strongMatch = inner.match(
+                /<strong[^>]*>([\s\S]*?)<\/strong>\s*:?\s*([\s\S]*)/i,
+            );
+            if (strongMatch) {
+                return {
+                    code: String(idx + 1),
+                    tag: `Sasaran ${idx + 1}`,
+                    title: cleanHtmlText(strongMatch[1]).replace(/:$/, ""),
+                    description: cleanHtmlText(strongMatch[2]),
+                };
+            }
+            return {
+                code: String(idx + 1),
+                tag: `Sasaran ${idx + 1}`,
+                title: `Tujuan ${idx + 1}`,
+                description: cleanHtmlText(inner),
+            };
+        });
+    }
+
+    return fallbackGoals;
+});
 
 function updateFloatingLogoPosition() {
     rafId = null;
@@ -433,7 +558,7 @@ onUnmounted(() => {
             <!-- ===================================================== -->
             <section
                 id="visi-misi"
-                class="scroll-mt-24 border-b border-slate-100 pb-9 pt-4 sm:pb-12 sm:pt-6 lg:pb-16 lg:pt-8"
+                class="scroll-mt-24 border-b border-brand-blue/10 bg-gradient-to-b from-[#E6F0FD] via-[#F4F8FF] to-white pb-9 pt-4 sm:pb-12 sm:pt-6 lg:pb-16 lg:pt-8"
             >
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div
@@ -479,17 +604,7 @@ onUnmounted(() => {
                         </div>
                     </div>
 
-                    <div
-                        v-if="visionMissionPage?.content"
-                        class="mt-6 rounded-[22px] border border-slate-200/80 bg-surface p-5 sm:mt-8 sm:rounded-[24px] sm:p-6 lg:p-8"
-                    >
-                        <div
-                            class="space-y-4 text-sm leading-relaxed text-slate-700 sm:text-[15px] [&>h2]:mt-5 [&>h2]:text-lg [&>h2]:font-bold [&>h2]:text-brand-navy sm:[&>h2]:text-xl [&>ol]:list-decimal [&>ol]:space-y-2 [&>ol]:pl-5 [&>ul]:list-disc [&>ul]:space-y-2 [&>ul]:pl-5"
-                            v-html="visionMissionPage.content"
-                        />
-                    </div>
-
-                    <div v-else class="mt-8 space-y-10 sm:mt-10 sm:space-y-12">
+                    <div class="mt-8 space-y-10 sm:mt-10 sm:space-y-12">
                         <!-- BLOK 1: VISI PERUSAHAAN (TERPISAH) -->
                         <div>
                             <h2
@@ -513,7 +628,12 @@ onUnmounted(() => {
                                             class="aspect-[16/10] overflow-hidden rounded-lg"
                                         >
                                             <img
-                                                :src="'/images/nilai-ilustrasi.jpg'"
+                                                :src="
+                                                    mediaUrl(
+                                                        visionMissionPage?.featured_image,
+                                                    ) ||
+                                                    '/images/visi-ilustrasi.jpg'
+                                                "
                                                 :alt="`Visi ${companyName}`"
                                                 class="h-full w-full object-cover"
                                             />
@@ -524,10 +644,10 @@ onUnmounted(() => {
                                 <!-- Kartu Visi Bergaris Tipis (Gaya Referensi) -->
                                 <div class="md:col-span-7">
                                     <div
-                                        class="flex flex-col items-center rounded-xl border border-brand-blue/30 bg-white px-6 py-7 text-center shadow-2xs transition duration-300 hover:border-brand-blue hover:shadow-ambient sm:px-8 sm:py-9"
+                                        class="flex flex-col items-center rounded-xl border border-brand-blue/25 border-t-4 border-t-brand-blue bg-gradient-to-br from-white via-[#F7FAFF] to-[#EBF3FC] px-6 py-7 text-center shadow-ambient transition duration-300 hover:border-brand-blue sm:px-8 sm:py-9"
                                     >
                                         <div
-                                            class="flex h-12 w-12 items-center justify-center text-brand-navy"
+                                            class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-ice text-brand-blue"
                                         >
                                             <svg
                                                 viewBox="0 0 24 24"
@@ -551,15 +671,7 @@ onUnmounted(() => {
                                         <p
                                             class="mt-3 text-sm font-medium leading-relaxed text-slate-700 sm:text-base"
                                         >
-                                            Menjadi perusahaan jasa konsultan
-                                            riset sosial, sektor-sektor
-                                            strategis, dan layanan jasa
-                                            teknologi informasi yang inovatif
-                                            dalam memberikan solusi dan
-                                            rekomendasi yang tepat dan berdaya
-                                            guna untuk mendukung pengambilan
-                                            keputusan klien yang efektif dan
-                                            efisien.
+                                            {{ visionMissionData.vision }}
                                         </p>
                                     </div>
                                 </div>
@@ -581,13 +693,20 @@ onUnmounted(() => {
                                 class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5"
                             >
                                 <li
-                                    v-for="mission in fallbackMissions"
+                                    v-for="(mission, mIdx) in visionMissionData.missions"
                                     :key="mission.code"
-                                    class="flex flex-col items-center rounded-xl border border-brand-blue/30 bg-white px-5 py-6 text-center shadow-2xs transition duration-300 hover:border-brand-blue hover:shadow-ambient sm:px-6 sm:py-7"
+                                    class="flex flex-col items-center rounded-xl border border-brand-blue/25 border-t-4 bg-white px-5 py-6 text-center shadow-2xs transition duration-300 hover:-translate-y-0.5 hover:border-brand-blue hover:shadow-ambient sm:px-6 sm:py-7"
+                                    :class="
+                                        mIdx === 0
+                                            ? 'border-t-brand-blue'
+                                            : mIdx === 1
+                                              ? 'border-t-sky-500'
+                                              : 'border-t-brand-navy'
+                                    "
                                 >
                                     <!-- Ikon Line-Art di Tengah Atas -->
                                     <div
-                                        class="flex h-11 w-11 items-center justify-center text-brand-navy"
+                                        class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-ice text-brand-blue"
                                     >
                                         <svg
                                             v-if="mission.icon === 'experts'"
@@ -687,7 +806,7 @@ onUnmounted(() => {
             <!-- ===================================================== -->
             <section
                 id="tujuan-perusahaan"
-                class="scroll-mt-24 border-b border-slate-100 bg-surface/60 py-9 sm:py-12 lg:py-16"
+                class="scroll-mt-24 border-b border-brand-blue/10 bg-gradient-to-br from-[#EDF4FD] via-[#F6FAFF] to-[#E6F0FD] py-9 sm:py-12 lg:py-16"
             >
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div
@@ -734,17 +853,6 @@ onUnmounted(() => {
                     </div>
 
                     <div
-                        v-if="companyGoalsPage?.content"
-                        class="mt-6 rounded-[22px] border border-brand-blue/15 bg-white p-5 shadow-ambient sm:mt-8 sm:rounded-[26px] sm:p-6 lg:p-10"
-                    >
-                        <div
-                            class="space-y-4 text-sm leading-relaxed text-slate-700 sm:text-[15px] [&>h2]:mt-5 [&>h2]:text-lg [&>h2]:font-bold [&>h2]:text-brand-navy sm:[&>h2]:text-xl [&>ol]:list-decimal [&>ol]:space-y-2 [&>ol]:pl-5 [&>ul]:list-disc [&>ul]:space-y-2 [&>ul]:pl-5"
-                            v-html="companyGoalsPage.content"
-                        />
-                    </div>
-
-                    <div
-                        v-else
                         class="mt-7 grid grid-cols-1 items-stretch gap-5 sm:mt-9 md:grid-cols-12 md:gap-5 lg:gap-8"
                     >
                         <!-- Ilustrasi Visual Kiri (Clean tanpa overlay berat) -->
@@ -755,7 +863,11 @@ onUnmounted(() => {
                                 class="h-full min-h-[200px] overflow-hidden rounded-[14px] bg-brand-mist sm:rounded-[18px] md:min-h-[220px] lg:min-h-[260px]"
                             >
                                 <img
-                                    :src="'/images/tujuan-ilustrasi.jpg'"
+                                    :src="
+                                        mediaUrl(
+                                            companyGoalsPage?.featured_image,
+                                        ) || '/images/tujuan-ilustrasi.jpg'
+                                    "
                                     :alt="`Ilustrasi Tujuan ${companyName}`"
                                     loading="lazy"
                                     class="h-full w-full object-cover"
@@ -763,12 +875,12 @@ onUnmounted(() => {
                             </div>
                         </div>
 
-                        <!-- 4 Kartu Sasaran Strategis (Mobile 2 kolom, Tablet & Desktop 2x2) -->
+                        <!-- Kartu Sasaran Strategis (Mobile 2 kolom, Tablet & Desktop 2x2) -->
                         <div
                             class="grid grid-cols-2 gap-3 sm:gap-4 md:col-span-7 md:gap-3.5 lg:gap-5"
                         >
                             <article
-                                v-for="goal in fallbackGoals"
+                                v-for="goal in companyGoalsData"
                                 :key="goal.code"
                                 class="flex flex-col justify-between rounded-[18px] border border-slate-200/80 bg-white p-3.5 shadow-2xs transition duration-300 hover:-translate-y-0.5 hover:border-brand-blue/30 hover:shadow-ambient sm:rounded-[22px] sm:p-4 lg:p-6"
                             >
@@ -810,7 +922,7 @@ onUnmounted(() => {
             <!-- ===================================================== -->
             <section
                 id="nilai-perusahaan"
-                class="scroll-mt-24 border-b border-slate-100 py-9 sm:py-12 lg:py-16"
+                class="scroll-mt-24 border-b border-brand-blue/10 bg-gradient-to-b from-white via-[#F1F7FE] to-[#E6F0FC] py-9 sm:py-12 lg:py-16"
             >
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex flex-col items-center text-center">
@@ -942,7 +1054,7 @@ onUnmounted(() => {
             <!-- ===================================================== -->
             <section
                 id="direktur-eksekutif"
-                class="scroll-mt-24 border-b border-slate-100 bg-surface/60 py-9 sm:py-12 lg:py-16"
+                class="scroll-mt-24 border-b border-brand-blue/15 bg-gradient-to-br from-[#DCEAFD] via-[#EBF3FC] to-[#F5F9FF] py-9 sm:py-12 lg:py-16"
             >
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div
@@ -975,14 +1087,10 @@ onUnmounted(() => {
                                 class="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-brand-navy sm:text-3xl lg:text-5xl"
                             >
                                 Direktur
-                                <span
-                                    class="font-editorial-italic font-normal text-brand-blue"
-                                    >Eksekutif</span
-                                >
                             </h2>
                             <p class="mt-1.5 max-w-2xl text-xs text-ink-muted sm:text-sm">
                                 Arah kebijakan, tata kelola, dan kepemimpinan
-                                eksekutif {{ companyName }}.
+                                {{ companyName }}.
                             </p>
                         </div>
                     </div>
@@ -1025,13 +1133,13 @@ onUnmounted(() => {
                                     v-if="director.expertise"
                                     class="mt-1.5 text-sm font-semibold text-brand-blue"
                                 >
-                                    {{ director.expertise }}
+                                    {{ cleanHtmlText(director.expertise, " · ") }}
                                 </p>
                                 <p
                                     v-if="director.biography"
-                                    class="mt-3 text-sm leading-relaxed text-slate-700 sm:text-[15px]"
+                                    class="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700 sm:text-[15px]"
                                 >
-                                    {{ director.biography }}
+                                    {{ cleanHtmlText(director.biography) }}
                                 </p>
                                 <a
                                     v-if="safeHttpUrl(director.linkedin_url)"
@@ -1050,7 +1158,7 @@ onUnmounted(() => {
                         v-else
                         class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-ink-muted"
                     >
-                        Data Direktur Eksekutif belum tersedia saat ini.
+                        Data Direktur belum tersedia saat ini.
                     </p>
                 </div>
             </section>
@@ -1060,7 +1168,7 @@ onUnmounted(() => {
             <!-- ===================================================== -->
             <section
                 id="tim-ahli"
-                class="scroll-mt-24 border-b border-slate-100 py-9 sm:py-12 lg:py-16"
+                class="scroll-mt-24 border-b border-brand-blue/10 bg-gradient-to-b from-white via-[#F5F9FF] to-[#E9F2FD] py-9 sm:py-12 lg:py-16"
             >
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div
@@ -1151,13 +1259,13 @@ onUnmounted(() => {
                                     v-if="expert.expertise"
                                     class="mt-1.5 inline-block w-fit rounded-full bg-brand-ice px-2 py-0.5 text-[10px] font-semibold text-brand-blue sm:mt-2 sm:px-2.5 sm:text-[11px]"
                                 >
-                                    {{ expert.expertise }}
+                                    {{ cleanHtmlText(expert.expertise, " · ") }}
                                 </span>
                                 <p
                                     v-if="expert.biography"
-                                    class="mt-2 line-clamp-3 flex-1 text-[11px] leading-relaxed text-ink-muted sm:mt-2.5 sm:text-xs lg:text-sm"
+                                    class="mt-2 line-clamp-3 flex-1 whitespace-pre-line text-[11px] leading-relaxed text-ink-muted sm:mt-2.5 sm:text-xs lg:text-sm"
                                 >
-                                    {{ expert.biography }}
+                                    {{ cleanHtmlText(expert.biography) }}
                                 </p>
                             </div>
                         </article>
@@ -1176,7 +1284,7 @@ onUnmounted(() => {
             <!-- ===================================================== -->
             <section
                 id="struktur-organisasi"
-                class="scroll-mt-24 border-b border-slate-100 bg-surface/60 py-9 sm:py-12 lg:py-16"
+                class="scroll-mt-24 border-b border-brand-blue/10 bg-gradient-to-br from-[#E5EFFD] via-[#F2F7FE] to-white py-9 sm:py-12 lg:py-16"
             >
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex flex-col items-center text-center">
@@ -1290,115 +1398,6 @@ onUnmounted(() => {
                     </p>
                 </div>
             </section>
-
-            <!-- ===================================================== -->
-            <!-- 07. PENCAPAIAN (DOCK POTRAIT DI KIRI HEADER)          -->
-            <!-- ===================================================== -->
-            <section id="pencapaian" class="scroll-mt-24 py-9 sm:py-12 lg:py-16">
-                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div
-                        class="flex flex-row items-center gap-3 sm:gap-5 md:gap-6 lg:gap-8"
-                    >
-                        <!-- Dock 07: Kiri -->
-                        <div
-                            :ref="setDockRef(6)"
-                            class="relative h-14 w-28 shrink-0 sm:h-24 sm:w-52 md:h-24 md:w-52 lg:h-32 lg:w-72"
-                        >
-                            <img
-                                :src="companyLogo"
-                                alt=""
-                                aria-hidden="true"
-                                class="pointer-events-none h-full w-full object-contain transition-opacity duration-500"
-                                :class="
-                                    activeChapterId === 'pencapaian'
-                                        ? 'opacity-0'
-                                        : 'opacity-20 grayscale-[35%]'
-                                "
-                            />
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <p
-                                class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-blue"
-                            >
-                                07 · Apresiasi &amp; Tonggak
-                            </p>
-                            <h2
-                                class="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-brand-navy sm:text-3xl lg:text-5xl"
-                            >
-                                Rekam Jejak &amp;
-                                <span
-                                    class="font-editorial-italic font-normal text-brand-blue"
-                                    >Pencapaian</span
-                                >
-                            </h2>
-                            <p class="mt-1.5 max-w-2xl text-xs text-ink-muted sm:text-sm">
-                                Penghargaan, sertifikasi, dan kontribusi nyata
-                                bersama para mitra strategis.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div
-                        v-if="achievements.length"
-                        class="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 md:grid-cols-3 md:gap-4 lg:gap-5"
-                    >
-                        <article
-                            v-for="item in achievements"
-                            :key="item.id"
-                            class="flex flex-col overflow-hidden rounded-[18px] border border-slate-200/80 bg-white p-2.5 shadow-ambient sm:rounded-[22px] sm:p-3.5"
-                        >
-                            <div
-                                class="relative aspect-[16/10] overflow-hidden rounded-[12px] bg-brand-mist sm:rounded-[16px]"
-                            >
-                                <img
-                                    v-if="mediaUrl(item.image)"
-                                    :src="mediaUrl(item.image)"
-                                    :alt="item.title"
-                                    loading="lazy"
-                                    class="h-full w-full object-cover"
-                                />
-                                <div
-                                    v-else
-                                    class="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-navy to-brand-blue p-3 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-100 sm:p-4 sm:text-xs sm:tracking-[0.16em]"
-                                >
-                                    Pencapaian {{ companyName }}
-                                </div>
-                                <span
-                                    v-if="item.achieved_at"
-                                    class="absolute left-2 top-2 rounded-full bg-brand-navy/85 px-2 py-0.5 text-[9px] font-semibold text-white backdrop-blur-sm sm:left-3 sm:top-3 sm:px-2.5 sm:text-[11px]"
-                                >
-                                    {{ formatDate(item.achieved_at) }}
-                                </span>
-                            </div>
-                            <div class="p-1.5 pt-2.5 sm:p-2.5 sm:pt-4">
-                                <p
-                                    v-if="item.issuer"
-                                    class="text-[9px] font-bold uppercase tracking-[0.12em] text-brand-blue sm:text-[10px]"
-                                >
-                                    {{ item.issuer }}
-                                </p>
-                                <h3
-                                    class="mt-0.5 text-xs font-bold leading-snug text-brand-navy sm:mt-1 sm:text-sm lg:text-base"
-                                >
-                                    {{ item.title }}
-                                </h3>
-                                <p
-                                    v-if="item.description"
-                                    class="mt-2 text-xs leading-relaxed text-ink-muted sm:text-sm"
-                                >
-                                    {{ item.description }}
-                                </p>
-                            </div>
-                        </article>
-                    </div>
-                    <p
-                        v-else
-                        class="mt-8 rounded-2xl border border-slate-200 bg-surface p-6 text-sm text-ink-muted"
-                    >
-                        Data Pencapaian belum tersedia saat ini.
-                    </p>
-                </div>
-            </section>
         </div>
 
         <!-- FLOATING CHAPTER ACTION BAR -->
@@ -1415,7 +1414,7 @@ onUnmounted(() => {
                 ↑
             </button>
             <span class="px-2 font-display text-xs font-bold text-brand-navy">
-                {{ activeChapter.code }}/07 · {{ activeChapter.label }}
+                {{ activeChapter.code }}/06 · {{ activeChapter.label }}
             </span>
             <button
                 type="button"
