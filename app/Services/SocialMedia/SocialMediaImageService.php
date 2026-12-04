@@ -14,11 +14,11 @@ class SocialMediaImageService
 
     private const MAX_HEIGHT = 1350;
 
-    private const MAX_SOURCE_BYTES = 5 * 1024 * 1024;
+    private const MAX_SOURCE_BYTES = 10 * 1024 * 1024;
 
     private const MAX_OUTPUT_BYTES = 4 * 1024 * 1024;
 
-    private const MAX_SOURCE_PIXELS = 16000000;
+    private const MAX_SOURCE_PIXELS = 50000000;
 
     private const OUTPUT_DIRECTORY =
         'social-media/generated';
@@ -54,7 +54,7 @@ class SocialMediaImageService
 
             throw new MetaApiException(
                 'source_image_too_large',
-                'Ukuran gambar sumber melebihi 5 MB.'
+                'Ukuran gambar sumber melebihi 10 MB.'
             );
 
         }
