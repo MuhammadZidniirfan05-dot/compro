@@ -175,65 +175,48 @@ function cleanHtmlText(value, separator = "\n") {
         .trim();
 }
 
-const fallbackMissions = [
-    {
-        code: "01",
-        icon: "experts",
-        title: "Tenaga Ahli Kompeten",
-        description:
-            "Menyediakan tenaga ahli yang kompeten dan profesional untuk mendukung layanan jasa konsultan riset dan layanan jasa teknologi informasi yang inovatif.",
-    },
-    {
-        code: "02",
-        icon: "infra",
-        title: "Infrastruktur Riset Handal",
-        description:
-            "Menyediakan infrastruktur riset untuk mendukung pelaksanaan riset yang handal.",
-    },
-    {
-        code: "03",
-        icon: "data",
-        title: "Data Valid & Akurat",
-        description:
-            "Menyediakan data dan informasi yang valid dan akurat untuk mendukung bukti-bukti dalam pengambilan keputusan.",
-    },
-];
-
-const fallbackVision =
-    "Menjadi perusahaan jasa konsultan riset sosial, sektor-sektor strategis, dan layanan jasa teknologi informasi yang inovatif dalam memberikan solusi dan rekomendasi yang tepat dan berdaya guna untuk mendukung pengambilan keputusan klien yang efektif dan efisien.";
+function parseStructuredJson(raw) {
+    if (!raw) return null;
+    const normalized =
+        raw.startsWith("{&#34;") || raw.startsWith("{&quot;")
+            ? raw.replaceAll("&#34;", '"').replaceAll("&quot;", '"')
+            : raw;
+    if (!normalized.startsWith("{")) return null;
+    try {
+        return JSON.parse(normalized);
+    } catch {
+        return null;
+    }
+}
 
 const visionMissionData = computed(() => {
     const raw = (props.visionMissionPage?.content || "").trim();
     if (!raw) {
-        return { vision: fallbackVision, missions: fallbackMissions };
+        return { vision: "", missions: [] };
     }
 
     // Format JSON terstruktur dari Form Visi & Misi di Admin
-    if (raw.startsWith("{")) {
-        try {
-            const parsed = JSON.parse(raw);
-            const vision = (parsed?.vision || "").trim() || fallbackVision;
-            const missions = Array.isArray(parsed?.missions)
-                ? parsed.missions
-                      .filter((m) => m && (m.title || m.description))
-                      .map((m, idx) => ({
-                          code: String(idx + 1).padStart(2, "0"),
-                          icon: m.icon || ["experts", "infra", "data"][idx % 3],
-                          title: m.title || `Misi ${idx + 1}`,
-                          description: m.description || "",
-                      }))
-                : [];
-            return {
-                vision,
-                missions: missions.length ? missions : fallbackMissions,
-            };
-        } catch {
-            // Lanjut ke parser HTML jika JSON tidak valid
-        }
+    const parsed = parseStructuredJson(raw);
+    if (parsed) {
+        const vision = (parsed?.vision || "").trim();
+        const missions = Array.isArray(parsed?.missions)
+            ? parsed.missions
+                  .filter((m) => m && (m.title || m.description))
+                  .map((m, idx) => ({
+                      code: String(idx + 1).padStart(2, "0"),
+                      icon: m.icon || ["experts", "infra", "data"][idx % 3],
+                      title: m.title || `Misi ${idx + 1}`,
+                      description: m.description || "",
+                  }))
+            : [];
+        return {
+            vision,
+            missions,
+        };
     }
 
     // Fallback parser jika database masih menyimpan format HTML lama
-    let vision = fallbackVision;
+    let vision = "";
     const pMatch = raw.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
     if (pMatch && cleanHtmlText(pMatch[1])) {
         vision = cleanHtmlText(pMatch[1]);
@@ -266,65 +249,27 @@ const visionMissionData = computed(() => {
 
     return {
         vision,
-        missions: missions.length ? missions : fallbackMissions,
+        missions,
     };
 });
 
-const fallbackGoals = [
-    {
-        code: "1",
-        tag: "Hilirisasi",
-        badgeClass: "bg-brand-blue shadow-brand-blue/30",
-        title: "Hilirisasi Hasil Riset",
-        description:
-            "Memastikan setiap kajian ilmiah dapat diimplementasikan langsung oleh mitra dan masyarakat.",
-    },
-    {
-        code: "2",
-        tag: "Digitalisasi",
-        badgeClass: "bg-[#1E3A6E] shadow-brand-navy/25",
-        title: "Akselerasi Sistem Digital",
-        description:
-            "Menghadirkan sistem informasi dan platform analitik data yang akurat serta efisien.",
-    },
-    {
-        code: "3",
-        tag: "Teknologi",
-        badgeClass: "bg-brand-cobalt shadow-brand-cobalt/30",
-        title: "Inovasi IoT & Lapangan",
-        description:
-            "Mengembangkan perangkat sensor, IoT, dan telemetri lapangan yang andal dan adaptif.",
-    },
-    {
-        code: "4",
-        tag: "Kemitraan",
-        badgeClass: "bg-brand-navy shadow-brand-navy/30",
-        title: "Kemitraan Berkelanjutan",
-        description:
-            "Membangun kolaborasi jangka panjang bersama akademisi, pemerintah, dan industri.",
-    },
-];
-
 const companyGoalsData = computed(() => {
     const raw = (props.companyGoalsPage?.content || "").trim();
-    if (!raw) return fallbackGoals;
+    if (!raw) return [];
 
-    if (raw.startsWith("{")) {
-        try {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed?.goals) && parsed.goals.length) {
-                return parsed.goals
-                    .filter((g) => g && (g.title || g.description))
-                    .map((g, idx) => ({
-                        code: String(idx + 1),
-                        tag: g.tag || `Sasaran ${idx + 1}`,
-                        title: g.title || `Tujuan ${idx + 1}`,
-                        description: g.description || "",
-                    }));
-            }
-        } catch {
-            // Lanjut ke parser HTML
+    const parsed = parseStructuredJson(raw);
+    if (parsed) {
+        if (Array.isArray(parsed?.goals) && parsed.goals.length) {
+            return parsed.goals
+                .filter((g) => g && (g.title || g.description))
+                .map((g, idx) => ({
+                    code: String(idx + 1),
+                    tag: g.tag || `Sasaran ${idx + 1}`,
+                    title: g.title || `Tujuan ${idx + 1}`,
+                    description: g.description || "",
+                }));
         }
+        return [];
     }
 
     const liMatches = [...raw.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)];
@@ -351,7 +296,7 @@ const companyGoalsData = computed(() => {
         });
     }
 
-    return fallbackGoals;
+    return [];
 });
 
 function updateFloatingLogoPosition() {
@@ -669,9 +614,16 @@ onUnmounted(() => {
                                             Visi PT. {{ companyName }} Innovation Research
                                         </h3>
                                         <p
+                                            v-if="visionMissionData.vision"
                                             class="mt-3 text-sm font-medium leading-relaxed text-slate-700 sm:text-base"
                                         >
                                             {{ visionMissionData.vision }}
+                                        </p>
+                                        <p
+                                            v-else
+                                            class="mt-3 text-sm text-ink-muted"
+                                        >
+                                            Data Visi Perusahaan belum tersedia saat ini.
                                         </p>
                                     </div>
                                 </div>
@@ -690,6 +642,7 @@ onUnmounted(() => {
                             </h2>
 
                             <ul
+                                v-if="visionMissionData.missions.length"
                                 class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5"
                             >
                                 <li
@@ -796,6 +749,12 @@ onUnmounted(() => {
                                     </p>
                                 </li>
                             </ul>
+                            <p
+                                v-else
+                                class="mx-auto mt-6 max-w-xl rounded-2xl border border-slate-200 bg-surface p-6 text-center text-sm text-ink-muted"
+                            >
+                                Data Misi Perusahaan belum tersedia saat ini.
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -877,6 +836,7 @@ onUnmounted(() => {
 
                         <!-- Kartu Sasaran Strategis (Mobile 2 kolom, Tablet & Desktop 2x2) -->
                         <div
+                            v-if="companyGoalsData.length"
                             class="grid grid-cols-2 gap-3 sm:gap-4 md:col-span-7 md:gap-3.5 lg:gap-5"
                         >
                             <article
@@ -912,6 +872,16 @@ onUnmounted(() => {
                                     </p>
                                 </div>
                             </article>
+                        </div>
+                        <div
+                            v-else
+                            class="flex items-center justify-center md:col-span-7"
+                        >
+                            <p
+                                class="w-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-ink-muted"
+                            >
+                                Data Tujuan Perusahaan belum tersedia saat ini.
+                            </p>
                         </div>
                     </div>
                 </div>

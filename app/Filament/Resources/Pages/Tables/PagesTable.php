@@ -47,28 +47,6 @@ class PagesTable
                     ->disk('public')
                     ->square(),
 
-                TextColumn::make('status')
-                    ->label('Status')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'published' => 'success',
-                        'draft' => 'warning',
-                        default => 'gray',
-                    })
-                    ->formatStateUsing(
-                        fn (string $state): string => match ($state) {
-                            'published' => 'Published',
-                            'draft' => 'Draft',
-                            default => ucfirst($state),
-                        }
-                    ),
-
-                TextColumn::make('published_at')
-                    ->label('Jadwal Tayang')
-                    ->dateTime('d M Y H:i')
-                    ->sortable()
-                    ->placeholder('Belum dijadwalkan'),
-
                 TextColumn::make('created_at')
                     ->label('Tanggal Dibuat')
                     ->dateTime('d M Y')
@@ -85,13 +63,6 @@ class PagesTable
                         'about' => 'Tentang Kami',
                         'vision-mission' => 'Visi dan Misi',
                         'company-goals' => 'Tujuan Perusahaan',
-                    ]),
-
-                SelectFilter::make('status')
-                    ->label('Status Halaman')
-                    ->options([
-                        'draft' => 'Draft',
-                        'published' => 'Published',
                     ]),
 
             ])

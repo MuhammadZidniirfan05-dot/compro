@@ -33,7 +33,6 @@ class FilamentAdminAccessTest extends TestCase
 
         $routes = [
             '/admin',
-            '/admin/achievements',
             '/admin/company-values',
             '/admin/contact-messages',
             '/admin/it-projects',

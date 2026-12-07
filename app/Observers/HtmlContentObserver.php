@@ -99,7 +99,7 @@ class HtmlContentObserver
                 ]);
             }
 
-            $sanitized = $sanitizer->sanitize($value);
+            $sanitized = $this->sanitizeFieldValue($model, $field, $value, $sanitizer);
 
             // Menyesuaikan batas kolom TEXT MySQL.
 
@@ -121,5 +121,51 @@ class HtmlContentObserver
                 $sanitized
             );
         }
+    }
+
+    /**
+     * Sanitasi field HTML atau JSON terstruktur pada halaman perusahaan.
+     */
+    private function sanitizeFieldValue(
+        Model $model,
+        string $field,
+        string $value,
+        HtmlSanitizerService $sanitizer
+    ): ?string {
+        if (
+            $model instanceof Page
+            && $field === 'content'
+            && in_array($model->getAttribute('page_key'), ['vision-mission', 'company-goals'], true)
+        ) {
+            $decoded = json_decode($value, true);
+
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                return json_encode(
+                    $this->sanitizePlainJsonArray($decoded),
+                    JSON_UNESCAPED_UNICODE
+                ) ?: null;
+            }
+        }
+
+        return $sanitizer->sanitize($value);
+    }
+
+    /**
+     * Bersihkan tag HTML pada seluruh nilai string dalam struktur JSON.
+     *
+     * @param  array<mixed>  $items
+     * @return array<mixed>
+     */
+    private function sanitizePlainJsonArray(array $items): array
+    {
+        foreach ($items as $key => $value) {
+            if (is_array($value)) {
+                $items[$key] = $this->sanitizePlainJsonArray($value);
+            } elseif (is_string($value)) {
+                $items[$key] = trim(strip_tags($value));
+            }
+        }
+
+        return $items;
     }
 }

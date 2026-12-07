@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Pages\Schemas;
 
-use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
@@ -194,37 +193,6 @@ class PageForm
                 ]),
 
             // ==========================================
-            // PENGATURAN PUBLIKASI
-            // ==========================================
-
-            Section::make('Pengaturan Publikasi')
-                ->description('Atur status dan jadwal penayangan halaman.')
-                ->schema([
-
-                    Select::make('status')
-                        ->label('Status Halaman')
-                        ->options([
-                            'draft' => 'Draft',
-                            'published' => 'Published',
-                        ])
-                        ->default('draft')
-                        ->required()
-                        ->native(false),
-
-                    DateTimePicker::make('published_at')
-                        ->label('Jadwal Tayang di Website')
-                        ->native(false)
-                        ->seconds(false)
-                        ->displayFormat('d/m/Y H:i')
-                        ->default(null)
-                        ->helperText(
-                            'Kosongkan untuk publikasi langsung. Isi tanggal mendatang untuk menjadwalkan publikasi.'
-                        ),
-
-                ])
-                ->columns(2),
-
-            // ==========================================
             // SEO
             // ==========================================
 
@@ -259,7 +227,10 @@ class PageForm
 
         if ($pageKey === 'company-goals') {
             $raw = trim((string) ($data['content'] ?? ''));
-            $decoded = json_decode($raw, true);
+            $normalized = str_starts_with($raw, '{&#34;') || str_starts_with($raw, '{&quot;')
+                ? html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                : $raw;
+            $decoded = json_decode($normalized, true);
 
             if (is_array($decoded) && isset($decoded['goals']) && is_array($decoded['goals'])) {
                 $data['goal_items'] = array_values(array_map(
@@ -301,7 +272,10 @@ class PageForm
         }
 
         $raw = trim((string) ($data['content'] ?? ''));
-        $decoded = json_decode($raw, true);
+        $normalized = str_starts_with($raw, '{&#34;') || str_starts_with($raw, '{&quot;')
+            ? html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+            : $raw;
+        $decoded = json_decode($normalized, true);
 
         if (is_array($decoded) && (isset($decoded['vision']) || isset($decoded['missions']))) {
             $data['vision_text'] = (string) ($decoded['vision'] ?? '');
@@ -353,6 +327,9 @@ class PageForm
      */
     public static function packStructuredPageData(array $data): array
     {
+        $data['status'] = 'published';
+        $data['published_at'] = now();
+
         $pageKey = $data['page_key'] ?? null;
 
         if ($pageKey === 'company-goals') {
