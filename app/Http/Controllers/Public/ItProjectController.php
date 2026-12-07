@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Public\Concerns\FiltersByYear;
 use App\Models\ItProject;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -10,6 +11,8 @@ use Inertia\Response;
 
 class ItProjectController extends Controller
 {
+    use FiltersByYear;
+
     /**
      * Menampilkan daftar portofolio Project IT.
      */
@@ -17,13 +20,27 @@ class ItProjectController extends Controller
     {
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
+            'year' => ['nullable', 'integer', 'min:1900', 'max:2100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $search = trim($validated['search'] ?? '');
+        $year = isset($validated['year']) ? (int) $validated['year'] : null;
 
         // Mengambil proyek yang sudah boleh dipublikasikan.
-        $query = ItProject::published();
+        $baseQuery = ItProject::published();
+        $availableYears = $this->extractAvailableYears(
+            $baseQuery,
+            ['completed_at', 'published_at', 'started_at', 'created_at']
+        );
+
+        $query = clone $baseQuery;
+
+        $this->applyYearFilter(
+            $query,
+            'COALESCE(completed_at, published_at, started_at, created_at)',
+            $year
+        );
 
         // Pencarian proyek.
         if ($search !== '') {
@@ -74,7 +91,9 @@ class ItProjectController extends Controller
 
                 'filters' => [
                     'search' => $search,
+                    'year' => $year,
                 ],
+                'availableYears' => $availableYears,
             ]
         );
     }

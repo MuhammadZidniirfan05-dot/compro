@@ -40,6 +40,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    executiveDirector: {
+        type: Object,
+        default: null,
+    },
 });
 
 const {
@@ -566,8 +570,14 @@ function formatStatus(status) {
                                     class="aspect-[4/5] overflow-hidden rounded-[20px] border border-white/90 bg-brand-ice shadow-lg lg:rounded-[22px]"
                                 >
                                     <img
-                                        :src="'/images/director-portrait.jpg'"
-                                        :alt="`Direktur ${companyName} Innovation Research`"
+                                        :src="
+                                            mediaUrl(executiveDirector?.photo) ||
+                                            '/images/director-portrait.jpg'
+                                        "
+                                        :alt="
+                                            executiveDirector?.name ||
+                                            `Direktur ${companyName} Innovation Research`
+                                        "
                                         loading="lazy"
                                         class="h-full w-full object-cover object-top"
                                     />
@@ -579,12 +589,18 @@ function formatStatus(status) {
                                     <p
                                         class="text-[9px] font-bold uppercase tracking-[0.14em] text-brand-blue lg:text-[10px]"
                                     >
-                                        Direktur Utama
+                                        {{
+                                            executiveDirector?.position ||
+                                            "Direktur Utama"
+                                        }}
                                     </p>
                                     <p
                                         class="mt-0.5 font-display text-xs font-bold text-brand-navy lg:text-sm"
                                     >
-                                        {{ companyName }} Innovation Research
+                                        {{
+                                            executiveDirector?.name ||
+                                            `${companyName} Innovation Research`
+                                        }}
                                     </p>
                                 </div>
                             </div>

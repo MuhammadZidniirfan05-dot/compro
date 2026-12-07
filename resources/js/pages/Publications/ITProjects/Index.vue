@@ -4,6 +4,7 @@ import { Head, Link } from "@inertiajs/vue3";
 import PublicLayout from "../../../layouts/PublicLayout.vue";
 import PublicationCategoryNav from "../../../components/Publications/PublicationCategoryNav.vue";
 import PaginationLinks from "../../../components/Publications/PaginationLinks.vue";
+import YearFilterDropdown from "../../../components/Publications/YearFilterDropdown.vue";
 import { mediaUrl } from "../../../utils/media";
 
 defineProps({
@@ -12,7 +13,8 @@ defineProps({
         type: Object,
         default: () => ({ data: [], links: [], total: 0 }),
     },
-    filters: { type: Object, default: () => ({ search: "" }) },
+    filters: { type: Object, default: () => ({ search: "", year: null }) },
+    availableYears: { type: Array, default: () => [] },
 });
 
 function formatDate(dateString) {
@@ -44,11 +46,19 @@ function techList(technologies) {
             subtitle="Portofolio pengembangan platform digital, aplikasi web, sistem analitik data, dan integrasi API."
             search-placeholder="Cari proyek, klien, atau teknologi..."
             :initial-search="filters?.search || ''"
+            :available-years="availableYears"
+            :initial-year="filters?.year || null"
             :total-count="projects.total ?? projects.data?.length ?? 0"
             search-endpoint="/project-it"
         />
 
-        <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+        <section class="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pb-12 sm:pt-7 lg:px-8">
+            <YearFilterDropdown
+                :available-years="availableYears"
+                :initial-year="filters?.year || null"
+                :search="filters?.search || ''"
+                endpoint="/project-it"
+            />
             <div
                 v-if="projects.data?.length"
                 class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
@@ -145,25 +155,23 @@ function techList(technologies) {
                     Project IT tidak ditemukan
                 </p>
                 <p class="mt-1.5 text-sm text-ink-muted">
-                    <template v-if="filters?.search">
-                        Tidak ada project IT yang cocok dengan kata kunci "{{
-                            filters.search
-                        }}".
+                    <template v-if="filters?.search || filters?.year">
+                        Tidak ada project IT yang cocok dengan filter saat ini.
                     </template>
                     <template v-else>
                         Belum ada project IT yang ditayangkan saat ini.
                     </template>
                 </p>
                 <Link
-                    v-if="filters?.search"
+                    v-if="filters?.search || filters?.year"
                     href="/project-it"
                     class="btn-pill-navy mt-5 inline-flex rounded-full px-5 py-2 text-xs font-semibold text-white"
                 >
-                    Reset Pencarian
+                    Reset Filter
                 </Link>
             </div>
 
-            <PaginationLinks :links="projects.links" />
+            <PaginationLinks :paginator="projects" :links="projects.links" />
         </section>
     </PublicLayout>
 </template>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Public\Concerns\FiltersByYear;
 use App\Models\News;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -10,6 +11,8 @@ use Inertia\Response;
 
 class NewsController extends Controller
 {
+    use FiltersByYear;
+
     /**
      * Menampilkan daftar berita publik.
      */
@@ -17,13 +20,27 @@ class NewsController extends Controller
     {
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
+            'year' => ['nullable', 'integer', 'min:1900', 'max:2100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $search = trim($validated['search'] ?? '');
+        $year = isset($validated['year']) ? (int) $validated['year'] : null;
 
         // Mengambil berita yang sudah layak dipublikasikan.
-        $query = News::published();
+        $baseQuery = News::published();
+        $availableYears = $this->extractAvailableYears(
+            $baseQuery,
+            ['published_at', 'created_at']
+        );
+
+        $query = clone $baseQuery;
+
+        $this->applyYearFilter(
+            $query,
+            'COALESCE(published_at, created_at)',
+            $year
+        );
 
         // Pencarian berita.
         if ($search !== '') {
@@ -60,7 +77,9 @@ class NewsController extends Controller
 
                 'filters' => [
                     'search' => $search,
+                    'year' => $year,
                 ],
+                'availableYears' => $availableYears,
             ]
         );
     }

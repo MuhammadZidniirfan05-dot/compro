@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Public\Concerns\FiltersByYear;
 use App\Models\Publication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -13,6 +14,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PublicationController extends Controller
 {
+    use FiltersByYear;
+
     /**
      * Menampilkan daftar publikasi riset.
      */
@@ -20,12 +23,26 @@ class PublicationController extends Controller
     {
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
+            'year' => ['nullable', 'integer', 'min:1900', 'max:2100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $search = trim($validated['search'] ?? '');
+        $year = isset($validated['year']) ? (int) $validated['year'] : null;
 
-        $query = Publication::published();
+        $baseQuery = Publication::published();
+        $availableYears = $this->extractAvailableYears(
+            $baseQuery,
+            ['publication_date', 'published_at', 'created_at']
+        );
+
+        $query = clone $baseQuery;
+
+        $this->applyYearFilter(
+            $query,
+            'COALESCE(publication_date, published_at, created_at)',
+            $year
+        );
 
         // Pencarian publikasi.
         if ($search !== '') {
@@ -68,7 +85,9 @@ class PublicationController extends Controller
 
                 'filters' => [
                     'search' => $search,
+                    'year' => $year,
                 ],
+                'availableYears' => $availableYears,
             ]
         );
     }

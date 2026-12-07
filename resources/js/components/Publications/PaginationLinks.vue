@@ -1,47 +1,73 @@
 <script setup>
 import { Link } from "@inertiajs/vue3";
+import { computed } from "vue";
 
-defineProps({
+const props = defineProps({
     links: {
         type: Array,
         default: () => [],
     },
+    paginator: {
+        type: Object,
+        default: null,
+    },
 });
 
-function formatLabel(label) {
-    if (!label) return "";
-    return label
-        .replace(/&laquo;\s*Previous/i, "← Sebelumnya")
-        .replace(/Next\s*&raquo;/i, "Berikutnya →")
-        .replace(/&laquo;/g, "←")
-        .replace(/&raquo;/g, "→");
-}
+const numericLinks = computed(() => {
+    const rawLinks = props.paginator?.links || props.links || [];
+    return rawLinks
+        .map((link) => ({
+            ...link,
+            pageNumber: Number.parseInt(String(link.label).trim(), 10),
+        }))
+        .filter((link) => !Number.isNaN(link.pageNumber));
+});
+
+const visiblePages = computed(() => {
+    const pages = numericLinks.value;
+    if (!pages.length) return [];
+
+    const total = pages.length;
+    const activeIndex = Math.max(
+        0,
+        pages.findIndex((p) => p.active),
+    );
+
+    if (total <= 3) {
+        return pages;
+    }
+
+    const start = Math.max(0, Math.min(activeIndex - 1, total - 3));
+    return pages.slice(start, start + 3);
+});
 </script>
 
 <template>
     <nav
-        v-if="links && links.length > 3"
+        v-if="visiblePages.length"
         aria-label="Navigasi halaman"
-        class="mt-10 flex flex-wrap items-center justify-center gap-1.5"
+        class="mt-10 flex items-center justify-center gap-2"
     >
-        <template v-for="(link, idx) in links" :key="idx">
+        <template v-for="page in visiblePages" :key="page.pageNumber">
             <span
-                v-if="!link.url"
-                class="inline-flex min-w-[36px] items-center justify-center rounded-full border border-slate-200/70 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-400"
-                v-html="formatLabel(link.label)"
-            />
+                v-if="page.active || !page.url"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-full text-xs transition"
+                :class="
+                    page.active
+                        ? 'bg-brand-navy font-bold text-white shadow-sm'
+                        : 'border border-slate-200/80 bg-white font-light text-slate-400'
+                "
+            >
+                {{ page.pageNumber }}
+            </span>
             <Link
                 v-else
-                :href="link.url"
+                :href="page.url"
                 preserve-scroll
-                class="inline-flex min-w-[36px] items-center justify-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition"
-                :class="
-                    link.active
-                        ? 'bg-brand-navy text-white shadow-sm'
-                        : 'border border-slate-200 bg-white text-slate-600 hover:border-brand-blue/40 hover:text-brand-blue'
-                "
-                v-html="formatLabel(link.label)"
-            />
+                class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/80 bg-white text-xs font-light text-slate-400 transition hover:border-brand-blue/40 hover:text-brand-blue"
+            >
+                {{ page.pageNumber }}
+            </Link>
         </template>
     </nav>
 </template>

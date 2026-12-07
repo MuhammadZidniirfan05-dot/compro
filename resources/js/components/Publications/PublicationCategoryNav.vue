@@ -31,6 +31,14 @@ const props = defineProps({
         type: String,
         default: "",
     },
+    availableYears: {
+        type: Array,
+        default: () => [],
+    },
+    initialYear: {
+        type: [Number, String],
+        default: null,
+    },
     totalCount: {
         type: Number,
         default: null,
@@ -42,6 +50,7 @@ const props = defineProps({
 });
 
 const search = ref(props.initialSearch || "");
+const selectedYear = ref(props.initialYear ? String(props.initialYear) : "");
 
 watch(
     () => props.initialSearch,
@@ -50,18 +59,37 @@ watch(
     },
 );
 
+watch(
+    () => props.initialYear,
+    (val) => {
+        selectedYear.value = val ? String(val) : "";
+    },
+);
+
+function buildParams(nextSearch = search.value, nextYear = selectedYear.value) {
+    const params = {};
+    const q = (nextSearch || "").trim();
+    const y = (nextYear || "").trim();
+
+    if (q) params.search = q;
+    if (y) params.year = y;
+
+    return params;
+}
+
 function submitSearch() {
-    const q = search.value.trim();
-    router.get(
-        props.searchEndpoint,
-        q ? { search: q } : {},
-        { preserveState: true, preserveScroll: true },
-    );
+    router.get(props.searchEndpoint, buildParams(), {
+        preserveState: true,
+        preserveScroll: true,
+    });
 }
 
 function clearSearch() {
     search.value = "";
-    router.get(props.searchEndpoint, {}, { preserveState: true, preserveScroll: true });
+    router.get(props.searchEndpoint, buildParams("", selectedYear.value), {
+        preserveState: true,
+        preserveScroll: true,
+    });
 }
 </script>
 

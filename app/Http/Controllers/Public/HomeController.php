@@ -10,6 +10,7 @@ use App\Models\News;
 use App\Models\Page;
 use App\Models\ProjectTechnology;
 use App\Models\Publication;
+use App\Models\TeamMember;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -126,11 +127,24 @@ class HomeController extends Controller
                 'achieved_at',
             ]);
 
+        // DIREKTUR UTAMA (UNTUK SECTION SAMBUTAN DI BERANDA)
+
+        $executiveDirector = TeamMember::active()
+            ->executiveDirector()
+            ->orderBy('sort_order')
+            ->first([
+                'name',
+                'position',
+                'photo',
+            ]);
+
         // MENGIRIM DATA KE FRONTEND
 
         return Inertia::render('Home', [
 
             'about' => $about,
+
+            'executiveDirector' => $executiveDirector,
 
             'latestNews' => $latestNews,
 

@@ -207,7 +207,7 @@ onUnmounted(() => {
                                 : 'text-slate-600 hover:text-brand-navy'
                         "
                     >
-                        Publikasi
+                        Publikasi Riset
                     </Link>
 
                     <Link
