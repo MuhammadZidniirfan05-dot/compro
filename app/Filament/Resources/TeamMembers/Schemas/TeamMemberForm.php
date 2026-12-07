@@ -86,11 +86,7 @@ class TeamMemberForm
                         ->maxLength(255)
                         ->placeholder('Contoh: Perencanaan Wilayah dan Kota')
                         ->helperText(
-                            'Isi bidang keahlian atau spesialisasi personel.'
-                        )
-                        ->visible(
-                            fn (Get $get): bool =>
-                                $get('member_type') === 'expert'
+                            'Ditampilkan sebagai subjudul keahlian di bawah nama personel.'
                         ),
 
                 ])
