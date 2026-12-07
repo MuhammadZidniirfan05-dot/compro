@@ -3,8 +3,10 @@
 namespace App\Filament\Pages;
 
 use App\Models\CompanyValue;
+use App\Models\SiteSetting;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
@@ -60,7 +62,12 @@ class ManageCompanyValues extends Page
             ])
             ->all();
 
+        $image = SiteSetting::query()
+            ->where('key', 'company_values_image')
+            ->value('value');
+
         $this->form->fill([
+            'featured_image' => $image,
             'values' => $values ?: [[
                 'id' => null,
                 'title' => '',
@@ -76,6 +83,21 @@ class ManageCompanyValues extends Page
         return $schema
             ->statePath('data')
             ->components([
+                Section::make('Gambar Utama Nilai Perusahaan')
+                    ->description('Foto banner yang tampil di bagian Nilai Perusahaan pada website.')
+                    ->schema([
+                        FileUpload::make('featured_image')
+                            ->label('Gambar Utama')
+                            ->image()
+                            ->disk('public')
+                            ->directory('company-values')
+                            ->visibility('public')
+                            ->maxSize(5120)
+                            ->imageEditor()
+                            ->helperText('Otomatis dikonversi ke WebP. Maksimal 5 MB.')
+                            ->columnSpanFull(),
+                    ]),
+
                 Section::make('Daftar Nilai Perusahaan')
                     ->description('Tambah, ubah, atau atur urutan nilai perusahaan BATANI.')
                     ->schema([
@@ -119,8 +141,18 @@ class ManageCompanyValues extends Page
     {
         $state = $this->form->getState();
         $items = $state['values'] ?? [];
+        $featuredImage = $state['featured_image'] ?? null;
 
-        DB::transaction(function () use ($items): void {
+        DB::transaction(function () use ($items, $featuredImage): void {
+            SiteSetting::query()->updateOrCreate(
+                ['key' => 'company_values_image'],
+                [
+                    'value' => filled($featuredImage) ? $featuredImage : null,
+                    'group' => 'company',
+                    'type' => 'image',
+                    'label' => 'Gambar Utama Nilai Perusahaan',
+                ]
+            );
             $keptIds = [];
 
             foreach (array_values($items) as $index => $item) {

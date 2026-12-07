@@ -12,6 +12,7 @@ const props = defineProps({
     visionMissionPage: { type: Object, default: null },
     companyGoalsPage: { type: Object, default: null },
     companyValues: { type: Array, default: () => [] },
+    companyValuesImage: { type: String, default: null },
     directors: { type: Array, default: () => [] },
     experts: { type: Array, default: () => [] },
     units: { type: Array, default: () => [] },
@@ -958,7 +959,10 @@ onUnmounted(() => {
                             class="aspect-[16/9] overflow-hidden rounded-[14px] bg-brand-navy sm:rounded-[18px] md:col-span-7 md:aspect-[16/8]"
                         >
                             <img
-                                :src="'/images/nilai-ilustrasi.jpg'"
+                                :src="
+                                    mediaUrl(companyValuesImage) ||
+                                    '/images/nilai-ilustrasi.jpg'
+                                "
                                 :alt="`Ilustrasi Budaya Kerja ${companyName}`"
                                 loading="lazy"
                                 class="h-full w-full object-cover"

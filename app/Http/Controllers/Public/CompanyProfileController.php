@@ -8,6 +8,7 @@ use App\Models\CompanyValue;
 use App\Models\OrganizationUnit;
 use App\Models\Page;
 use App\Models\ServiceDivision;
+use App\Models\SiteSetting;
 use App\Models\TeamMember;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -185,12 +186,17 @@ class CompanyProfileController extends Controller
                 'achieved_at',
             ]);
 
+        $companyValuesImage = SiteSetting::query()
+            ->where('key', 'company_values_image')
+            ->value('value');
+
         return Inertia::render('Company/ProfileOverview', [
             'title' => $title,
             'initialSection' => $initialSection,
             'visionMissionPage' => $pages->get('vision-mission'),
             'companyGoalsPage' => $pages->get('company-goals'),
             'companyValues' => $values,
+            'companyValuesImage' => $companyValuesImage,
             'directors' => $directors,
             'experts' => $experts,
             'units' => $units,
