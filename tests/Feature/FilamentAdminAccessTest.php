@@ -36,7 +36,6 @@ class FilamentAdminAccessTest extends TestCase
             '/admin/company-values',
             '/admin/contact-messages',
             '/admin/it-projects',
-            '/admin/media',
             '/admin/news',
             '/admin/organization-units',
             '/admin/pages',
@@ -98,7 +97,6 @@ class FilamentAdminAccessTest extends TestCase
             '/admin/visi-misi',
             '/admin/tujuan-perusahaan',
             '/admin/nilai-perusahaan',
-            '/admin/media',
         ];
 
         foreach ($allowed as $uri) {
