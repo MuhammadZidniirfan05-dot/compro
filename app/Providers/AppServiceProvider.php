@@ -25,12 +25,14 @@ use App\Policies\ContentPolicy;
 use App\Policies\UserPolicy;
 
 use App\Services\HtmlSanitizerService;
+use App\Services\WebpImageService;
 
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -199,7 +201,11 @@ class AppServiceProvider extends ServiceProvider
             function (FileUpload $component): void {
                 $component
                     ->preventFilePathTampering()
-                    ->preserveFilenames(false);
+                    ->preserveFilenames(false)
+                    ->saveUploadedFileUsing(
+                        fn (FileUpload $component, TemporaryUploadedFile $file): ?string =>
+                            app(WebpImageService::class)->storeUploadedFile($component, $file)
+                    );
             }
         );
 
