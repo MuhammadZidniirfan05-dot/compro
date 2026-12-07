@@ -75,7 +75,7 @@ class SiteSettingSeeder extends Seeder
             [
                 'group' => 'contact',
                 'key' => 'company_email',
-                'value' => null,
+                'value' => 'researchbataniinnovation@gmail.com',
                 'type' => 'email',
                 'is_public' => true,
                 'sort_order' => 6,
@@ -93,7 +93,7 @@ class SiteSettingSeeder extends Seeder
             [
                 'group' => 'contact',
                 'key' => 'company_address',
-                'value' => null,
+                'value' => 'Jl. Bukit Unggul Raya No.26, Bendan Ngisor, Kec. Gajahmungkur, Kota Semarang, Jawa Tengah 50233',
                 'type' => 'textarea',
                 'is_public' => true,
                 'sort_order' => 8,

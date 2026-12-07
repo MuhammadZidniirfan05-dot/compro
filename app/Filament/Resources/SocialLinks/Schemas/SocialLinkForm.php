@@ -6,6 +6,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 
 class SocialLinkForm
@@ -32,7 +33,13 @@ class SocialLinkForm
                         ])
                         ->required()
                         ->native(false)
-                        ->searchable(),
+                        ->searchable()
+                        ->live()
+                        ->afterStateUpdated(function (Set $set, ?string $state): void {
+                            if (filled($state)) {
+                                $set('icon', $state);
+                            }
+                        }),
 
                     TextInput::make('label')
                         ->label('Nama Akun / Label')
@@ -51,12 +58,23 @@ class SocialLinkForm
                         )
                         ->columnSpanFull(),
 
-                    TextInput::make('icon')
-                        ->label('Nama Ikon')
-                        ->maxLength(255)
-                        ->placeholder('instagram')
+                    Select::make('icon')
+                        ->label('Ikon Platform')
+                        ->options([
+                            'instagram' => 'Instagram',
+                            'facebook' => 'Facebook',
+                            'linkedin' => 'LinkedIn',
+                            'youtube' => 'YouTube',
+                            'tiktok' => 'TikTok',
+                            'x' => 'X (Twitter)',
+                            'threads' => 'Threads',
+                            'other' => 'Globe / Tautan Umum',
+                        ])
+                        ->native(false)
+                        ->searchable()
+                        ->placeholder('Pilih ikon platform')
                         ->helperText(
-                            'Identitas ikon untuk digunakan pada website publik.'
+                            'Terisi otomatis sesuai platform atau dapat dipilih manual.'
                         ),
 
                 ])
