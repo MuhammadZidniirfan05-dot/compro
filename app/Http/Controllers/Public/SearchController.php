@@ -89,7 +89,6 @@ class SearchController extends Controller
         string $keyword
     ): Collection {
         $routes = [
-            'about' => 'company.about',
             'vision-mission' => 'company.vision-mission',
             'company-goals' => 'company.company-goals',
         ];

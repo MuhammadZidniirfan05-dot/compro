@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Pages\Schemas;
 
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -31,7 +30,6 @@ class PageForm
                     Select::make('page_key')
                         ->label('Jenis Halaman')
                         ->options([
-                            'about' => 'Tentang Kami',
                             'vision-mission' => 'Visi dan Misi',
                             'company-goals' => 'Tujuan Perusahaan',
                         ])
@@ -169,12 +167,6 @@ class PageForm
                                 ->columnSpanFull(),
                         ])
                         ->columns(2)
-                        ->columnSpanFull(),
-
-                    RichEditor::make('content')
-                        ->label('Isi Halaman')
-                        ->required(fn (Get $get): bool => ! in_array($get('page_key'), ['vision-mission', 'company-goals'], true))
-                        ->visible(fn (Get $get): bool => ! in_array($get('page_key'), ['vision-mission', 'company-goals'], true))
                         ->columnSpanFull(),
 
                     FileUpload::make('featured_image')

@@ -26,11 +26,6 @@ Route::get('/', [HomeController::class, 'index'])
 */
 
 Route::get(
-    '/tentang-kami',
-    [CompanyProfileController::class, 'about']
-)->name('company.about');
-
-Route::get(
     '/layanan',
     [CompanyProfileController::class, 'services']
 )->name('services');

@@ -36,7 +36,6 @@ class PublicRoutesTest extends TestCase
     {
         $routes = [
             '/',
-            '/tentang-kami',
             '/visi-misi',
             '/direktur-eksekutif',
             '/tim-ahli',

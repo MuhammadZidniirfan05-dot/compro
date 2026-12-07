@@ -15,32 +15,6 @@ use Inertia\Response;
 class CompanyProfileController extends Controller
 {
     /**
-     * Halaman Tentang Kami (dipertahankan untuk kompatibilitas rute).
-     */
-    public function about(): Response
-    {
-        $page = Page::published()
-            ->where('page_key', 'about')
-            ->first([
-                'id',
-                'page_key',
-                'title',
-                'slug',
-                'excerpt',
-                'content',
-                'featured_image',
-                'seo_title',
-                'seo_description',
-                'published_at',
-            ]);
-
-        return Inertia::render('Company/About', [
-            'title' => $page?->title ?? 'Tentang Kami',
-            'page' => $page,
-        ]);
-    }
-
-    /**
      * Halaman Layanan.
      */
     public function services(): Response

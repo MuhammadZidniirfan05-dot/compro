@@ -30,7 +30,6 @@ class PagesTable
                     ->color('info')
                     ->formatStateUsing(
                         fn (string $state): string => match ($state) {
-                            'about' => 'Tentang Kami',
                             'vision-mission' => 'Visi dan Misi',
                             'company-goals' => 'Tujuan Perusahaan',
                             default => ucfirst($state),
@@ -60,7 +59,6 @@ class PagesTable
                 SelectFilter::make('page_key')
                     ->label('Jenis Halaman')
                     ->options([
-                        'about' => 'Tentang Kami',
                         'vision-mission' => 'Visi dan Misi',
                         'company-goals' => 'Tujuan Perusahaan',
                     ]),

@@ -11,6 +11,7 @@ use App\Models\Page;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class PageResource extends Resource
@@ -28,6 +29,14 @@ class PageResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Tentang Kami';
 
     protected static ?int $navigationSort = 1;
+
+    protected static bool $shouldRegisterNavigation = false;
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->whereIn('page_key', ['vision-mission', 'company-goals']);
+    }
 
     public static function form(Schema $schema): Schema
     {

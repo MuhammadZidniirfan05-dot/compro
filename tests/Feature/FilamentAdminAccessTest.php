@@ -40,6 +40,9 @@ class FilamentAdminAccessTest extends TestCase
             '/admin/news',
             '/admin/organization-units',
             '/admin/pages',
+            '/admin/visi-misi',
+            '/admin/tujuan-perusahaan',
+            '/admin/nilai-perusahaan',
             '/admin/project-technologies',
             '/admin/publications',
             '/admin/service-divisions',
@@ -57,6 +60,30 @@ class FilamentAdminAccessTest extends TestCase
         }
     }
 
+    public function test_super_admin_can_access_company_direct_pages_and_edit_vision_mission(): void
+    {
+        $superAdmin = $this->makeUser(User::ROLE_SUPER_ADMIN);
+
+        \App\Models\Page::query()->create([
+            'page_key' => 'vision-mission',
+            'title' => 'Visi dan Misi',
+            'slug' => 'visi-misi',
+            'status' => 'published',
+            'published_at' => now(),
+            'content' => json_encode([
+                'vision' => 'Visi uji',
+                'missions' => [
+                    ['code' => '01', 'icon' => 'experts', 'title' => 'Misi 1', 'description' => 'Desc 1'],
+                ],
+            ]),
+        ]);
+
+        $this->actingAs($superAdmin)->get('/admin/pages/visi-misi/edit')->assertOk();
+        $this->actingAs($superAdmin)->get('/admin/visi-misi')->assertOk();
+        $this->actingAs($superAdmin)->get('/admin/tujuan-perusahaan')->assertOk();
+        $this->actingAs($superAdmin)->get('/admin/nilai-perusahaan')->assertOk();
+    }
+
     public function test_editor_can_access_content_resources_but_is_forbidden_from_admin_only_resources(): void
     {
         $editor = $this->makeUser(User::ROLE_EDITOR);
@@ -68,6 +95,9 @@ class FilamentAdminAccessTest extends TestCase
             '/admin/it-projects',
             '/admin/project-technologies',
             '/admin/pages',
+            '/admin/visi-misi',
+            '/admin/tujuan-perusahaan',
+            '/admin/nilai-perusahaan',
             '/admin/media',
         ];
 
