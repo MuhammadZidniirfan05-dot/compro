@@ -12,6 +12,7 @@ use App\Models\OrganizationUnit;
 use App\Models\Page;
 use App\Models\ProjectTechnology;
 use App\Models\Publication;
+use App\Models\ServiceDivision;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
 use App\Models\TeamMember;
@@ -87,6 +88,11 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(
             Achievement::class,
+            ContentPolicy::class
+        );
+
+        Gate::policy(
+            ServiceDivision::class,
             ContentPolicy::class
         );
 

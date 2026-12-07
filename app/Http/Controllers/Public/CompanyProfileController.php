@@ -7,6 +7,7 @@ use App\Models\Achievement;
 use App\Models\CompanyValue;
 use App\Models\OrganizationUnit;
 use App\Models\Page;
+use App\Models\ServiceDivision;
 use App\Models\TeamMember;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -44,8 +45,25 @@ class CompanyProfileController extends Controller
      */
     public function services(): Response
     {
+        $divisions = ServiceDivision::active()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get([
+                'id',
+                'slug',
+                'code',
+                'short_label',
+                'name',
+                'summary',
+                'image',
+                'services',
+                'highlights',
+                'layout_variant',
+            ]);
+
         return Inertia::render('Services', [
             'title' => 'Layanan',
+            'divisions' => $divisions,
         ]);
     }
 

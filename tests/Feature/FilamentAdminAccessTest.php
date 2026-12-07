@@ -42,6 +42,7 @@ class FilamentAdminAccessTest extends TestCase
             '/admin/pages',
             '/admin/project-technologies',
             '/admin/publications',
+            '/admin/service-divisions',
             '/admin/site-settings',
             '/admin/social-links',
             '/admin/social-media-connections',
