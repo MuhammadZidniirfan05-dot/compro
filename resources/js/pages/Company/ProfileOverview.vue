@@ -1186,16 +1186,18 @@ onUnmounted(() => {
 
                     <div
                         v-if="experts.length"
-                        class="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3"
+                        class="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 md:grid-cols-3 md:gap-4 lg:gap-5"
                     >
                         <article
                             v-for="expert in experts"
                             :key="expert.id"
-                            class="flex flex-col rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:border-brand-blue/30 sm:rounded-[22px] sm:p-6"
+                            class="flex flex-col overflow-hidden rounded-[18px] border border-slate-200/80 bg-white p-2.5 shadow-ambient sm:rounded-[22px] sm:p-3.5"
                         >
-                            <div class="flex items-center gap-4">
+                            <div
+                                class="flex items-center justify-center rounded-[12px] bg-brand-mist/60 p-3 sm:rounded-[16px] sm:p-4"
+                            >
                                 <div
-                                    class="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-brand-mist ring-1 ring-slate-200/70 sm:h-24 sm:w-24"
+                                    class="h-40 w-32 overflow-hidden rounded-xl bg-white shadow-2xs sm:h-52 sm:w-44"
                                 >
                                     <img
                                         v-if="mediaUrl(expert.photo)"
@@ -1215,35 +1217,32 @@ onUnmounted(() => {
                                         }}
                                     </div>
                                 </div>
-
-                                <div class="min-w-0">
-                                    <p
-                                        v-if="expert.position"
-                                        class="text-[10px] font-bold uppercase tracking-[0.12em] text-brand-blue"
-                                    >
-                                        {{ expert.position }}
-                                    </p>
-                                    <h3
-                                        class="mt-1 text-base font-bold leading-snug text-brand-navy sm:text-[17px]"
-                                    >
-                                        {{ expert.name }}
-                                    </h3>
-                                </div>
                             </div>
-
-                            <span
-                                v-if="expert.expertise"
-                                class="mt-4 inline-block w-fit rounded-full bg-brand-ice px-3 py-1 text-[11px] font-semibold leading-snug text-brand-blue"
-                            >
-                                {{ cleanHtmlText(expert.expertise, " · ") }}
-                            </span>
-
-                            <p
-                                v-if="expert.biography"
-                                class="mt-3 flex-1 whitespace-pre-line text-xs leading-relaxed text-ink-muted sm:text-[13px]"
-                            >
-                                {{ cleanHtmlText(expert.biography) }}
-                            </p>
+                            <div class="flex flex-1 flex-col p-1.5 pt-2.5 sm:p-2.5 sm:pt-4">
+                                <p
+                                    v-if="expert.position"
+                                    class="text-[9px] font-bold uppercase tracking-[0.12em] text-brand-blue sm:text-[10px] sm:tracking-[0.14em]"
+                                >
+                                    {{ expert.position }}
+                                </p>
+                                <h3
+                                    class="mt-0.5 text-sm font-bold text-brand-navy sm:mt-1 sm:text-base lg:text-lg"
+                                >
+                                    {{ expert.name }}
+                                </h3>
+                                <span
+                                    v-if="expert.expertise"
+                                    class="mt-1.5 inline-block w-fit rounded-full bg-brand-ice px-2 py-0.5 text-[10px] font-semibold text-brand-blue sm:mt-2 sm:px-2.5 sm:text-[11px]"
+                                >
+                                    {{ cleanHtmlText(expert.expertise, " · ") }}
+                                </span>
+                                <p
+                                    v-if="expert.biography"
+                                    class="mt-2 flex-1 whitespace-pre-line text-[11px] leading-relaxed text-ink-muted sm:mt-2.5 sm:text-xs lg:text-sm"
+                                >
+                                    {{ cleanHtmlText(expert.biography) }}
+                                </p>
+                            </div>
                         </article>
                     </div>
                     <p
