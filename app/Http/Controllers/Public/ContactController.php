@@ -18,6 +18,7 @@ class ContactController extends Controller
     {
         return Inertia::render('Contact', [
             'title' => 'Kontak',
+            'googleMapsApiKey' => (string) config('services.google_maps.api_key', ''),
             'seo' => [
                 'title' => 'Kontak BATANI',
                 'description' => 'Hubungi tim BATANI untuk informasi, kolaborasi, dan layanan.',

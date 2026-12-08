@@ -871,11 +871,6 @@ onUnmounted(() => {
                                         >
                                             0{{ goal.code }}
                                         </span>
-                                        <span
-                                            class="text-[9px] font-bold uppercase tracking-[0.1em] text-brand-blue sm:text-[10px] sm:tracking-[0.14em]"
-                                        >
-                                            {{ goal.tag }}
-                                        </span>
                                     </div>
 
                                     <h3
@@ -1423,39 +1418,6 @@ onUnmounted(() => {
                     </p>
                 </div>
             </section>
-        </div>
-
-        <!-- FLOATING CHAPTER ACTION BAR -->
-        <div
-            class="fixed bottom-5 right-5 z-40 hidden items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/95 p-1.5 shadow-xl shadow-brand-navy/15 backdrop-blur-md sm:flex"
-        >
-            <button
-                type="button"
-                :disabled="!prevChapter"
-                @click="prevChapter && scrollToChapter(prevChapter.id)"
-                aria-label="Bagian sebelumnya"
-                class="inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-brand-navy transition hover:bg-brand-mist disabled:opacity-35"
-            >
-                ↑
-            </button>
-            <span class="px-2 font-display text-xs font-bold text-brand-navy">
-                {{ activeChapter.code }}/06 · {{ activeChapter.label }}
-            </span>
-            <button
-                type="button"
-                :disabled="!nextChapter"
-                @click="nextChapter && scrollToChapter(nextChapter.id)"
-                aria-label="Bagian berikutnya"
-                class="inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-brand-navy transition hover:bg-brand-mist disabled:opacity-35"
-            >
-                ↓
-            </button>
-            <Link
-                href="/kontak"
-                class="btn-pill-navy ml-1 rounded-full px-4 py-2 text-xs font-semibold text-white transition"
-            >
-                Kolaborasi →
-            </Link>
         </div>
     </PublicLayout>
 </template>

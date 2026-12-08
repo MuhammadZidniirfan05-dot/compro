@@ -48,6 +48,14 @@ export function useSiteSettings() {
 
     const companyAddress = computed(() => getSetting("company_address", ""));
 
+    const companyMapCoordinates = computed(() =>
+        getSetting("company_map_coordinates", "-7.01157, 110.39642"),
+    );
+
+    const googleMapsApiKey = computed(
+        () => page.props.googleMapsApiKey || "",
+    );
+
     const defaultSeoTitle = computed(() =>
         getSetting("default_seo_title", "BATANI"),
     );
@@ -85,6 +93,8 @@ export function useSiteSettings() {
         companyEmail,
         companyPhone,
         companyAddress,
+        companyMapCoordinates,
+        googleMapsApiKey,
 
         defaultSeoTitle,
         defaultSeoDescription,

@@ -36,6 +36,9 @@ class HandleInertiaRequests extends Middleware
                 app(SiteSettingService::class)
                     ->publicSettings(),
 
+            'googleMapsApiKey' => fn (): string =>
+                (string) config('services.google_maps.api_key', ''),
+
             // MEDIA SOSIAL WEBSITE
 
             'siteSocialLinks' => fn (): array =>

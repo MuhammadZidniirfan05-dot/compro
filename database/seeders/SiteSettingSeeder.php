@@ -99,6 +99,15 @@ class SiteSettingSeeder extends Seeder
                 'sort_order' => 8,
             ],
 
+            [
+                'group' => 'contact',
+                'key' => 'company_map_coordinates',
+                'value' => '-7.01157, 110.39642',
+                'type' => 'text',
+                'is_public' => true,
+                'sort_order' => 9,
+            ],
+
             // SEO WEBSITE
 
             [

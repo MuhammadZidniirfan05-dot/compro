@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { Link, router, usePage } from "@inertiajs/vue3";
 import { useSiteSettings } from "../composables/useSiteSettings";
+import GoogleMapEmbed from "../components/GoogleMapEmbed.vue";
 
 const props = defineProps({
     transparentHeader: {
@@ -846,6 +847,15 @@ onUnmounted(() => {
                                 Senin – Jumat · 08.00 – 17.00 WIB
                             </li>
                         </ul>
+
+                        <div
+                            class="mt-4 overflow-hidden rounded-2xl border border-white/80 bg-white/80 p-1.5 shadow-2xs backdrop-blur-sm"
+                        >
+                            <GoogleMapEmbed
+                                height-class="h-32 sm:h-36 rounded-xl"
+                                :zoom="17"
+                            />
+                        </div>
 
                         <Link
                             href="/kontak"
