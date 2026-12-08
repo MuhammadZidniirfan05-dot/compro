@@ -234,12 +234,14 @@ function selectDivisionFromHero(id) {
                 :id="divisionKey(division)"
                 class="scroll-mt-24 border-t border-slate-100 py-14 sm:py-20"
                 :class="{
+                    'bg-gradient-to-br from-[#EAF3FD] via-white to-[#DCEBFB]/70 border-t-0':
+                        divisionLayout(division, dIdx) === 'overlap-right',
+                    'bg-[#DCEBFB]/60':
+                        divisionLayout(division, dIdx) === 'bento-top',
                     'bg-white':
-                        divisionLayout(division, dIdx) === 'overlap-right' ||
-                        divisionLayout(division, dIdx) === 'showcase-center',
-                    'bg-[#F4F8FE]': divisionLayout(division, dIdx) === 'bento-top',
-                    'bg-gradient-to-br from-brand-navy via-[#0b2a66] to-[#123d8f] text-white border-brand-navy':
                         divisionLayout(division, dIdx) === 'navy-glass',
+                    'bg-gradient-to-b from-[#DCEBFB]/45 to-white':
+                        divisionLayout(division, dIdx) === 'showcase-center',
                 }"
             >
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -258,41 +260,82 @@ function selectDivisionFromHero(id) {
                             </h2>
 
                             <p
-                                class="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-[15px]"
+                                class="mt-3 max-w-xl text-base leading-relaxed text-slate-600 sm:text-[17px]"
                             >
                                 {{ division.summary }}
                             </p>
 
                             <div class="mt-7 grid grid-cols-1 gap-4 lg:-mr-16">
                                 <article
-                                    v-for="service in division.services"
+                                    v-for="(service, sIdx) in division.services"
                                     :key="service.title"
                                     class="group flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_12px_32px_rgba(15,23,42,0.06)] transition duration-300 hover:-translate-y-0.5 hover:border-brand-blue/35 hover:shadow-[0_18px_40px_rgba(12,45,107,0.1)] sm:p-6"
                                 >
                                     <span
-                                        class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-ice text-brand-blue transition group-hover:bg-brand-blue group-hover:text-white"
+                                        class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-ice text-brand-blue transition group-hover:bg-brand-blue group-hover:text-white"
                                     >
+                                        <!-- Shield / Keamanan -->
                                         <svg
+                                            v-if="sIdx % 3 === 0"
                                             viewBox="0 0 24 24"
                                             fill="none"
                                             stroke="currentColor"
-                                            stroke-width="2.5"
+                                            stroke-width="2"
                                             stroke-linecap="round"
                                             stroke-linejoin="round"
-                                            class="h-4 w-4"
+                                            class="h-5 w-5"
                                         >
-                                            <polyline points="20 6 9 17 4 12" />
+                                            <path
+                                                d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                                            />
+                                            <path d="m9 12 2 2 4-4" />
+                                        </svg>
+                                        <!-- Network / Tata Kelola TI -->
+                                        <svg
+                                            v-else-if="sIdx % 3 === 1"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            class="h-5 w-5"
+                                        >
+                                            <circle cx="12" cy="5" r="2.5" />
+                                            <circle cx="5" cy="18" r="2.5" />
+                                            <circle cx="19" cy="18" r="2.5" />
+                                            <path d="M10.5 7.2 6.5 15.8" />
+                                            <path d="M13.5 7.2 17.5 15.8" />
+                                            <path d="M7.5 18h9" />
+                                        </svg>
+                                        <!-- Document / Sertifikat Elektronik -->
+                                        <svg
+                                            v-else
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            class="h-5 w-5"
+                                        >
+                                            <path
+                                                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                                            />
+                                            <polyline points="14 2 14 8 20 8" />
+                                            <line x1="8" y1="13" x2="16" y2="13" />
+                                            <line x1="8" y1="17" x2="13" y2="17" />
                                         </svg>
                                     </span>
 
                                     <div class="min-w-0">
                                         <h3
-                                            class="text-base font-bold leading-snug text-[#010203] sm:text-[17px]"
+                                            class="text-lg font-bold leading-snug text-[#010203] sm:text-[19px]"
                                         >
                                             {{ service.title }}
                                         </h3>
                                         <p
-                                            class="mt-1.5 text-sm leading-relaxed text-slate-600"
+                                            class="mt-1.5 text-base leading-relaxed text-slate-600"
                                         >
                                             {{ service.description }}
                                         </p>
@@ -340,7 +383,7 @@ function selectDivisionFromHero(id) {
                                     {{ division.name }}
                                 </h2>
                                 <p
-                                    class="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-[15px]"
+                                    class="mt-3 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-[17px]"
                                 >
                                     {{ division.summary }}
                                 </p>
@@ -368,18 +411,66 @@ function selectDivisionFromHero(id) {
                                 class="flex flex-col justify-between rounded-[22px] border border-slate-200/80 border-t-4 border-t-brand-blue bg-white p-6 shadow-2xs transition duration-300 hover:-translate-y-0.5 hover:shadow-ambient"
                             >
                                 <div>
-                                    <span
-                                        class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-ice font-display text-xs font-extrabold text-brand-blue"
-                                    >
-                                        0{{ sIdx + 1 }}
-                                    </span>
-                                    <h3
-                                        class="mt-4 text-base font-bold leading-snug text-[#010203] sm:text-[17px]"
-                                    >
-                                        {{ service.title }}
-                                    </h3>
+                                    <div class="flex items-start gap-3.5">
+                                        <span
+                                            class="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-ice text-brand-blue"
+                                        >
+                                            <!-- Chart / Konsultasi Manajemen -->
+                                            <svg
+                                                v-if="sIdx % 3 === 0"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                class="h-5 w-5"
+                                            >
+                                                <line x1="18" y1="20" x2="18" y2="10" />
+                                                <line x1="12" y1="20" x2="12" y2="4" />
+                                                <line x1="6" y1="20" x2="6" y2="14" />
+                                            </svg>
+                                            <!-- Users / Pelatihan Bisnis & Eksekutif -->
+                                            <svg
+                                                v-else-if="sIdx % 3 === 1"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                class="h-5 w-5"
+                                            >
+                                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                                <circle cx="9" cy="7" r="4" />
+                                                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                            </svg>
+                                            <!-- Globe / Tenaga Kerja Global -->
+                                            <svg
+                                                v-else
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                class="h-5 w-5"
+                                            >
+                                                <circle cx="12" cy="12" r="9" />
+                                                <path d="M3.6 9h16.8" />
+                                                <path d="M3.6 15h16.8" />
+                                                <path d="M12 3a13.5 13.5 0 0 1 0 18 13.5 13.5 0 0 1 0-18z" />
+                                            </svg>
+                                        </span>
+                                        <h3
+                                            class="text-lg font-bold leading-snug text-[#010203] sm:text-[19px]"
+                                        >
+                                            {{ service.title }}
+                                        </h3>
+                                    </div>
                                     <p
-                                        class="mt-2 text-sm leading-relaxed text-slate-600"
+                                        class="mt-3 text-base leading-relaxed text-slate-600"
                                     >
                                         {{ service.description }}
                                     </p>
@@ -388,59 +479,159 @@ function selectDivisionFromHero(id) {
                         </div>
                     </div>
 
-                    <!-- LAYOUT 3: LATAR NAVY ELEGAN + KARTU KACA TRANSPARAN -->
-                    <div
-                        v-else-if="divisionLayout(division, dIdx) === 'navy-glass'"
-                        class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10"
-                    >
-                        <div class="lg:col-span-5">
-                            <h2
-                                class="text-2xl font-extrabold leading-[1.2] tracking-[-0.025em] text-white sm:text-3xl lg:text-[34px]"
-                            >
-                                {{ division.name }}
-                            </h2>
-                            <p
-                                class="mt-3 text-sm leading-relaxed text-sky-100/85 sm:text-[15px]"
-                            >
-                                {{ division.summary }}
-                            </p>
+                    <!-- LAYOUT 3: EDITORIAL PUTIH + FOTO CUTOUT ARCH KIRI + 3 IKON MINIMALIS KANAN -->
+                    <div v-else-if="divisionLayout(division, dIdx) === 'navy-glass'">
+                        <!-- Baris Atas: Eyebrow Kiri + Judul Editorial Besar Kanan -->
+                        <div
+                            class="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-12"
+                        >
+                            <div class="inline-flex items-center gap-2.5 lg:col-span-5">
+                                <span
+                                    class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-ice text-brand-navy"
+                                >
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        class="h-4 w-4"
+                                    >
+                                        <circle cx="12" cy="12" r="9" />
+                                        <polygon
+                                            points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"
+                                        />
+                                    </svg>
+                                </span>
+                                <span class="text-xs font-semibold text-slate-600">
+                                    {{ division.shortLabel || "Layanan Terpadu" }}
+                                </span>
+                            </div>
 
-                            <div
-                                class="mt-6 aspect-[16/10] overflow-hidden rounded-[22px] border border-white/15 bg-brand-navy/40 shadow-2xl"
-                            >
-                                <img
-                                    :src="divisionImage(division)"
-                                    :alt="division.name"
-                                    loading="lazy"
-                                    class="h-full w-full object-cover"
-                                />
+                            <div class="lg:col-span-7">
+                                <h2
+                                    class="font-display text-2xl font-normal uppercase leading-[1.12] tracking-[0.01em] text-brand-navy sm:text-3xl lg:text-[40px]"
+                                >
+                                    {{ division.name }}
+                                </h2>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 gap-4 lg:col-span-7">
-                            <article
-                                v-for="(service, sIdx) in division.services"
-                                :key="service.title"
-                                class="flex items-start gap-4 rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md transition duration-300 hover:border-sky-300/40 hover:bg-white/15 sm:p-6"
-                            >
-                                <span
-                                    class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-400/20 font-display text-xs font-extrabold text-sky-200 ring-1 ring-sky-300/30"
-                                >
-                                    0{{ sIdx + 1 }}
-                                </span>
-                                <div class="min-w-0">
-                                    <h3
-                                        class="text-base font-bold leading-snug text-white sm:text-[17px]"
-                                    >
-                                        {{ service.title }}
-                                    </h3>
-                                    <p
-                                        class="mt-1.5 text-sm leading-relaxed text-sky-100/85"
-                                    >
-                                        {{ service.description }}
-                                    </p>
+                        <!-- Baris Utama: Foto Cutout Arsitektural Kiri + Ringkasan & 3 Ikon Layanan Kanan -->
+                        <div
+                            class="mt-8 grid grid-cols-1 items-center gap-10 lg:mt-10 lg:grid-cols-12 lg:gap-12"
+                        >
+                            <div class="lg:col-span-5">
+                                <svg class="absolute h-0 w-0" aria-hidden="true">
+                                    <defs>
+                                        <clipPath
+                                            :id="`arch-mask-${divisionKey(division)}`"
+                                            clipPathUnits="objectBoundingBox"
+                                        >
+                                            <path
+                                                d="M 0,0 L 1,0 L 1,0.16 C 0.86,0.16 0.86,0.34 1,0.34 L 1,0.66 C 0.86,0.66 0.86,0.84 1,0.84 L 1,1 L 0,1 L 0,0.84 C 0.14,0.84 0.14,0.66 0,0.66 L 0,0.34 C 0.14,0.34 0.14,0.16 0,0.16 Z"
+                                            />
+                                        </clipPath>
+                                    </defs>
+                                </svg>
+                                <div class="mx-auto aspect-square max-w-[440px] overflow-hidden">
+                                    <img
+                                        :src="divisionImage(division)"
+                                        :alt="division.name"
+                                        loading="lazy"
+                                        class="h-full w-full object-cover"
+                                        :style="{
+                                            clipPath: `url(#arch-mask-${divisionKey(division)})`,
+                                        }"
+                                    />
                                 </div>
-                            </article>
+                            </div>
+
+                            <div class="lg:col-span-7">
+                                <p
+                                    class="max-w-xl text-base leading-relaxed text-slate-600 sm:text-[17px]"
+                                >
+                                    {{ division.summary }}
+                                </p>
+
+                                <div
+                                    class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3"
+                                >
+                                    <article
+                                        v-for="(service, sIdx) in division.services"
+                                        :key="service.title"
+                                        class="flex flex-col items-start"
+                                    >
+                                        <div
+                                            class="flex h-10 w-10 items-center justify-center text-brand-navy"
+                                        >
+                                            <svg
+                                                v-if="sIdx % 3 === 0"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.6"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                class="h-9 w-9"
+                                            >
+                                                <circle cx="12" cy="12" r="9" />
+                                                <polygon
+                                                    points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"
+                                                />
+                                            </svg>
+                                            <svg
+                                                v-else-if="sIdx % 3 === 1"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.6"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                class="h-9 w-9"
+                                            >
+                                                <path d="M4 14a8 8 0 0 1 16 0v2H4v-2z" />
+                                                <path d="M12 6v8" />
+                                                <path d="M2 16h20" />
+                                            </svg>
+                                            <svg
+                                                v-else
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.6"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                class="h-9 w-9"
+                                            >
+                                                <circle cx="12" cy="12" r="9" />
+                                                <circle cx="12" cy="12" r="3" />
+                                                <path d="M12 3v6M12 15v6M3 12h6M15 12h6" />
+                                            </svg>
+                                        </div>
+
+                                        <h3
+                                            class="mt-3 text-sm font-extrabold uppercase leading-snug tracking-[0.06em] text-brand-navy sm:text-[15px]"
+                                        >
+                                            {{ service.title }}
+                                        </h3>
+                                        <p
+                                            class="mt-1.5 text-sm leading-relaxed text-slate-500"
+                                        >
+                                            {{ service.description }}
+                                        </p>
+                                    </article>
+                                </div>
+
+                                <div class="mt-8">
+                                    <Link
+                                        href="/kontak"
+                                        class="inline-flex items-center gap-2 rounded-md bg-brand-navy px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-blue"
+                                    >
+                                        <span>Konsultasi Proyek</span>
+                                        <span>→</span>
+                                    </Link>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -453,7 +644,7 @@ function selectDivisionFromHero(id) {
                                 {{ division.name }}
                             </h2>
                             <p
-                                class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-[15px]"
+                                class="mt-3 text-base leading-relaxed text-slate-600 sm:text-[17px]"
                             >
                                 {{ division.summary }}
                             </p>
@@ -482,12 +673,12 @@ function selectDivisionFromHero(id) {
                                     class="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-2xs sm:p-6"
                                 >
                                     <h3
-                                        class="text-lg font-bold leading-snug text-[#010203]"
+                                        class="text-xl font-bold leading-snug text-[#010203]"
                                     >
                                         {{ service.title }}
                                     </h3>
                                     <p
-                                        class="mt-2 text-sm leading-relaxed text-slate-600"
+                                        class="mt-2 text-base leading-relaxed text-slate-600"
                                     >
                                         {{ service.description }}
                                     </p>
