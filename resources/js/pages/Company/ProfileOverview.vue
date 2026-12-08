@@ -864,22 +864,21 @@ onUnmounted(() => {
                             >
                                 <div>
                                     <div
-                                        class="flex items-center justify-between gap-1.5"
+                                        class="flex items-center gap-2.5 sm:gap-3"
                                     >
                                         <span
-                                            class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand-ice font-display text-xs font-extrabold text-brand-blue sm:h-8 sm:w-8 sm:rounded-xl lg:h-9 lg:w-9 lg:text-sm"
+                                            class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-ice font-display text-xs font-extrabold text-brand-blue sm:h-8 sm:w-8 sm:rounded-xl lg:h-9 lg:w-9 lg:text-sm"
                                         >
                                             0{{ goal.code }}
                                         </span>
+                                        <h3
+                                            class="text-xs font-bold leading-snug text-brand-navy sm:text-sm lg:text-base"
+                                        >
+                                            {{ goal.title }}
+                                        </h3>
                                     </div>
-
-                                    <h3
-                                        class="mt-2.5 text-xs font-bold leading-snug text-brand-navy sm:mt-3 sm:text-sm lg:mt-4 lg:text-base"
-                                    >
-                                        {{ goal.title }}
-                                    </h3>
                                     <p
-                                        class="mt-1.5 text-[11px] leading-relaxed text-ink-muted sm:text-xs lg:mt-2 lg:text-sm"
+                                        class="mt-2.5 text-[11px] leading-relaxed text-ink-muted sm:mt-3 sm:text-xs lg:text-sm"
                                     >
                                         {{ goal.description }}
                                     </p>
