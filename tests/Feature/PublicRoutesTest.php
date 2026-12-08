@@ -57,6 +57,36 @@ class PublicRoutesTest extends TestCase
         }
     }
 
+    public function test_expert_cv_detail_route_displays_active_expert_and_hides_inactive(): void
+    {
+        $active = \App\Models\TeamMember::query()->create([
+            'name' => 'Dr. Uji Ahli, M.T.',
+            'slug' => 'dr-uji-ahli',
+            'member_type' => 'expert',
+            'position' => 'Tenaga Ahli',
+            'expertise' => 'Teknik Industri',
+            'biography' => '<p>Ringkasan uji.</p>',
+            'cv_data' => [
+                'institution' => 'UNISSULA',
+                'education' => [
+                    ['degree' => 'S3', 'institution' => 'ITS', 'period' => '2024', 'field' => 'Teknik Industri'],
+                ],
+            ],
+            'is_active' => true,
+        ]);
+
+        $inactive = \App\Models\TeamMember::query()->create([
+            'name' => 'Nonaktif Ahli',
+            'slug' => 'nonaktif-ahli',
+            'member_type' => 'expert',
+            'position' => 'Tenaga Ahli',
+            'is_active' => false,
+        ]);
+
+        $this->get("/tim-ahli/{$active->slug}")->assertOk();
+        $this->get("/tim-ahli/{$inactive->slug}")->assertNotFound();
+    }
+
     public function test_news_detail_increments_views_and_hides_drafts(): void
     {
         $author = $this->createAuthor();

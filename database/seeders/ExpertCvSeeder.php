@@ -1,0 +1,334 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\TeamMember;
+use Illuminate\Database\Seeder;
+
+class ExpertCvSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $experts = [
+            [
+                'slug' => 'dwi-sugiharti-phd',
+                'match_name' => 'Dwi Sugiharti',
+                'name' => 'Dwi Sugiharti, PhD.',
+                'position' => 'Adjunct Research Fellow (Honorary) & Peneliti Manajemen Pariwisata',
+                'expertise' => 'Tourism Governance · Community-Based Tourism · Stakeholder Collaboration · Regional Development',
+                'email' => 'dwi.sugiharti@my.jcu.edu.au',
+                'biography' => 'PhD-qualified researcher in Management and Tourism with expertise in tourism governance, community-based tourism, stakeholder collaboration, socioeconomic development and regional tourism planning across Indonesia and Australia.',
+                'sort_order' => 4,
+                'is_active' => true,
+                'cv_data' => [
+                    'institution' => 'James Cook University (JCU), Australia — College of Business, Law and Governance',
+                    'nidn' => 'ORCID: 0000-0002-9731-3032',
+                    'phone' => '+61 421 656 250',
+                    'google_scholar_url' => 'https://scholar.google.com/Dwi%20Sugiharti',
+                    'orcid_url' => 'https://orcid.org/0000-0002-9731-3032',
+                    'summary' => "PhD-qualified researcher in Management and Tourism with expertise in tourism governance, community-based tourism, stakeholder collaboration, socioeconomic development and regional tourism planning.\n\nBrings academic research experience and practical professional backgrounds in regional development planning, community engagement and stakeholder coordination across Indonesia and Australia. Experienced in qualitative and quantitative research, policy analysis, tourism development, visitor research and socioeconomic perspectives on community resilience and regional development. Currently an Adjunct Research Fellow (Honorary) at James Cook University, contributing to academic research and collaborative scholarly activities.",
+                    'skills' => [
+                        'Tourism Governance',
+                        'Community-Based Tourism',
+                        'Stakeholder Collaboration',
+                        'Regional Development Planning',
+                        'Mixed-Methods Research',
+                        'NVivo, SPSS & Stata',
+                        'Policy Analysis',
+                    ],
+                    'core_capabilities' => [
+                        [
+                            'title' => 'Research Design and Methodological Expertise',
+                            'description' => 'Designing and conducting qualitative and mixed-methods research, including systematic literature reviews, policy and document analysis, semi-structured interviews, surveys and thematic analysis.',
+                        ],
+                        [
+                            'title' => 'Environmental Governance and Regional Development Research',
+                            'description' => 'Applying social science perspectives to governance, institutional coordination, regional development and place-based policy research, including tourism planning frameworks and assessments of local development potential.',
+                        ],
+                        [
+                            'title' => 'Qualitative and Quantitative Data Analysis',
+                            'description' => 'Analysing qualitative data using NVivo and quantitative data using SPSS and Stata, including descriptive statistics and linear regression, and synthesising findings to inform research and policy discussions.',
+                        ],
+                        [
+                            'title' => 'Institutional Analysis and Stakeholder Collaboration',
+                            'description' => 'Examining institutional arrangements, stakeholder relationships and collaborative processes; facilitating multi-stakeholder consultations and engagement across government, higher education, industry and community organisations.',
+                        ],
+                        [
+                            'title' => 'Researcher Development and HDR Engagement',
+                            'description' => 'Initiating and facilitating HDR student discussions on research milestones, research grant opportunities, student wellbeing and academic support, and encouraging peer learning and exchange within the research community.',
+                        ],
+                        [
+                            'title' => 'Research Communication, Policy Translation and Reporting',
+                            'description' => 'Communicating research findings through academic publications, conference presentations, research reports and stakeholder discussions, with the ability to translate research evidence into practical insights.',
+                        ],
+                    ],
+                    'education' => [
+                        [
+                            'degree' => 'PhD, Management and Commerce',
+                            'period' => '2019 – 2025',
+                            'institution' => 'James Cook University, Australia',
+                            'field' => 'Tourism Development and Community Resilience',
+                        ],
+                        [
+                            'degree' => 'Master of Economics',
+                            'period' => '2012 – 2013',
+                            'institution' => 'Kobe University, Japan',
+                            'field' => 'Economic Development and Policies',
+                        ],
+                        [
+                            'degree' => 'Master of Economics of Development',
+                            'period' => '2011 – 2012',
+                            'institution' => 'Gadjah Mada University, Indonesia',
+                            'field' => 'Local Development',
+                        ],
+                        [
+                            'degree' => 'Bachelor of Economics',
+                            'period' => '1994 – 1999',
+                            'institution' => 'Gadjah Mada University, Indonesia',
+                            'field' => 'Economics and Development Studies',
+                        ],
+                    ],
+                    'experience' => [
+                        [
+                            'role' => 'Adjunct Research Fellow (Honorary)',
+                            'period' => 'October 2026 – Present',
+                            'organization' => 'College of Business, Law and Governance, James Cook University, Australia',
+                            'description' => "• Contribute to academic research and collaborative scholarly activities within the College of Business, Law and Governance.\n• Engage in collaborative research initiatives, manuscript development and scholarly activities aligned with research interests in tourism, governance, regional development and socioeconomic sustainability.\n• Support research collaboration and the development of academic outputs and research initiatives.",
+                        ],
+                        [
+                            'role' => 'Expert Panel Member',
+                            'period' => 'January 2025 – Present',
+                            'organization' => 'Disaster Risk Reduction Centre, Universitas Indonesia (Remotely)',
+                            'description' => "• Conducted a socioeconomic impact assessment of a flood disaster affecting the Guci tourism attraction in Central Java in January 2026, examining its implications for tourism businesses, supporting MSMEs, workers and the local economy.\n• Developed evidence-informed recommendations for tourism recovery and presented proposed recovery measures to the Central Java Provincial Government.\n• Contributed research-informed perspectives to support government recovery planning, with attention to restoring tourism-related economic activities and strengthening local economic resilience.",
+                        ],
+                        [
+                            'role' => 'Outreach Officer',
+                            'period' => 'January 2026 – June 2026',
+                            'organization' => 'Queensland Migrant WorkWise',
+                            'description' => "• Conducted community outreach activities and information sessions for temporary visa holders.\n• Collaborated with trade unions, employer associations, government agencies, multicultural networks and community organisations.\n• Responded to workplace-related enquiries, documented issues and contributed to monitoring, evaluation and reporting activities.",
+                        ],
+                        [
+                            'role' => 'Student Engagement Officer',
+                            'period' => 'March – October 2025',
+                            'organization' => 'Study Cairns, Australia',
+                            'description' => "• Designed, coordinated and promoted 3–4 student engagement activities each month.\n• Coordinated an International Student Ambassador network across schools, colleges and universities.\n• Provided individual support to international students and prepared weekly/monthly activity and budget reports.",
+                        ],
+                        [
+                            'role' => 'Doctoral Researcher (PhD in Management and Tourism)',
+                            'period' => 'September 2019 – August 2025',
+                            'organization' => 'James Cook University (JCU), Australia',
+                            'description' => "• Conducted a thesis-by-publication comprising six studies examining the socioeconomic impacts of community-based tourism in villages surrounding Borobudur Temple, Central Java, Indonesia.\n• Designed and implemented qualitative and mixed-methods research using systematic literature reviews, policy and document analysis, netnography, semi-structured interviews and visitor surveys.",
+                        ],
+                        [
+                            'role' => 'HDR Representative',
+                            'period' => 'March 2021 – February 2022',
+                            'organization' => 'College of Business, Law and Governance, James Cook University',
+                            'description' => "• Proposed and initiated discussion sessions for HDR students on research milestones, wellbeing, support, and grant opportunities.\n• Facilitated peer exchange and brought HDR student perspectives into College discussions.",
+                        ],
+                    ],
+                ],
+            ],
+            [
+                'slug' => 'dr-dana-prianjani-st-mt',
+                'match_name' => 'Dana Prianjani',
+                'name' => 'Dr. Dana Prianjani, S.T., M.T.',
+                'position' => 'Dosen Tetap & Peneliti — Fakultas Teknologi Industri UNISSULA',
+                'expertise' => 'Teknik Industri · Standardisasi (SNI) · Manajemen Mutu · Sistem Energi Terbarukan & Kendaraan Listrik',
+                'email' => 'danaprianjani@unissula.ac.id',
+                'biography' => 'Akademisi dan peneliti berkualifikasi Doktor (S3) Teknik Industri dari ITS dengan fokus riset perancangan kerangka standardisasi teknis (SNI), pengendalian dan penjaminan mutu, serta pengembangan sosio-ekonomi kendaraan listrik dan penyimpanan energi komunitas.',
+                'sort_order' => 5,
+                'is_active' => true,
+                'cv_data' => [
+                    'institution' => 'Program Studi Sarjana (S1) Teknik Industri, Fakultas Teknologi Industri, Universitas Islam Sultan Agung (UNISSULA)',
+                    'nidn' => 'NIDN: 0626019302 · SINTA: 6770599',
+                    'office_address' => 'Gedung FTI UNISSULA, Jl. Raya Kaligawe Km. 4, Semarang 50112, Jawa Tengah',
+                    'google_scholar_url' => 'https://scholar.google.com/citations?user=K1XV_rsAAAAJ&hl=id&oi=ao',
+                    'sinta_url' => 'https://sinta.kemdiktisaintek.go.id/authors/profile/6770599',
+                    'pddikti_url' => 'https://pddikti.kemdiktisaintek.go.id/detail-dosen/mRc9lsC4CHdvPUSyu9JDWM7yLytRewSqYO7EKWPQQLLLcR-HqqzG75WZ1mN3xjzd0xOjTg==',
+                    'summary' => "Akademisi dan peneliti berkualifikasi Doktor (S3) Teknik Industri dari Institut Teknologi Sepuluh Nopember (ITS) dengan fondasi akademik Sarjana (S1) dan Magister (S2) Teknik Industri dari Universitas Sebelas Maret (UNS). Memiliki pengalaman riset dan kajian strategis dalam perancangan kerangka standardisasi teknis serta Standar Nasional Indonesia (SNI), pengendalian dan penjaminan mutu, serta pengembangan sosio-ekonomi kendaraan listrik (Electric Vehicles) dan penyimpanan energi komunitas (Community Energy Storage).\n\nMemiliki keunggulan dalam memadukan metode analisis sistem industri berbasis bukti empiris—meliputi metode Delphi, pemodelan kuantitatif (SEM-PLS & analisis multivariat), serta pemetaan pemangku kepentingan—untuk mendukung penyusunan kebijakan publik, studi kelayakan teknis, serta pendampingan peningkatan mutu dan produktivitas industri.",
+                    'skills' => [
+                        'Standardisasi & Pengembangan SNI',
+                        'Kendaraan Listrik & Ekosistem Baterai',
+                        'Energi Terbarukan & Community Energy Storage',
+                        'Pengendalian & Penjaminan Mutu',
+                        'SmartPLS 4 (SEM-PLS)',
+                        'Statistical Process Control (SPC)',
+                        'Fault Tree Analysis (FTA)',
+                        'Outcome-Based Education (OBE)',
+                    ],
+                    'core_capabilities' => [
+                        [
+                            'title' => 'Standardisasi & Pengembangan SNI',
+                            'description' => 'Perancangan kerangka standardisasi teknis, persyaratan pengujian produk, dan harmonisasi standar untuk sel baterai traksi kendaraan listrik serta sistem tukar baterai (battery swapping).',
+                        ],
+                        [
+                            'title' => 'Kendaraan Listrik & Ekosistem Baterai',
+                            'description' => 'Perencanaan rantai pasok berkelanjutan (sustainable supply chain) untuk kendaraan listrik roda dua maupun residensial.',
+                        ],
+                        [
+                            'title' => 'Energi Terbarukan & Community Energy Storage',
+                            'description' => 'Analisis faktor sosio-ekonomi dalam pembentukan komunitas energi terbarukan, keterlibatan masyarakat (citizen engagement), serta penerapan penyimpanan energi komunitas untuk mendukung kebijakan Net Zero Emission.',
+                        ],
+                        [
+                            'title' => 'Pengendalian & Penjaminan Mutu',
+                            'description' => 'Pengendalian mutu proses industri maupun pendidikan tinggi, penerapan Statistical Process Control (SPC), Fault Tree Analysis (FTA), serta pengembangan kurikulum berbasis Outcome-Based Education (OBE).',
+                        ],
+                        [
+                            'title' => 'Pemodelan Kuantitatif & Multivariat',
+                            'description' => 'SmartPLS 4 (Structural Equation Modeling – Partial Least Squares / SEM-PLS).',
+                        ],
+                        [
+                            'title' => 'Rekayasa Mutu & Standardisasi',
+                            'description' => 'Statistical Process Control (SPC), Fault Tree Analysis (FTA), Workload Analysis, perancangan dokumen Standar Nasional Indonesia (SNI), serta pengembangan kurikulum berbasis Outcome-Based Education (OBE).',
+                        ],
+                    ],
+                    'education' => [
+                        [
+                            'degree' => 'Doktor (S3) — Teknik Industri',
+                            'period' => 'S3',
+                            'institution' => 'Institut Teknologi Sepuluh Nopember (ITS), Surabaya',
+                            'field' => 'Sistem Penyimpanan Energi Komunitas (Community Energy Storage) & Kebijakan Energi Terbarukan',
+                        ],
+                        [
+                            'degree' => 'Magister (S2) — Teknik Industri (M.T.)',
+                            'period' => 'S2',
+                            'institution' => 'Universitas Sebelas Maret (UNS), Surakarta',
+                            'field' => 'Model Perancangan Standar Nasional Indonesia (SNI) Baterai Swap',
+                        ],
+                        [
+                            'degree' => 'Sarjana (S1) — Teknik Industri (S.T.)',
+                            'period' => 'S1',
+                            'institution' => 'Universitas Sebelas Maret (UNS), Surakarta',
+                            'field' => 'Model Perancangan Standar Nasional Indonesia (SNI) Sel Baterai Khusus Kendaraan Listrik',
+                        ],
+                    ],
+                    'experience' => [
+                        [
+                            'role' => 'Dosen Tetap Program Studi Sarjana (S1) Teknik Industri',
+                            'period' => 'Aktif',
+                            'organization' => 'Fakultas Teknologi Industri, Universitas Islam Sultan Agung (UNISSULA), Semarang (NIDN: 0626019302)',
+                            'description' => 'Mengampu mata kuliah yang relevan dengan analisis kuantitatif dan manajemen mutu, antara lain Pengendalian dan Penjaminan Mutu, Statistika 1, Statistika 2, Metodologi Penelitian, Renewable Energy, serta Praktikum Statistika.',
+                        ],
+                        [
+                            'role' => 'Anggota Peneliti Bidang Renewable Energy System',
+                            'period' => '2026 – 2030',
+                            'organization' => 'Center of Sustainable Manufacture, Fakultas Teknologi Industri UNISSULA (SK Rektor UNISSULA Nomor 0935/E/SA/I/2026)',
+                            'description' => 'Melaksanakan kegiatan penelitian dan pengembangan inovasi di bidang sistem energi terbarukan dan manufaktur berkelanjutan.',
+                        ],
+                    ],
+                    'researches' => [
+                        [
+                            'year' => '2025',
+                            'role' => 'Ketua Peneliti',
+                            'title' => 'Analisis Delphi dan Survei Sosial terhadap Faktor Sosio-Ekonomi pada Pembentukan Komunitas Energi Terbarukan di Indonesia',
+                            'institution' => 'Penelitian Internal PT (PIPT) UNISSULA',
+                        ],
+                        [
+                            'year' => '2025',
+                            'role' => 'Anggota Peneliti',
+                            'title' => 'Model Pemetaan Permasalahan Wisata Religi Berbasis Sustainable Tourism Management (STM): Studi Pendahuluan Pengembangan Indikator Keberlanjutan Wisata Religi Walisongo',
+                            'institution' => 'Penelitian Internal PT (PIPT) UNISSULA',
+                        ],
+                        [
+                            'year' => '2024',
+                            'role' => 'Ketua Peneliti',
+                            'title' => 'Studi Literatur Komunitas Penyimpanan Energi untuk Mendukung Kebijakan Net Zero Emission',
+                            'institution' => 'Penelitian Internal PT (PI-PT) UNISSULA',
+                        ],
+                        [
+                            'year' => '2024',
+                            'role' => 'Anggota Peneliti',
+                            'title' => 'Analisa Pemilihan Maskapai Penerbangan Berdasarkan Penilaian Kepuasan Konsumen Menggunakan Metode Airline Quality Service (AIRQUAL) dan Analytical Hierarchy Process (AHP)',
+                            'institution' => 'Penelitian Internal PT (PI-PT) UNISSULA',
+                        ],
+                        [
+                            'year' => '2022',
+                            'role' => 'Ketua Peneliti',
+                            'title' => 'Pengukuran Pengaruh Tingkat Kepuasan Mahasiswa pada Proses Pendidikan Program Studi Teknik Industri UNISSULA terhadap IPK Mahasiswa',
+                            'institution' => 'Penelitian Internal PT UNISSULA',
+                        ],
+                        [
+                            'year' => '2022',
+                            'role' => 'Anggota Peneliti',
+                            'title' => 'Penentuan Jumlah Tenaga Kerja Optimal Berdasarkan Workload Analysis dan Pertimbangan Tingkat Insentif',
+                            'institution' => 'Penelitian Internal PT UNISSULA',
+                        ],
+                    ],
+                    'publication_metrics' => [
+                        [
+                            'source' => 'Scopus',
+                            'documents' => '5',
+                            'citations' => '51',
+                            'h_index' => '4',
+                            'notes' => 'i10-Index: 3',
+                        ],
+                        [
+                            'source' => 'Google Scholar',
+                            'documents' => '20',
+                            'citations' => '91',
+                            'h_index' => '5',
+                            'notes' => 'i10-Index: 4',
+                        ],
+                        [
+                            'source' => 'SINTA Kemdiktisaintek',
+                            'documents' => 'ID: 6770599',
+                            'citations' => '—',
+                            'h_index' => '—',
+                            'notes' => 'SINTA Score Overall: 157 (3Yr: 30)',
+                        ],
+                    ],
+                    'publications' => [
+                        [
+                            'citation' => 'Rahutama, I., Sagaf, M., Marlyana, N., Prianjani, D., & Mohammad, G. (2026). Dari Sekolah ke Dunia Kerja: Profesionalisme, Etika dan Keselamatan. Society: Jurnal Pengabdian dan Pemberdayaan Masyarakat, 7(1), 97–110.',
+                        ],
+                        [
+                            'citation' => 'Prianjani, D., Ciptomulyono, U., & Suef, M. (2024). A Critical Review of Community Energy Storage for Electric Vehicles in Residential Areas. IEEE Technology and Engineering Management Conference – Asia Pacific (TEMSCON ASPAC 2024). (Terindeks Scopus).',
+                        ],
+                        [
+                            'citation' => 'Sutopo, W., Prianjani, D., et al. (2022). Open Innovation in Developing an Early Standardization of Battery Swapping According to the Indonesian National Standard for Electric Motorcycle Applications. Journal of Open Innovation: Technology, Market, and Complexity. (Terindeks Scopus Q1).',
+                        ],
+                        [
+                            'citation' => 'Ernawati, R., & Prianjani, D. (2022). Analisis Risiko Penggunaan Alat Pelindung Diri Pencegah Penularan Covid-19. RADIAL: Jurnal Peradaban Sains, Rekayasa dan Teknologi, 10(1), 120–131.',
+                        ],
+                        [
+                            'citation' => 'Prianjani, D., et al. (2019). Sustainable Supply Chain Planning for Swap Battery System: Case Study Electric Motorcycle Applications in Indonesia. IOP Conference Series: Materials Science and Engineering. (Terindeks Scopus Q3).',
+                        ],
+                        [
+                            'citation' => 'Prianjani, D., Sutopo, W., Fahma, F., & Pujiyanto, E. (2018). Designing Framework for Standardization and Testing Requirements of Battery Swap for Electric Motorcycle Application in Indonesia. International Journal of Applied Science and Engineering, 15. (Terindeks Scopus Q3).',
+                        ],
+                        [
+                            'citation' => 'Prianjani, D., et al. (2017). The Standard Development for the National Standard of Indonesian (SNI) of the Cell Traction Battery Lithium-Ion Ferro Phosphate Secondary for Electric Vehicles Applications. 2nd International Conference of Industrial, Mechanical, Electrical, and Chemical Engineering (ICIMECE). (Terindeks Scopus).',
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        foreach ($experts as $data) {
+            $matchName = $data['match_name'];
+            unset($data['match_name']);
+
+            $existing = TeamMember::query()
+                ->where('slug', $data['slug'])
+                ->orWhere('name', 'like', "%{$matchName}%")
+                ->first();
+
+            if ($existing) {
+                $existing->update([
+                    'name' => $data['name'],
+                    'member_type' => 'expert',
+                    'position' => $data['position'],
+                    'expertise' => $data['expertise'],
+                    'email' => $data['email'],
+                    'biography' => $data['biography'],
+                    'is_active' => true,
+                    'cv_data' => $data['cv_data'],
+                ]);
+            } else {
+                TeamMember::create(array_merge($data, [
+                    'member_type' => 'expert',
+                ]));
+            }
+        }
+    }
+}

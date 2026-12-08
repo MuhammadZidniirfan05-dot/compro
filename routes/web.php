@@ -54,6 +54,11 @@ Route::name('company.')->group(function () {
     )->name('experts');
 
     Route::get(
+        '/tim-ahli/{slug}',
+        [CompanyProfileController::class, 'expertDetail']
+    )->name('experts.show');
+
+    Route::get(
         '/struktur-organisasi',
         [CompanyProfileController::class, 'organizationStructure']
     )->name('organization-structure');

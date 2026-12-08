@@ -3,8 +3,11 @@
 namespace App\Filament\Resources\TeamMembers\Schemas;
 
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -121,6 +124,205 @@ class TeamMemberForm
                         ),
 
                 ]),
+
+            // ==========================================
+            // CURRICULUM VITAE (CV LENGKAP TIM AHLI)
+            // ==========================================
+
+            Section::make('Curriculum Vitae (CV Lengkap)')
+                ->description('Data lengkap untuk halaman CV detail saat pengunjung mengklik Selengkapnya.')
+                ->collapsed()
+                ->visible(
+                    fn (Get $get): bool =>
+                        $get('member_type') === 'expert'
+                )
+                ->schema([
+
+                    TextInput::make('cv_data.institution')
+                        ->label('Institusi / Afiliasi')
+                        ->maxLength(255)
+                        ->placeholder('Contoh: Fakultas Teknologi Industri UNISSULA'),
+
+                    TextInput::make('cv_data.nidn')
+                        ->label('NIDN / ID Peneliti')
+                        ->maxLength(100)
+                        ->placeholder('Contoh: NIDN: 0626019302 · SINTA: 6770599'),
+
+                    TextInput::make('cv_data.phone')
+                        ->label('Telepon / Mobile (CV)')
+                        ->maxLength(50)
+                        ->placeholder('Contoh: +61 421 656 250'),
+
+                    TextInput::make('cv_data.google_scholar_url')
+                        ->label('URL Google Scholar')
+                        ->url()
+                        ->maxLength(500)
+                        ->placeholder('https://scholar.google.com/...'),
+
+                    TextInput::make('cv_data.sinta_url')
+                        ->label('URL SINTA')
+                        ->url()
+                        ->maxLength(500)
+                        ->placeholder('https://sinta.kemdiktisaintek.go.id/...'),
+
+                    TextInput::make('cv_data.pddikti_url')
+                        ->label('URL PDDIKTI')
+                        ->url()
+                        ->maxLength(500)
+                        ->placeholder('https://pddikti.kemdiktisaintek.go.id/...'),
+
+                    TextInput::make('cv_data.orcid_url')
+                        ->label('URL ORCID')
+                        ->url()
+                        ->maxLength(500)
+                        ->placeholder('https://orcid.org/...'),
+
+                    TextInput::make('cv_data.office_address')
+                        ->label('Alamat Kantor / Korespondensi')
+                        ->maxLength(500)
+                        ->columnSpanFull(),
+
+                    Textarea::make('cv_data.summary')
+                        ->label('Ringkasan Kualifikasi & Kepakaran')
+                        ->rows(4)
+                        ->columnSpanFull(),
+
+                    TagsInput::make('cv_data.skills')
+                        ->label('Bidang Kepakaran Utama')
+                        ->placeholder('Ketik lalu tekan Enter')
+                        ->columnSpanFull(),
+
+                    Repeater::make('cv_data.education')
+                        ->label('Riwayat Pendidikan Tinggi')
+                        ->addActionLabel('Tambah Pendidikan')
+                        ->reorderable()
+                        ->collapsible()
+                        ->defaultItems(0)
+                        ->schema([
+                            TextInput::make('degree')
+                                ->label('Jenjang / Gelar')
+                                ->placeholder('Contoh: Doktor (S3)')
+                                ->required(),
+                            TextInput::make('period')
+                                ->label('Tahun / Periode')
+                                ->placeholder('Contoh: 2019 – 2025'),
+                            TextInput::make('institution')
+                                ->label('Perguruan Tinggi')
+                                ->required(),
+                            TextInput::make('field')
+                                ->label('Program Studi / Fokus Riset'),
+                        ])
+                        ->columns(2)
+                        ->columnSpanFull(),
+
+                    Repeater::make('cv_data.experience')
+                        ->label('Pengalaman Akademik & Profesional')
+                        ->addActionLabel('Tambah Pengalaman')
+                        ->reorderable()
+                        ->collapsible()
+                        ->defaultItems(0)
+                        ->schema([
+                            TextInput::make('role')
+                                ->label('Jabatan / Peran')
+                                ->required(),
+                            TextInput::make('period')
+                                ->label('Periode')
+                                ->placeholder('Contoh: 2022 – Sekarang'),
+                            TextInput::make('organization')
+                                ->label('Instansi / Organisasi')
+                                ->columnSpanFull(),
+                            Textarea::make('description')
+                                ->label('Deskripsi Tugas & Kontribusi')
+                                ->rows(2)
+                                ->columnSpanFull(),
+                        ])
+                        ->columns(2)
+                        ->columnSpanFull(),
+
+                    Repeater::make('cv_data.researches')
+                        ->label('Pengalaman Penelitian & Kajian Terapan')
+                        ->addActionLabel('Tambah Penelitian')
+                        ->reorderable()
+                        ->collapsible()
+                        ->defaultItems(0)
+                        ->schema([
+                            TextInput::make('year')
+                                ->label('Tahun')
+                                ->placeholder('2025'),
+                            TextInput::make('role')
+                                ->label('Peran')
+                                ->placeholder('Ketua Peneliti / Anggota'),
+                            TextInput::make('title')
+                                ->label('Judul Penelitian / Kajian')
+                                ->required()
+                                ->columnSpanFull(),
+                            TextInput::make('institution')
+                                ->label('Skema / Institusi')
+                                ->columnSpanFull(),
+                        ])
+                        ->columns(2)
+                        ->columnSpanFull(),
+
+                    Repeater::make('cv_data.core_capabilities')
+                        ->label('Kompetensi Inti / Bidang Kepakaran Detail')
+                        ->addActionLabel('Tambah Kompetensi')
+                        ->reorderable()
+                        ->collapsible()
+                        ->defaultItems(0)
+                        ->schema([
+                            TextInput::make('title')
+                                ->label('Judul Kompetensi')
+                                ->required(),
+                            Textarea::make('description')
+                                ->label('Uraian Kompetensi')
+                                ->rows(2),
+                        ])
+                        ->columnSpanFull(),
+
+                    Repeater::make('cv_data.publication_metrics')
+                        ->label('Ringkasan Metrik Publikasi (Scopus / Scholar / SINTA)')
+                        ->addActionLabel('Tambah Metrik')
+                        ->reorderable()
+                        ->collapsible()
+                        ->defaultItems(0)
+                        ->schema([
+                            TextInput::make('source')
+                                ->label('Basis Data Indeksasi')
+                                ->placeholder('Scopus / Google Scholar / SINTA')
+                                ->required(),
+                            TextInput::make('documents')
+                                ->label('Jumlah Dokumen')
+                                ->placeholder('5'),
+                            TextInput::make('citations')
+                                ->label('Total Sitasi')
+                                ->placeholder('51'),
+                            TextInput::make('h_index')
+                                ->label('H-Index')
+                                ->placeholder('4'),
+                            TextInput::make('notes')
+                                ->label('Keterangan Tambahan')
+                                ->placeholder('i10-Index: 3')
+                                ->columnSpanFull(),
+                        ])
+                        ->columns(2)
+                        ->columnSpanFull(),
+
+                    Repeater::make('cv_data.publications')
+                        ->label('Daftar Publikasi Ilmiah Pilihan')
+                        ->addActionLabel('Tambah Publikasi')
+                        ->reorderable()
+                        ->collapsible()
+                        ->defaultItems(0)
+                        ->schema([
+                            Textarea::make('citation')
+                                ->label('Sitasi / Judul Publikasi')
+                                ->rows(2)
+                                ->required(),
+                        ])
+                        ->columnSpanFull(),
+
+                ])
+                ->columns(2),
 
             // ==========================================
             // INFORMASI KONTAK

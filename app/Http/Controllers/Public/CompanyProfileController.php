@@ -83,6 +83,33 @@ class CompanyProfileController extends Controller
     }
 
     /**
+     * Halaman CV Lengkap Tim Ahli.
+     */
+    public function expertDetail(string $slug): Response
+    {
+        $expert = TeamMember::active()
+            ->experts()
+            ->where('slug', $slug)
+            ->firstOrFail([
+                'id',
+                'name',
+                'slug',
+                'position',
+                'expertise',
+                'biography',
+                'cv_data',
+                'photo',
+                'email',
+                'linkedin_url',
+            ]);
+
+        return Inertia::render('Company/ExpertCv', [
+            'title' => $expert->name,
+            'expert' => $expert,
+        ]);
+    }
+
+    /**
      * Halaman Struktur Organisasi.
      */
     public function organizationStructure(): Response

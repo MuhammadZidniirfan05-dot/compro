@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
-import { Head } from "@inertiajs/vue3";
+import { Head, Link } from "@inertiajs/vue3";
 
 import PublicLayout from "../../layouts/PublicLayout.vue";
 import { useSiteSettings } from "../../composables/useSiteSettings";
@@ -1246,39 +1246,18 @@ onUnmounted(() => {
                                 </span>
                                 <p
                                     v-if="expert.biography"
-                                    class="mt-2 flex-1 whitespace-pre-line text-[11px] leading-relaxed text-ink-muted sm:mt-2.5 sm:text-xs lg:text-sm"
-                                    :class="
-                                        isExpertExpanded(expert.id)
-                                            ? ''
-                                            : 'line-clamp-3'
-                                    "
+                                    class="mt-2 line-clamp-3 flex-1 whitespace-pre-line text-[11px] leading-relaxed text-ink-muted sm:mt-2.5 sm:text-xs lg:text-sm"
                                 >
                                     {{ cleanHtmlText(expert.biography) }}
                                 </p>
-                                <button
-                                    v-if="
-                                        expert.biography &&
-                                        hasLongBio(expert.biography)
-                                    "
-                                    type="button"
-                                    @click="toggleExpertBio(expert.id)"
-                                    class="mt-2 inline-flex w-fit items-center gap-1 text-[11px] font-semibold text-brand-blue transition hover:text-brand-navy sm:text-xs"
+                                <Link
+                                    v-if="expert.slug"
+                                    :href="`/tim-ahli/${expert.slug}`"
+                                    class="mt-2.5 inline-flex w-fit items-center gap-1 text-[11px] font-semibold text-brand-blue transition hover:text-brand-navy sm:text-xs"
                                 >
-                                    <span>
-                                        {{
-                                            isExpertExpanded(expert.id)
-                                                ? "Tutup"
-                                                : "Selengkapnya"
-                                        }}
-                                    </span>
-                                    <span>
-                                        {{
-                                            isExpertExpanded(expert.id)
-                                                ? "↑"
-                                                : "→"
-                                        }}
-                                    </span>
-                                </button>
+                                    <span>Selengkapnya</span>
+                                    <span>→</span>
+                                </Link>
                             </div>
                         </article>
                     </div>

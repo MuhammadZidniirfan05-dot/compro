@@ -16,6 +16,7 @@ class TeamMember extends Model
         'position',
         'expertise',
         'biography',
+        'cv_data',
         'photo',
         'email',
         'linkedin_url',
@@ -26,6 +27,7 @@ class TeamMember extends Model
     protected function casts(): array
     {
         return [
+            'cv_data' => 'array',
             'sort_order' => 'integer',
             'is_active' => 'boolean',
         ];
