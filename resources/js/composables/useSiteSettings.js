@@ -49,7 +49,7 @@ export function useSiteSettings() {
     const companyAddress = computed(() => getSetting("company_address", ""));
 
     const companyMapCoordinates = computed(() =>
-        getSetting("company_map_coordinates", "-7.01157, 110.39642"),
+        getSetting("company_map_coordinates", "-7.0125275, 110.3982596"),
     );
 
     const googleMapsApiKey = computed(

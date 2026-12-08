@@ -30,9 +30,11 @@ const resolvedPhone = computed(
 );
 
 const directMapsUrl = computed(() => {
-    const target =
-        (companyMapCoordinates.value || "").trim() || resolvedAddress.value;
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(target)}`;
+    const coords = (companyMapCoordinates.value || "").trim();
+    if (!coords || coords === "-7.0125275, 110.3982596") {
+        return "https://maps.app.goo.gl/sacRjnEoJGMfxkcF9";
+    }
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coords)}`;
 });
 
 const form = useForm({

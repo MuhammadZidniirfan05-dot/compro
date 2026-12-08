@@ -102,7 +102,7 @@ class SiteSettingSeeder extends Seeder
             [
                 'group' => 'contact',
                 'key' => 'company_map_coordinates',
-                'value' => '-7.01157, 110.39642',
+                'value' => '-7.0125275, 110.3982596',
                 'type' => 'text',
                 'is_public' => true,
                 'sort_order' => 9,

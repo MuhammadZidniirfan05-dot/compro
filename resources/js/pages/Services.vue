@@ -481,39 +481,13 @@ function selectDivisionFromHero(id) {
 
                     <!-- LAYOUT 3: EDITORIAL PUTIH + FOTO CUTOUT ARCH KIRI + 3 IKON MINIMALIS KANAN -->
                     <div v-else-if="divisionLayout(division, dIdx) === 'navy-glass'">
-                        <!-- Baris Atas: Eyebrow Kiri + Judul Editorial Besar Kanan -->
-                        <div
-                            class="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-12"
-                        >
-                            <div class="inline-flex items-center gap-2.5 lg:col-span-5">
-                                <span
-                                    class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-ice text-brand-navy"
-                                >
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.8"
-                                        class="h-4 w-4"
-                                    >
-                                        <circle cx="12" cy="12" r="9" />
-                                        <polygon
-                                            points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"
-                                        />
-                                    </svg>
-                                </span>
-                                <span class="text-xs font-semibold text-slate-600">
-                                    {{ division.shortLabel || "Layanan Terpadu" }}
-                                </span>
-                            </div>
-
-                            <div class="lg:col-span-7">
-                                <h2
-                                    class="font-display text-2xl font-normal uppercase leading-[1.12] tracking-[0.01em] text-brand-navy sm:text-3xl lg:text-[40px]"
-                                >
-                                    {{ division.name }}
-                                </h2>
-                            </div>
+                        <!-- Baris Atas: Judul Editorial Besar -->
+                        <div>
+                            <h2
+                                class="max-w-3xl font-display text-2xl font-extrabold uppercase leading-[1.12] tracking-[0.01em] text-brand-navy sm:text-3xl lg:text-[40px]"
+                            >
+                                {{ division.name }}
+                            </h2>
                         </div>
 
                         <!-- Baris Utama: Foto Cutout Arsitektural Kiri + Ringkasan & 3 Ikon Layanan Kanan -->
