@@ -1234,7 +1234,7 @@ onUnmounted(() => {
                                     {{ expert.position }}
                                 </p>
                                 <h3
-                                    class="mt-0.5 text-sm font-bold text-brand-navy sm:mt-1 sm:text-base lg:text-lg"
+                                    class="mt-0.5 text-center text-sm font-bold text-brand-navy sm:mt-1 sm:text-base lg:text-lg"
                                 >
                                     {{ expert.name }}
                                 </h3>
