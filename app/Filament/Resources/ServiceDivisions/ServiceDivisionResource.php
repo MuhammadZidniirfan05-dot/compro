@@ -29,6 +29,8 @@ class ServiceDivisionResource extends Resource
 
     protected static ?int $navigationSort = 6;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     public static function form(Schema $schema): Schema
     {
         return ServiceDivisionForm::configure($schema);
