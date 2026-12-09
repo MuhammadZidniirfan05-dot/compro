@@ -76,7 +76,70 @@ const heroSlides = [
 ];
 
 const activeSlide = ref(0);
+const scrollProgress = ref(0);
 let slideTimer = null;
+let sectionObserver = null;
+
+function handleScrollProgress() {
+    if (typeof window === "undefined") return;
+    const doc = document.documentElement;
+    const maxScroll = doc.scrollHeight - window.innerHeight;
+    scrollProgress.value =
+        maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
+}
+
+function initFadeSections() {
+    if (typeof window === "undefined") return;
+
+    const elements = Array.from(
+        document.querySelectorAll("[data-fade-section]"),
+    );
+
+    if (!elements.length) return;
+
+    const reduceMotion = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+    )?.matches;
+
+    if (reduceMotion || typeof IntersectionObserver === "undefined") {
+        elements.forEach((el) => el.classList.add("fade-section-visible"));
+        return;
+    }
+
+    elements.forEach((el) => {
+        el.classList.add("fade-section", "fade-section-hidden");
+        const children = Array.from(
+            el.querySelectorAll("article, .grid > a.group, blockquote"),
+        );
+        children.forEach((child, idx) => {
+            child.classList.add("stagger-item");
+            child.style.setProperty(
+                "--stagger-delay",
+                `${Math.min(idx, 6) * 85}ms`,
+            );
+        });
+    });
+
+    sectionObserver = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("fade-section-visible");
+                    entry.target.classList.remove("fade-section-hidden");
+                } else {
+                    entry.target.classList.remove("fade-section-visible");
+                    entry.target.classList.add("fade-section-hidden");
+                }
+            }
+        },
+        {
+            threshold: 0.05,
+            rootMargin: "0px 0px -40px 0px",
+        },
+    );
+
+    elements.forEach((el) => sectionObserver.observe(el));
+}
 
 function startTimer() {
     stopTimer();
@@ -99,10 +162,18 @@ function selectSlide(idx) {
 
 onMounted(() => {
     startTimer();
+    initFadeSections();
+    handleScrollProgress();
+    window.addEventListener("scroll", handleScrollProgress, { passive: true });
 });
 
 onUnmounted(() => {
     stopTimer();
+    window.removeEventListener("scroll", handleScrollProgress);
+    if (sectionObserver) {
+        sectionObserver.disconnect();
+        sectionObserver = null;
+    }
 });
 
 const triptychSlides = computed(() => {
@@ -201,6 +272,13 @@ function formatStatus(status) {
     />
 
     <PublicLayout :transparent-header="true">
+        <!-- Scroll Progress Indicator -->
+        <div
+            aria-hidden="true"
+            class="pointer-events-none fixed left-0 top-0 z-50 h-[3px] bg-gradient-to-r from-brand-blue via-sky-400 to-brand-navy transition-[width] duration-150 ease-out"
+            :style="{ width: `${scrollProgress}%` }"
+        />
+
         <!-- ===================================================== -->
         <!-- SECTION 1: HERO BACKGROUND 3 GAMBAR (TIAP 3 DETIK)    -->
         <!-- ===================================================== -->
@@ -378,7 +456,8 @@ function formatStatus(status) {
         <!-- SECTION 2: STRIP 4 PILAR (IKON JPG) + KARTU FITUR     -->
         <!-- ===================================================== -->
         <section
-            class="relative z-20 bg-gradient-to-b from-white via-brand-mist/70 via-20% to-brand-mist pb-8 pt-2 sm:pb-10 sm:pt-3"
+            data-fade-section="up"
+            class="relative z-20 overflow-x-hidden bg-gradient-to-b from-white via-brand-mist/70 via-20% to-brand-mist pb-8 pt-2 sm:pb-10 sm:pt-3"
         >
             <div class="mx-auto max-w-6xl px-5 sm:px-8">
                 <!-- Strip Putih Horizontal 4 Pilar: Mobile 2 kolom, Tablet 4 kolom ringkas, Desktop 4 kolom penuh -->
@@ -553,7 +632,7 @@ function formatStatus(status) {
         <!-- ===================================================== -->
         <!-- SECTION 5: SAMBUTAN & QUOTE DIREKTUR (VERTIKAL)       -->
         <!-- ===================================================== -->
-        <section class="relative z-20 bg-white py-8 sm:py-10 lg:py-12">
+        <section data-fade-section="left" class="relative z-20 overflow-x-hidden bg-white py-8 sm:py-10 lg:py-12">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div
                     class="relative overflow-hidden rounded-[24px] border border-brand-blue/15 bg-gradient-to-br from-brand-ice/80 via-brand-mist to-white p-5 shadow-ambient sm:rounded-[28px] sm:p-7 md:p-8 lg:p-12"
@@ -609,17 +688,8 @@ function formatStatus(status) {
                         <!-- Kolom Kanan: Quote Direktur, CTA & Metrik -->
                         <div class="md:col-span-7">
                             <div class="text-center md:text-left">
-                                <p
-                                    class="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-blue lg:gap-2.5 lg:text-[11px]"
-                                >
-                                    <span
-                                        class="h-[2px] w-4 rounded-full bg-brand-blue/60 lg:w-5"
-                                    />
-                                    <span>Visi &amp; Kepemimpinan</span>
-                                </p>
-
                                 <h2
-                                    class="mt-2.5 text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-brand-navy sm:text-3xl md:text-[32px] lg:mt-3 lg:text-[46px] lg:leading-[1.08]"
+                                    class="text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-brand-navy sm:text-3xl md:text-[32px] lg:text-[46px] lg:leading-[1.08]"
                                 >
                                     Riset Terapan.
                                     <span
@@ -708,23 +778,15 @@ function formatStatus(status) {
         <!-- ===================================================== -->
         <!-- SECTION 6: BERITA (EDITORIAL FEATURED + LIST)         -->
         <!-- ===================================================== -->
-        <section class="relative z-20 bg-surface py-8 sm:py-10 lg:py-12">
+        <section data-fade-section="right" class="relative z-20 overflow-x-hidden bg-surface py-8 sm:py-10 lg:py-12">
             <div class="mx-auto max-w-7xl px-5 sm:px-8">
                 <!-- Header Editorial -->
                 <div
                     class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
                 >
                     <div class="max-w-2xl">
-                        <p
-                            class="inline-flex items-center gap-2 rounded-full border border-brand-blue/20 bg-brand-ice/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.15em] text-brand-blue"
-                        >
-                            <span
-                                class="h-1.5 w-1.5 rounded-full bg-brand-blue"
-                            />
-                            <span>Kabar &amp; Sorotan Terbaru</span>
-                        </p>
                         <h2
-                            class="mt-3 text-3xl font-extrabold tracking-[-0.025em] text-brand-navy sm:text-[40px] sm:leading-[1.1]"
+                            class="text-3xl font-extrabold tracking-[-0.025em] text-brand-navy sm:text-[40px] sm:leading-[1.1]"
                         >
                             Berita
                             <span
@@ -878,7 +940,7 @@ function formatStatus(status) {
         <!-- ===================================================== -->
         <!-- SECTION 7: CTA SELINGAN (KEMITRAAN & SOLUSI RISET)    -->
         <!-- ===================================================== -->
-        <section class="relative z-20 bg-white py-6 sm:py-8">
+        <section data-fade-section="down" class="relative z-20 overflow-x-hidden bg-white py-6 sm:py-8">
             <div class="mx-auto max-w-7xl px-5 sm:px-8">
                 <div
                     class="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-brand-navy via-[#0a2558] to-brand-blue p-7 text-white shadow-xl shadow-brand-navy/15 sm:p-10 lg:px-12 lg:py-11"
@@ -894,16 +956,8 @@ function formatStatus(status) {
                         class="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10"
                     >
                         <div class="lg:col-span-7">
-                            <p
-                                class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.15em] text-sky-200 backdrop-blur-sm"
-                            >
-                                <span
-                                    class="h-1.5 w-1.5 rounded-full bg-sky-300"
-                                />
-                                <span>Kemitraan &amp; Solusi</span>
-                            </p>
                             <h2
-                                class="mt-3 text-2xl font-extrabold leading-snug tracking-[-0.02em] text-white sm:text-3xl lg:text-[34px]"
+                                class="text-2xl font-extrabold leading-snug tracking-[-0.02em] text-white sm:text-3xl lg:text-[34px]"
                             >
                                 Punya Tantangan Riset atau Kebutuhan
                                 <span
@@ -945,23 +999,15 @@ function formatStatus(status) {
         <!-- ===================================================== -->
         <!-- SECTION 8: PROJECT IT (SPOTLIGHT + GRID)              -->
         <!-- ===================================================== -->
-        <section class="relative z-20 bg-surface py-8 sm:py-10 lg:py-12">
+        <section data-fade-section="left" class="relative z-20 overflow-x-hidden bg-surface py-8 sm:py-10 lg:py-12">
             <div class="mx-auto max-w-7xl px-5 sm:px-8">
                 <!-- Header -->
                 <div
                     class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
                 >
                     <div class="max-w-2xl">
-                        <p
-                            class="inline-flex items-center gap-2 rounded-full border border-brand-blue/20 bg-brand-ice/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.15em] text-brand-blue"
-                        >
-                            <span
-                                class="h-1.5 w-1.5 rounded-full bg-brand-blue"
-                            />
-                            <span>Sistem &amp; Platform Digital</span>
-                        </p>
                         <h2
-                            class="mt-3 text-3xl font-extrabold tracking-[-0.025em] text-brand-navy sm:text-[40px] sm:leading-[1.1]"
+                            class="text-3xl font-extrabold tracking-[-0.025em] text-brand-navy sm:text-[40px] sm:leading-[1.1]"
                         >
                             Portofolio
                             <span
@@ -1149,23 +1195,15 @@ function formatStatus(status) {
         <!-- ===================================================== -->
         <!-- SECTION 9: PROJECT TEKNOLOGI (WINDOW-FRAME GRID)      -->
         <!-- ===================================================== -->
-        <section class="relative z-20 bg-white py-8 sm:py-10 lg:py-12">
+        <section data-fade-section="right" class="relative z-20 overflow-x-hidden bg-white py-8 sm:py-10 lg:py-12">
             <div class="mx-auto max-w-7xl px-5 sm:px-8">
                 <!-- Header -->
                 <div
                     class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
                 >
                     <div class="max-w-2xl">
-                        <p
-                            class="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-blue"
-                        >
-                            <span
-                                class="h-[2px] w-5 rounded-full bg-brand-blue/60"
-                            />
-                            <span>Rekayasa Lapangan &amp; IoT</span>
-                        </p>
                         <h2
-                            class="mt-2.5 text-3xl font-extrabold tracking-[-0.025em] text-brand-navy sm:text-[40px] sm:leading-[1.1]"
+                            class="text-3xl font-extrabold tracking-[-0.025em] text-brand-navy sm:text-[40px] sm:leading-[1.1]"
                         >
                             Project
                             <span
@@ -1326,7 +1364,7 @@ function formatStatus(status) {
         <!-- ===================================================== -->
         <!-- SECTION 10: CTA KECIL (PENUTUP SEBELUM FOOTER)        -->
         <!-- ===================================================== -->
-        <section class="relative z-20 bg-white pb-12 pt-2 sm:pb-14">
+        <section data-fade-section="up" class="relative z-20 overflow-x-hidden bg-white pb-12 pt-2 sm:pb-14">
             <div class="mx-auto max-w-7xl px-5 sm:px-8">
                 <div
                     class="flex flex-col items-start justify-between gap-5 rounded-[22px] border border-brand-blue/15 bg-gradient-to-r from-brand-mist via-brand-ice/70 to-white px-6 py-6 shadow-2xs sm:flex-row sm:items-center sm:px-8"
@@ -1365,3 +1403,61 @@ function formatStatus(status) {
         </section>
     </PublicLayout>
 </template>
+
+<style scoped>
+.fade-section {
+    transition:
+        opacity 1100ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+    backface-visibility: hidden;
+}
+
+.fade-section-hidden {
+    opacity: 0;
+}
+
+.fade-section-hidden[data-fade-section="up"] {
+    transform: translate3d(0, 36px, 0);
+}
+
+.fade-section-hidden[data-fade-section="down"] {
+    transform: translate3d(0, -32px, 0);
+}
+
+.fade-section-hidden[data-fade-section="left"] {
+    transform: translate3d(-44px, 0, 0);
+}
+
+.fade-section-hidden[data-fade-section="right"] {
+    transform: translate3d(44px, 0, 0);
+}
+
+.fade-section-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+:deep(.stagger-item) {
+    transition:
+        opacity 900ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--stagger-delay, 0ms);
+    will-change: opacity, transform;
+    backface-visibility: hidden;
+}
+
+.fade-section-hidden :deep(.stagger-item) {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+}
+
+.fade-section-visible :deep(.stagger-item) {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+.fade-section-visible :deep(article:hover) {
+    transform: translate3d(0, -4px, 0);
+}
+</style>
