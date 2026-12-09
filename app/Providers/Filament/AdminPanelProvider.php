@@ -37,6 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ->strictAuthorization()
 
             // KONFIGURASI PANEL
+            ->favicon(asset('favicon.png'))
             ->colors([
                 'primary' => Color::Amber,
             ])

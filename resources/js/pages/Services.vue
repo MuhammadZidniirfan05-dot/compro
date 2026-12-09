@@ -163,10 +163,10 @@ const visibleDivisions = computed(() => {
 });
 
 const divisionImages = {
-    "ti-keamanan-digital": "/images/hero/hero-2.jpg",
-    "manajemen-sdm": "/images/hero/hero-3.jpg",
-    "arsitektur-teknik-transportasi": "/images/tujuan-ilustrasi.jpg",
-    "manajemen-acara": "/images/nilai-ilustrasi.jpg",
+    "ti-keamanan-digital": "/images/services/ti-keamanan-digital.jpg",
+    "manajemen-sdm": "/images/services/manajemen-sdm.jpg",
+    "arsitektur-teknik-transportasi": "/images/services/arsitektur-teknik.jpg",
+    "manajemen-acara": "/images/services/manajemen-acara.jpg",
 };
 
 function divisionKey(division) {
@@ -177,7 +177,7 @@ function divisionImage(division) {
     return (
         mediaUrl(division.image) ||
         divisionImages[divisionKey(division)] ||
-        "/images/hero/hero-2.jpg"
+        "/images/services/ti-keamanan-digital.jpg"
     );
 }
 

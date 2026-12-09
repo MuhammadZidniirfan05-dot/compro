@@ -289,7 +289,9 @@ class SearchController extends Controller
                 'position',
                 'expertise',
                 'biography',
-            ]
+            ],
+            false,
+            true
         )->map(fn ($member) => [
 
             'type' => 'team',
@@ -307,13 +309,23 @@ class SearchController extends Controller
                     ?: $member->biography
             ),
 
-            'url' => route(
-                $member->member_type === 'executive_director'
-                    ? 'company.executive-director'
-                    : 'company.experts',
-                [],
-                false
-            ),
+            'url' => match (true) {
+                $member->member_type === 'executive_director' => route(
+                    'company.executive-director',
+                    [],
+                    false
+                ),
+                filled($member->slug) => route(
+                    'company.experts.show',
+                    ['slug' => $member->slug],
+                    false
+                ),
+                default => route(
+                    'company.experts',
+                    [],
+                    false
+                ),
+            },
 
         ]);
     }
@@ -424,32 +436,42 @@ class SearchController extends Controller
         Builder $query,
         string $keyword,
         array $columns,
-        bool $searchTechnologies = false
+        bool $searchTechnologies = false,
+        bool $searchCvData = false
     ): Collection {
 
+        $normalized = mb_strtolower($keyword, 'UTF-8');
         $pattern = '%' . str_replace(
             ['!', '%', '_'],
             ['!!', '!%', '!_'],
-            $keyword
+            $normalized
         ) . '%';
 
         return $query
             ->where(function (Builder $query) use (
                 $columns,
                 $pattern,
-                $searchTechnologies
+                $searchTechnologies,
+                $searchCvData
             ) {
 
                 foreach ($columns as $column) {
                     $query->orWhereRaw(
-                        "`{$column}` LIKE ? ESCAPE '!'",
+                        "LOWER(`{$column}`) LIKE ? ESCAPE '!'",
                         [$pattern]
                     );
                 }
 
                 if ($searchTechnologies) {
                     $query->orWhereRaw(
-                        "CAST(technologies AS CHAR) LIKE ? ESCAPE '!'",
+                        "LOWER(CAST(technologies AS CHAR)) LIKE ? ESCAPE '!'",
+                        [$pattern]
+                    );
+                }
+
+                if ($searchCvData) {
+                    $query->orWhereRaw(
+                        "LOWER(CAST(cv_data AS CHAR)) LIKE ? ESCAPE '!'",
                         [$pattern]
                     );
                 }

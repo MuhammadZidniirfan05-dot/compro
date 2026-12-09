@@ -548,7 +548,7 @@ onUnmounted(() => {
                             <p
                                 class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-blue"
                             >
-                                01 · Arah &amp; Komitmen
+                                Arah &amp; Komitmen
                             </p>
                             <h1
                                 class="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-brand-navy sm:text-3xl lg:text-5xl"
@@ -793,7 +793,7 @@ onUnmounted(() => {
                             <p
                                 class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-blue"
                             >
-                                02 · Sasaran Strategis
+                                Sasaran Strategis
                             </p>
                             <h2
                                 class="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-brand-navy sm:text-3xl lg:text-5xl"
@@ -928,7 +928,7 @@ onUnmounted(() => {
                         <p
                             class="mt-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-blue"
                         >
-                            03 · Budaya &amp; Etika Kerja
+                            Budaya &amp; Etika Kerja
                         </p>
                         <h2
                             class="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-brand-navy sm:text-3xl lg:text-5xl"
@@ -1059,7 +1059,7 @@ onUnmounted(() => {
                             <p
                                 class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-blue"
                             >
-                                04 · Kepemimpinan
+                                Kepemimpinan
                             </p>
                             <h2
                                 class="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-brand-navy sm:text-3xl lg:text-5xl"
@@ -1156,7 +1156,7 @@ onUnmounted(() => {
                             <p
                                 class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-blue"
                             >
-                                05 · Peneliti &amp; Praktisi
+                                Peneliti &amp; Praktisi
                             </p>
                             <h2
                                 class="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-brand-navy sm:text-3xl lg:text-5xl"
@@ -1299,7 +1299,7 @@ onUnmounted(() => {
                         <p
                             class="mt-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-blue"
                         >
-                            06 · Tata Kelola
+                            Tata Kelola
                         </p>
                         <h2
                             class="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-brand-navy sm:text-3xl lg:text-5xl"
