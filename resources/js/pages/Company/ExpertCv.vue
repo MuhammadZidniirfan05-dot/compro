@@ -4,7 +4,7 @@ import { computed } from "vue";
 
 import PublicLayout from "../../layouts/PublicLayout.vue";
 import { useSiteSettings } from "../../composables/useSiteSettings";
-import { mediaUrl } from "../../utils/media";
+import { mediaUrl, safeHttpUrl } from "../../utils/media";
 
 const props = defineProps({
     title: { type: String, default: "Curriculum Vitae" },
@@ -59,11 +59,14 @@ const publicationList = computed(() =>
 
 const profileLinks = computed(() =>
     [
-        { label: "LinkedIn", url: props.expert?.linkedin_url },
-        { label: "Google Scholar", url: cv.value?.google_scholar_url },
-        { label: "SINTA", url: cv.value?.sinta_url },
-        { label: "PDDIKTI", url: cv.value?.pddikti_url },
-        { label: "ORCID", url: cv.value?.orcid_url },
+        { label: "LinkedIn", url: safeHttpUrl(props.expert?.linkedin_url) },
+        {
+            label: "Google Scholar",
+            url: safeHttpUrl(cv.value?.google_scholar_url),
+        },
+        { label: "SINTA", url: safeHttpUrl(cv.value?.sinta_url) },
+        { label: "PDDIKTI", url: safeHttpUrl(cv.value?.pddikti_url) },
+        { label: "ORCID", url: safeHttpUrl(cv.value?.orcid_url) },
     ].filter((item) => Boolean(item.url)),
 );
 

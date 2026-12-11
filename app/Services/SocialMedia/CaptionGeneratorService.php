@@ -202,11 +202,6 @@ class CaptionGeneratorService
         string $tone
     ): string {
 
-        $summary = Str::limit(
-            $summary,
-            350
-        );
-
         $parts = [
             $title,
             $summary,
@@ -321,7 +316,10 @@ class CaptionGeneratorService
 
         };
 
-        if ($platform === 'facebook' && filled($sourceUrl)) {
+        if (
+            in_array($platform, ['facebook', 'instagram'], true)
+            && filled($sourceUrl)
+        ) {
 
             return $cta . "\n" . $sourceUrl;
 

@@ -2,6 +2,7 @@
 import { Head, Link } from "@inertiajs/vue3";
 
 import PublicLayout from "../../../layouts/PublicLayout.vue";
+import SafeHtml from "../../../components/SafeHtml.vue";
 import { mediaUrl } from "../../../utils/media";
 
 defineProps({
@@ -102,10 +103,10 @@ function formatDate(dateString) {
                 {{ news.excerpt }}
             </p>
 
-            <div
+            <SafeHtml
                 v-if="news.content"
+                :content="news.content"
                 class="mt-7 space-y-4 text-[15px] leading-relaxed text-slate-700 [&>blockquote]:border-l-4 [&>blockquote]:border-brand-blue/40 [&>blockquote]:pl-4 [&>blockquote]:italic [&>h2]:mt-7 [&>h2]:text-xl [&>h2]:font-bold [&>h2]:text-brand-navy [&>h3]:mt-5 [&>h3]:text-lg [&>h3]:font-bold [&>h3]:text-brand-navy [&>ol]:list-decimal [&>ol]:space-y-2 [&>ol]:pl-5 [&>ul]:list-disc [&>ul]:space-y-2 [&>ul]:pl-5"
-                v-html="news.content"
             />
 
             <div class="mt-8 border-t border-slate-200 pt-6">

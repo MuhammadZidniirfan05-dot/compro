@@ -408,7 +408,7 @@ FACEBOOK:
 INSTAGRAM:
 
 - Gunakan pembuka yang menarik dan relevan.
-- Target panjang sekitar 50 sampai 100 kata jika
+- Target panjang sekitar 100 sampai 180 kata jika
   informasi sumber mencukupi.
 - Gunakan paragraf pendek dan mudah dibaca.
 - Emoji bersifat opsional dan tidak berlebihan.

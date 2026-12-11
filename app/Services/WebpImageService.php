@@ -8,6 +8,10 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class WebpImageService
 {
+    private const MAX_DIMENSION = 6000;
+
+    private const MAX_PIXELS = 25000000;
+
     private const CONVERTIBLE_MIMES = [
         'image/jpeg',
         'image/jpg',
@@ -60,6 +64,19 @@ class WebpImageService
         $rawBinary = ($realPath && is_file($realPath)) ? @file_get_contents($realPath) : $file->get();
 
         if (! is_string($rawBinary) || $rawBinary === '') {
+            return null;
+        }
+
+        // Cegah decompression bomb / lonjakan RAM pada gambar berdimensi ekstrem.
+        $dimensions = @getimagesizefromstring($rawBinary);
+        if (
+            ! is_array($dimensions)
+            || ($dimensions[0] ?? 0) <= 0
+            || ($dimensions[1] ?? 0) <= 0
+            || $dimensions[0] > self::MAX_DIMENSION
+            || $dimensions[1] > self::MAX_DIMENSION
+            || ($dimensions[0] * $dimensions[1]) > self::MAX_PIXELS
+        ) {
             return null;
         }
 

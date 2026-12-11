@@ -2,6 +2,7 @@
 import { Head, Link } from "@inertiajs/vue3";
 
 import PublicLayout from "../../../layouts/PublicLayout.vue";
+import SafeHtml from "../../../components/SafeHtml.vue";
 import { mediaUrl, safeHttpUrl } from "../../../utils/media";
 
 defineProps({
@@ -135,10 +136,10 @@ function formatDate(dateString) {
                     <h2 class="text-lg font-bold text-brand-navy sm:text-xl">
                         Ringkasan &amp; Implementasi
                     </h2>
-                    <div
+                    <SafeHtml
                         v-if="project.description"
+                        :content="project.description"
                         class="mt-4 space-y-4 text-[15px] leading-relaxed text-slate-700 [&>h2]:mt-6 [&>h2]:text-lg [&>h2]:font-bold [&>h2]:text-brand-navy [&>ol]:list-decimal [&>ol]:space-y-2 [&>ol]:pl-5 [&>ul]:list-disc [&>ul]:space-y-2 [&>ul]:pl-5"
-                        v-html="project.description"
                     />
                 </div>
 

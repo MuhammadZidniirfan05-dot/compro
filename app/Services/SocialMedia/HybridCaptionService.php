@@ -93,6 +93,9 @@ class HybridCaptionService
                 $captions['facebook'] .=
                     "\n\n" . $sourceUrl;
 
+                $captions['instagram'] .=
+                    "\n\n" . $sourceUrl;
+
             }
 
             foreach (

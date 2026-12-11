@@ -2,6 +2,7 @@
 import { Head, Link } from "@inertiajs/vue3";
 
 import PublicLayout from "../../../layouts/PublicLayout.vue";
+import SafeHtml from "../../../components/SafeHtml.vue";
 import { mediaUrl, safeHttpUrl } from "../../../utils/media";
 
 const props = defineProps({
@@ -128,10 +129,10 @@ function statusLabel(status) {
                     <h2 class="text-lg font-bold text-brand-navy sm:text-xl">
                         Deskripsi &amp; Implementasi Lapangan
                     </h2>
-                    <div
+                    <SafeHtml
                         v-if="project.description"
+                        :content="project.description"
                         class="mt-4 space-y-4 text-[15px] leading-relaxed text-slate-700 [&>h2]:mt-6 [&>h2]:text-lg [&>h2]:font-bold [&>h2]:text-brand-navy [&>ol]:list-decimal [&>ol]:space-y-2 [&>ol]:pl-5 [&>ul]:list-disc [&>ul]:space-y-2 [&>ul]:pl-5"
-                        v-html="project.description"
                     />
 
                     <div
@@ -143,9 +144,9 @@ function statusLabel(status) {
                         >
                             Spesifikasi Teknis
                         </p>
-                        <div
+                        <SafeHtml
+                            :content="project.specifications"
                             class="mt-2.5 space-y-2 text-sm leading-relaxed text-slate-700 [&>ul]:list-disc [&>ul]:pl-5"
-                            v-html="project.specifications"
                         />
                     </div>
                 </div>
