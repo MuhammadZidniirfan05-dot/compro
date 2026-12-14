@@ -65,14 +65,14 @@ function formatDate(dateString) {
                     class="group flex flex-col overflow-hidden rounded-[22px] border border-slate-200/80 bg-white p-3.5 shadow-2xs transition duration-300 hover:-translate-y-0.5 hover:border-brand-blue/35 hover:shadow-ambient"
                 >
                     <div
-                        class="relative aspect-[16/10] overflow-hidden rounded-[16px] bg-brand-mist"
+                        class="relative aspect-[3/4] overflow-hidden rounded-[16px] border border-slate-100 bg-slate-50/70"
                     >
                         <img
                             v-if="mediaUrl(item.cover_image)"
                             :src="mediaUrl(item.cover_image)"
                             :alt="item.title"
                             loading="lazy"
-                            class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
+                            class="h-full w-full object-contain transition duration-500 ease-out group-hover:scale-[1.03]"
                         />
                         <div
                             v-else
