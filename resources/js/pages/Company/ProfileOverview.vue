@@ -430,6 +430,60 @@ watch(
     },
 );
 
+let sectionFadeObserver = null;
+
+function initFadeSections() {
+    if (typeof window === "undefined") return;
+
+    if (sectionFadeObserver) {
+        sectionFadeObserver.disconnect();
+        sectionFadeObserver = null;
+    }
+
+    const elements = Array.from(
+        document.querySelectorAll("[data-fade-section]"),
+    );
+
+    if (!elements.length) return;
+
+    if (reducedMotion.value || typeof IntersectionObserver === "undefined") {
+        elements.forEach((el) => el.classList.add("fade-section-visible"));
+        return;
+    }
+
+    elements.forEach((el) => {
+        el.classList.add("fade-section", "fade-section-hidden");
+        const children = Array.from(el.querySelectorAll("article"));
+        children.forEach((child, idx) => {
+            child.classList.add("stagger-item");
+            child.style.setProperty(
+                "--stagger-delay",
+                `${Math.min(idx, 6) * 85}ms`,
+            );
+        });
+    });
+
+    sectionFadeObserver = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("fade-section-visible");
+                    entry.target.classList.remove("fade-section-hidden");
+                } else {
+                    entry.target.classList.remove("fade-section-visible");
+                    entry.target.classList.add("fade-section-hidden");
+                }
+            }
+        },
+        {
+            threshold: 0.08,
+            rootMargin: "-4% 0px -4% 0px",
+        },
+    );
+
+    elements.forEach((el) => sectionFadeObserver.observe(el));
+}
+
 onMounted(async () => {
     if (typeof window === "undefined") return;
     reducedMotion.value = window.matchMedia(
@@ -438,6 +492,7 @@ onMounted(async () => {
 
     await nextTick();
     updateFloatingLogoPosition();
+    initFadeSections();
 
     if (typeof ResizeObserver !== "undefined" && stageContainerRef.value) {
         resizeObserver = new ResizeObserver(scheduleLogoUpdate);
@@ -454,6 +509,8 @@ onMounted(async () => {
 
 onUnmounted(() => {
     resizeObserver?.disconnect();
+    sectionFadeObserver?.disconnect();
+    sectionFadeObserver = null;
     if (glideTimer) {
         clearTimeout(glideTimer);
         glideTimer = null;
@@ -521,9 +578,12 @@ onUnmounted(() => {
             <!-- ===================================================== -->
             <section
                 id="visi-misi"
-                class="scroll-mt-24 border-b border-brand-blue/10 bg-gradient-to-b from-[#E6F0FD] via-[#F4F8FF] to-white pb-9 pt-4 sm:pb-12 sm:pt-6 lg:pb-16 lg:pt-8"
+                class="scroll-mt-24 overflow-x-hidden border-b border-brand-blue/10 bg-gradient-to-b from-[#E6F0FD] via-[#F4F8FF] to-white pb-9 pt-4 sm:pb-12 sm:pt-6 lg:pb-16 lg:pt-8"
             >
-                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div
+                    data-fade-section="up"
+                    class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+                >
                     <div
                         class="flex flex-row items-center gap-3 sm:gap-5 md:gap-6 lg:gap-8"
                     >
@@ -783,9 +843,12 @@ onUnmounted(() => {
             <!-- ===================================================== -->
             <section
                 id="tujuan-perusahaan"
-                class="scroll-mt-24 border-b border-brand-blue/10 bg-gradient-to-br from-[#EDF4FD] via-[#F6FAFF] to-[#E6F0FD] py-9 sm:py-12 lg:py-16"
+                class="scroll-mt-24 overflow-x-hidden border-b border-brand-blue/10 bg-gradient-to-br from-[#EDF4FD] via-[#F6FAFF] to-[#E6F0FD] py-9 sm:py-12 lg:py-16"
             >
-                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div
+                    data-fade-section="left"
+                    class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+                >
                     <div
                         class="flex flex-row items-center justify-between gap-3 sm:gap-5 md:gap-6 lg:gap-8"
                     >
@@ -904,9 +967,12 @@ onUnmounted(() => {
             <!-- ===================================================== -->
             <section
                 id="nilai-perusahaan"
-                class="scroll-mt-24 border-b border-brand-blue/10 bg-gradient-to-b from-white via-[#F1F7FE] to-[#E6F0FC] py-9 sm:py-12 lg:py-16"
+                class="scroll-mt-24 overflow-x-hidden border-b border-brand-blue/10 bg-gradient-to-b from-white via-[#F1F7FE] to-[#E6F0FC] py-9 sm:py-12 lg:py-16"
             >
-                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div
+                    data-fade-section="right"
+                    class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+                >
                     <div class="flex flex-col items-center text-center">
                         <!-- Dock 03: Tengah -->
                         <div
@@ -1032,9 +1098,12 @@ onUnmounted(() => {
             <!-- ===================================================== -->
             <section
                 id="direktur-eksekutif"
-                class="scroll-mt-24 border-b border-brand-blue/15 bg-gradient-to-br from-[#DCEAFD] via-[#EBF3FC] to-[#F5F9FF] py-9 sm:py-12 lg:py-16"
+                class="scroll-mt-24 overflow-x-hidden border-b border-brand-blue/15 bg-gradient-to-br from-[#DCEAFD] via-[#EBF3FC] to-[#F5F9FF] py-9 sm:py-12 lg:py-16"
             >
-                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div
+                    data-fade-section="down"
+                    class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+                >
                     <div
                         class="flex flex-row items-center gap-3 sm:gap-5 md:gap-6 lg:gap-8"
                     >
@@ -1146,9 +1215,12 @@ onUnmounted(() => {
             <!-- ===================================================== -->
             <section
                 id="tim-ahli"
-                class="scroll-mt-24 border-b border-brand-blue/10 bg-gradient-to-b from-white via-[#F5F9FF] to-[#E9F2FD] py-9 sm:py-12 lg:py-16"
+                class="scroll-mt-24 overflow-x-hidden border-b border-brand-blue/10 bg-gradient-to-b from-white via-[#F5F9FF] to-[#E9F2FD] py-9 sm:py-12 lg:py-16"
             >
-                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div
+                    data-fade-section="left"
+                    class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+                >
                     <div
                         class="flex flex-row items-center justify-between gap-3 sm:gap-5 md:gap-6 lg:gap-8"
                     >
@@ -1275,9 +1347,12 @@ onUnmounted(() => {
             <!-- ===================================================== -->
             <section
                 id="struktur-organisasi"
-                class="scroll-mt-24 border-b border-brand-blue/10 bg-gradient-to-br from-[#E5EFFD] via-[#F2F7FE] to-white py-9 sm:py-12 lg:py-16"
+                class="scroll-mt-24 overflow-x-hidden border-b border-brand-blue/10 bg-gradient-to-br from-[#E5EFFD] via-[#F2F7FE] to-white py-9 sm:py-12 lg:py-16"
             >
-                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div
+                    data-fade-section="up"
+                    class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+                >
                     <div class="flex flex-col items-center text-center">
                         <!-- Dock 06: Tengah -->
                         <div
@@ -1310,6 +1385,284 @@ onUnmounted(() => {
                                 >Organisasi</span
                             >
                         </h2>
+                    </div>
+
+                    <!-- Bagan Struktur Organisasi Perusahaan -->
+                    <div
+                        class="relative mx-auto mt-8 max-w-4xl overflow-hidden rounded-[28px] border border-brand-blue/20 bg-gradient-to-br from-[#071D4E] via-[#0B2A6B] to-[#134094] p-6 text-white shadow-[0_24px_60px_-20px_rgba(10,36,99,0.4)] sm:p-10 lg:p-12"
+                    >
+                        <!-- Latar Pola Titik Halus -->
+                        <div
+                            aria-hidden="true"
+                            class="pointer-events-none absolute inset-0 opacity-15"
+                            style="
+                                background-image: radial-gradient(
+                                    #93c5fd 1px,
+                                    transparent 1px
+                                );
+                                background-size: 20px 20px;
+                            "
+                        />
+
+                        <div class="relative mx-auto max-w-2xl">
+                            <!-- 1. Direktur Utama (Puncak) -->
+                            <div class="flex justify-center">
+                                <div
+                                    class="group relative min-w-[210px] rounded-2xl border border-sky-200/80 bg-white px-8 py-3.5 text-center text-brand-navy shadow-lg transition duration-300 hover:-translate-y-0.5 sm:min-w-[250px]"
+                                >
+                                    <p
+                                        class="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-blue"
+                                    >
+                                        Pimpinan Tertinggi
+                                    </p>
+                                    <p
+                                        class="mt-0.5 font-display text-base font-extrabold tracking-wide sm:text-lg"
+                                    >
+                                        Direktur Utama
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Poros Tengah & Cabang -->
+                            <div class="relative mx-auto pt-2">
+                                <!-- Garis Poros Vertikal Tengah -->
+                                <div
+                                    aria-hidden="true"
+                                    class="pointer-events-none absolute bottom-0 left-1/2 top-0 w-[2px] -translate-x-1/2 bg-sky-300/80"
+                                >
+                                    <span
+                                        class="absolute -top-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-sky-300 bg-[#0B2A6B]"
+                                    />
+                                    <span
+                                        class="absolute -bottom-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-sky-300 bg-[#0B2A6B]"
+                                    />
+                                </div>
+
+                                <!-- Baris 1: Cabang Kanan -> Direktur -->
+                                <div class="grid grid-cols-2 items-center pt-6 sm:pt-7">
+                                    <div />
+                                    <div class="flex items-center">
+                                        <div
+                                            aria-hidden="true"
+                                            class="relative h-[2px] w-6 shrink-0 bg-sky-300/80 sm:w-12"
+                                        >
+                                            <span
+                                                class="absolute -left-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 border-sky-300 bg-[#0B2A6B]"
+                                            />
+                                            <span
+                                                class="absolute -right-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full border-2 border-sky-300 bg-[#0B2A6B]"
+                                            />
+                                        </div>
+                                        <div
+                                            class="ml-1.5 w-full max-w-[205px] rounded-xl border border-sky-200/70 bg-[#EEF5FF] px-4 py-2.5 text-center shadow-md transition duration-300 hover:-translate-y-0.5 hover:bg-white sm:px-5 sm:py-3"
+                                        >
+                                            <p
+                                                class="text-[9px] font-bold uppercase tracking-[0.14em] text-brand-blue sm:text-[10px]"
+                                            >
+                                                Manajemen Eksekutif
+                                            </p>
+                                            <p
+                                                class="mt-0.5 font-display text-xs font-extrabold text-brand-navy sm:text-sm"
+                                            >
+                                                Direktur
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Baris 2: Cabang Kiri -> Admin, Teknis, Keuangan -->
+                                <div class="grid grid-cols-2 items-start pt-5 sm:pt-6">
+                                    <div class="flex items-start justify-end">
+                                        <!-- Kartu Bertingkat Rapi -->
+                                        <div
+                                            class="mr-1.5 flex w-full max-w-[205px] flex-col items-center"
+                                        >
+                                            <div
+                                                class="w-full rounded-xl border border-sky-200/70 bg-[#EEF5FF] px-3.5 py-2.5 text-center shadow-md transition duration-300 hover:-translate-y-0.5 hover:bg-white sm:px-5"
+                                            >
+                                                <p
+                                                    class="font-display text-xs font-bold text-brand-navy sm:text-sm"
+                                                >
+                                                    Admin
+                                                </p>
+                                                <p
+                                                    class="text-[10px] text-slate-600"
+                                                >
+                                                    Administrasi &amp; Umum
+                                                </p>
+                                            </div>
+
+                                            <div
+                                                aria-hidden="true"
+                                                class="relative h-5 w-[2px] bg-sky-300/80"
+                                            >
+                                                <span
+                                                    class="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full border-2 border-sky-300 bg-[#0B2A6B]"
+                                                />
+                                            </div>
+
+                                            <div
+                                                class="w-full rounded-xl border border-sky-200/70 bg-[#EEF5FF] px-3.5 py-2.5 text-center shadow-md transition duration-300 hover:-translate-y-0.5 hover:bg-white sm:px-5"
+                                            >
+                                                <p
+                                                    class="font-display text-xs font-bold text-brand-navy sm:text-sm"
+                                                >
+                                                    Teknis
+                                                </p>
+                                                <p
+                                                    class="text-[10px] text-slate-600"
+                                                >
+                                                    Operasional &amp; Perangkat
+                                                </p>
+                                            </div>
+
+                                            <div
+                                                aria-hidden="true"
+                                                class="relative h-5 w-[2px] bg-sky-300/80"
+                                            >
+                                                <span
+                                                    class="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full border-2 border-sky-300 bg-[#0B2A6B]"
+                                                />
+                                            </div>
+
+                                            <div
+                                                class="w-full rounded-xl border border-sky-200/70 bg-[#EEF5FF] px-3.5 py-2.5 text-center shadow-md transition duration-300 hover:-translate-y-0.5 hover:bg-white sm:px-5"
+                                            >
+                                                <p
+                                                    class="font-display text-xs font-bold text-brand-navy sm:text-sm"
+                                                >
+                                                    Keuangan
+                                                </p>
+                                                <p
+                                                    class="text-[10px] text-slate-600"
+                                                >
+                                                    Akuntansi &amp; Anggaran
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <!-- Lengan Penghubung ke Poros Tengah -->
+                                        <div
+                                            aria-hidden="true"
+                                            class="relative mt-6 h-[2px] w-6 shrink-0 bg-sky-300/80 sm:w-12"
+                                        >
+                                            <span
+                                                class="absolute -left-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full border-2 border-sky-300 bg-[#0B2A6B]"
+                                            />
+                                            <span
+                                                class="absolute -right-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 border-sky-300 bg-[#0B2A6B]"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div />
+                                </div>
+
+                                <!-- Baris 3: Cabang Simetris -> PJ Soshum & PJ Teknik -->
+                                <div
+                                    class="grid grid-cols-2 items-center pb-8 pt-6 sm:pb-10 sm:pt-8"
+                                >
+                                    <div class="flex items-center justify-end">
+                                        <div
+                                            class="mr-1.5 w-full max-w-[205px] rounded-xl border border-sky-200/70 bg-[#EEF5FF] px-3 py-2.5 text-center shadow-md transition duration-300 hover:-translate-y-0.5 hover:bg-white sm:px-5"
+                                        >
+                                            <p
+                                                class="font-display text-xs font-extrabold uppercase tracking-wide text-brand-navy sm:text-sm"
+                                            >
+                                                PJ Soshum
+                                            </p>
+                                            <p
+                                                class="mt-0.5 text-[10px] text-slate-600"
+                                            >
+                                                Riset Sosial &amp; Humaniora
+                                            </p>
+                                        </div>
+                                        <div
+                                            aria-hidden="true"
+                                            class="relative h-[2px] w-6 shrink-0 bg-sky-300/80 sm:w-12"
+                                        >
+                                            <span
+                                                class="absolute -left-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full border-2 border-sky-300 bg-[#0B2A6B]"
+                                            />
+                                            <span
+                                                class="absolute -right-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 border-sky-300 bg-[#0B2A6B]"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-start">
+                                        <div
+                                            aria-hidden="true"
+                                            class="relative h-[2px] w-6 shrink-0 bg-sky-300/80 sm:w-12"
+                                        >
+                                            <span
+                                                class="absolute -right-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full border-2 border-sky-300 bg-[#0B2A6B]"
+                                            />
+                                        </div>
+                                        <div
+                                            class="ml-1.5 w-full max-w-[205px] rounded-xl border border-sky-200/70 bg-[#EEF5FF] px-3 py-2.5 text-center shadow-md transition duration-300 hover:-translate-y-0.5 hover:bg-white sm:px-5"
+                                        >
+                                            <p
+                                                class="font-display text-xs font-extrabold uppercase tracking-wide text-brand-navy sm:text-sm"
+                                            >
+                                                PJ Teknik
+                                            </p>
+                                            <p
+                                                class="mt-0.5 text-[10px] text-slate-600"
+                                            >
+                                                Rekayasa &amp; Teknologi
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. Tenaga Ahli (Tengah Bawah) -->
+                            <div class="flex justify-center pt-1.5">
+                                <div
+                                    class="min-w-[210px] rounded-2xl border border-sky-200/80 bg-white px-8 py-3 text-center shadow-lg transition duration-300 hover:-translate-y-0.5 sm:min-w-[240px]"
+                                >
+                                    <p
+                                        class="font-display text-xs font-extrabold uppercase tracking-wider text-brand-navy sm:text-sm"
+                                    >
+                                        Tenaga Ahli
+                                    </p>
+                                    <p class="mt-0.5 text-[11px] text-slate-600">
+                                        Peneliti, Akademisi &amp; Konsultan
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Konektor Vertikal Tenaga Ahli -> Tim Pendukung -->
+                            <div class="flex justify-center">
+                                <div
+                                    aria-hidden="true"
+                                    class="relative h-7 w-[2px] bg-sky-300/80 sm:h-8"
+                                >
+                                    <span
+                                        class="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full border-2 border-sky-300 bg-[#0B2A6B]"
+                                    />
+                                    <span
+                                        class="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full border-2 border-sky-300 bg-[#0B2A6B]"
+                                    />
+                                </div>
+                            </div>
+
+                            <!-- 3. Tim Pendukung (Paling Bawah) -->
+                            <div class="flex justify-center pt-1">
+                                <div
+                                    class="min-w-[210px] rounded-2xl border border-sky-200/70 bg-[#EEF5FF] px-8 py-3 text-center shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-white sm:min-w-[240px]"
+                                >
+                                    <p
+                                        class="font-display text-xs font-extrabold uppercase tracking-wider text-brand-navy sm:text-sm"
+                                    >
+                                        Tim Pendukung
+                                    </p>
+                                    <p class="mt-0.5 text-[11px] text-slate-600">
+                                        Dukungan Riset &amp; Pelaksanaan Proyek
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div v-if="rootUnits.length" class="mt-6 space-y-5 sm:mt-8 sm:space-y-6">
@@ -1381,14 +1734,62 @@ onUnmounted(() => {
                             </div>
                         </div>
                     </div>
-                    <p
-                        v-else
-                        class="mx-auto mt-8 max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-ink-muted"
-                    >
-                        Data Struktur Organisasi belum tersedia saat ini.
-                    </p>
                 </div>
             </section>
         </div>
     </PublicLayout>
 </template>
+
+<style scoped>
+.fade-section {
+    transition:
+        opacity 1200ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1200ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+    backface-visibility: hidden;
+}
+
+.fade-section-hidden {
+    opacity: 0;
+}
+
+.fade-section-hidden[data-fade-section="up"] {
+    transform: translate3d(0, 32px, 0);
+}
+
+.fade-section-hidden[data-fade-section="down"] {
+    transform: translate3d(0, -28px, 0);
+}
+
+.fade-section-hidden[data-fade-section="left"] {
+    transform: translate3d(-34px, 0, 0);
+}
+
+.fade-section-hidden[data-fade-section="right"] {
+    transform: translate3d(34px, 0, 0);
+}
+
+.fade-section-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+:deep(.stagger-item) {
+    transition:
+        opacity 950ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 950ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--stagger-delay, 0ms);
+    will-change: opacity, transform;
+    backface-visibility: hidden;
+}
+
+.fade-section-hidden :deep(.stagger-item) {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+}
+
+.fade-section-visible :deep(.stagger-item) {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+</style>

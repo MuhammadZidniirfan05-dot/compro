@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link } from "@inertiajs/vue3";
-import { computed, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 
 import PublicLayout from "../layouts/PublicLayout.vue";
 import { useSiteSettings } from "../composables/useSiteSettings";
@@ -203,6 +203,102 @@ function submitServiceSearch() {
     }
 }
 
+const scrollProgress = ref(0);
+let sectionObserver = null;
+
+const sectionDirections = ["up", "left", "right", "down"];
+
+function handleScrollProgress() {
+    if (typeof window === "undefined") return;
+    const doc = document.documentElement;
+    const maxScroll = doc.scrollHeight - window.innerHeight;
+    scrollProgress.value =
+        maxScroll > 0
+            ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100))
+            : 0;
+}
+
+function initFadeSections() {
+    if (typeof window === "undefined") return;
+
+    if (sectionObserver) {
+        sectionObserver.disconnect();
+        sectionObserver = null;
+    }
+
+    const elements = Array.from(
+        document.querySelectorAll("[data-fade-section]"),
+    );
+
+    if (!elements.length) return;
+
+    const reduceMotion = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+    )?.matches;
+
+    if (reduceMotion || typeof IntersectionObserver === "undefined") {
+        elements.forEach((el) => el.classList.add("fade-section-visible"));
+        return;
+    }
+
+    elements.forEach((el) => {
+        el.classList.add("fade-section");
+        if (!el.classList.contains("fade-section-visible")) {
+            el.classList.add("fade-section-hidden");
+        }
+        const children = Array.from(el.querySelectorAll("article, .group"));
+        children.forEach((child, idx) => {
+            child.classList.add("stagger-item");
+            child.style.setProperty(
+                "--stagger-delay",
+                `${Math.min(idx, 6) * 85}ms`,
+            );
+        });
+    });
+
+    sectionObserver = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("fade-section-visible");
+                    entry.target.classList.remove("fade-section-hidden");
+                } else {
+                    entry.target.classList.remove("fade-section-visible");
+                    entry.target.classList.add("fade-section-hidden");
+                }
+            }
+        },
+        {
+            threshold: 0.12,
+            rootMargin: "-6% 0px -6% 0px",
+        },
+    );
+
+    elements.forEach((el) => sectionObserver.observe(el));
+}
+
+onMounted(() => {
+    initFadeSections();
+    handleScrollProgress();
+    window.addEventListener("scroll", handleScrollProgress, { passive: true });
+});
+
+onUnmounted(() => {
+    window.removeEventListener("scroll", handleScrollProgress);
+    if (sectionObserver) {
+        sectionObserver.disconnect();
+        sectionObserver = null;
+    }
+});
+
+watch(
+    () => visibleDivisions.value.length,
+    async () => {
+        await nextTick();
+        initFadeSections();
+    },
+);
+
 function selectDivisionFromHero(id) {
     serviceQuery.value = "";
     activeDivisionFilter.value = "all";
@@ -224,6 +320,13 @@ function selectDivisionFromHero(id) {
     </Head>
 
     <PublicLayout>
+        <!-- Scroll Progress Indicator -->
+        <div
+            aria-hidden="true"
+            class="pointer-events-none fixed left-0 top-0 z-50 h-[3px] bg-gradient-to-r from-brand-blue via-sky-400 to-brand-navy transition-[width] duration-150 ease-out"
+            :style="{ width: `${scrollProgress}%` }"
+        />
+
         <!-- ========================================================= -->
         <!-- 1+. SATU DIVISI LAYANAN PER SECTION (DESAIN BERVARIASI)   -->
         <!-- ========================================================= -->
@@ -232,7 +335,8 @@ function selectDivisionFromHero(id) {
                 v-for="(division, dIdx) in visibleDivisions"
                 :key="divisionKey(division)"
                 :id="divisionKey(division)"
-                class="scroll-mt-24 border-t border-slate-100 py-14 sm:py-20"
+                :data-fade-section="sectionDirections[dIdx % sectionDirections.length]"
+                class="scroll-mt-24 overflow-x-hidden border-t border-slate-100 py-14 sm:py-20"
                 :class="{
                     'bg-gradient-to-br from-[#EAF3FD] via-white to-[#DCEBFB]/70 border-t-0':
                         divisionLayout(division, dIdx) === 'overlap-right',
@@ -715,3 +819,57 @@ function selectDivisionFromHero(id) {
         </section>
     </PublicLayout>
 </template>
+
+<style scoped>
+.fade-section {
+    transition:
+        opacity 1200ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1200ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+    backface-visibility: hidden;
+}
+
+.fade-section-hidden {
+    opacity: 0;
+}
+
+.fade-section-hidden[data-fade-section="up"] {
+    transform: translate3d(0, 32px, 0);
+}
+
+.fade-section-hidden[data-fade-section="down"] {
+    transform: translate3d(0, -28px, 0);
+}
+
+.fade-section-hidden[data-fade-section="left"] {
+    transform: translate3d(-34px, 0, 0);
+}
+
+.fade-section-hidden[data-fade-section="right"] {
+    transform: translate3d(34px, 0, 0);
+}
+
+.fade-section-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+:deep(.stagger-item) {
+    transition:
+        opacity 950ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 950ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--stagger-delay, 0ms);
+    will-change: opacity, transform;
+    backface-visibility: hidden;
+}
+
+.fade-section-hidden :deep(.stagger-item) {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+}
+
+.fade-section-visible :deep(.stagger-item) {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+</style>

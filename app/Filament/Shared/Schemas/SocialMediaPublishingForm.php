@@ -211,7 +211,8 @@ class SocialMediaPublishingForm
                     ->helperText(
                         'Caption dapat ditinjau dan diedit sebelum publikasi.'
                     )
-                    ->rows(8)
+                    ->rows(10)
+                    ->autosize()
                     ->maxLength(4000)
                     ->saved(false)
                     ->live(onBlur: true)
@@ -247,7 +248,8 @@ class SocialMediaPublishingForm
                     ->helperText(
                         'Gunakan caption yang ringkas, relevan, dan komunikatif.'
                     )
-                    ->rows(8)
+                    ->rows(10)
+                    ->autosize()
                     ->maxLength(2200)
                     ->saved(false)
                     ->live(onBlur: true)
