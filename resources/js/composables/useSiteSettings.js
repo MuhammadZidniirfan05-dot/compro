@@ -31,7 +31,7 @@ export function useSiteSettings() {
     );
 
     const companyLogo = computed(
-        () => mediaUrl(getSetting("company_logo")) || "/images/logo-batani.png",
+        () => mediaUrl(getSetting("company_logo")) || "/images/logo-batani.webp",
     );
 
     const companyFavicon = computed(() =>

@@ -59,17 +59,17 @@ const {
 
 const heroSlides = [
     {
-        image: "/images/hero/hero-1.jpg",
+        image: "/images/hero/hero-1.webp",
         label: "Smart Farming & Sensor IoT",
         alt: "Lahan pertanian presisi berbasis sensor IoT BATANI",
     },
     {
-        image: "/images/hero/hero-2.jpg",
+        image: "/images/hero/hero-2.webp",
         label: "Riset & Analisis Laboratorium",
         alt: "Tim peneliti BATANI menganalisis data bioteknologi dan tanah",
     },
     {
-        image: "/images/hero/hero-3.jpg",
+        image: "/images/hero/hero-3.webp",
         label: "Drone & Telemetri Mandiri",
         alt: "Wahana drone pertanian dan stasiun telemetri surya BATANI",
     },
@@ -202,28 +202,28 @@ const quickAccessItems = [
         key: "publikasi",
         label: "Publikasi Riset",
         caption: "Kajian & dokumen ilmiah",
-        iconImage: "/images/icons/publikasi.jpg",
+        iconImage: "/images/icons/publikasi.webp",
         href: "/publikasi",
     },
     {
         key: "berita",
         label: "Berita",
         caption: "Kabar & kegiatan terbaru",
-        iconImage: "/images/icons/berita.jpg",
+        iconImage: "/images/icons/berita.webp",
         href: "/berita",
     },
     {
         key: "project-it",
         label: "Project IT",
         caption: "Sistem & aplikasi digital",
-        iconImage: "/images/icons/project-it.jpg",
+        iconImage: "/images/icons/project-it.webp",
         href: "/project-it",
     },
     {
         key: "project-teknologi",
         label: "Project Teknologi",
         caption: "IoT & rekayasa lapangan",
-        iconImage: "/images/icons/project-teknologi.jpg",
+        iconImage: "/images/icons/project-teknologi.webp",
         href: "/project-teknologi",
     },
 ];
@@ -651,7 +651,7 @@ function formatStatus(status) {
                                     <img
                                         :src="
                                             mediaUrl(executiveDirector?.photo) ||
-                                            '/images/director-portrait.jpg'
+                                            '/images/director-portrait.webp'
                                         "
                                         :alt="
                                             executiveDirector?.name ||

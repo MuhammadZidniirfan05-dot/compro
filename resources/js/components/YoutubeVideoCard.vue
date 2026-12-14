@@ -39,7 +39,7 @@ const thumbnailUrl = computed(() => {
     if (videoId.value) {
         return `https://i.ytimg.com/vi/${videoId.value}/hqdefault.jpg`;
     }
-    return mediaUrl(props.fallbackImage) || "/images/hero/hero-2.jpg";
+    return mediaUrl(props.fallbackImage) || "/images/hero/hero-2.webp";
 });
 
 const embedUrl = computed(() => {

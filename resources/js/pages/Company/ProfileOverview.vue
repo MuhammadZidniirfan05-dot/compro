@@ -595,7 +595,7 @@ onUnmounted(() => {
                                                     mediaUrl(
                                                         visionMissionPage?.featured_image,
                                                     ) ||
-                                                    '/images/visi-ilustrasi.jpg'
+                                                    '/images/visi-ilustrasi.webp'
                                                 "
                                                 :alt="`Visi ${companyName}`"
                                                 class="h-full w-full object-cover"
@@ -843,7 +843,7 @@ onUnmounted(() => {
                                     :src="
                                         mediaUrl(
                                             companyGoalsPage?.featured_image,
-                                        ) || '/images/tujuan-ilustrasi.jpg'
+                                        ) || '/images/tujuan-ilustrasi.webp'
                                     "
                                     :alt="`Ilustrasi Tujuan ${companyName}`"
                                     loading="lazy"
@@ -955,7 +955,7 @@ onUnmounted(() => {
                             <img
                                 :src="
                                     mediaUrl(companyValuesImage) ||
-                                    '/images/nilai-ilustrasi.jpg'
+                                    '/images/nilai-ilustrasi.webp'
                                 "
                                 :alt="`Ilustrasi Budaya Kerja ${companyName}`"
                                 loading="lazy"
@@ -1086,7 +1086,7 @@ onUnmounted(() => {
                                     <img
                                         :src="
                                             mediaUrl(director.photo) ||
-                                            '/images/director-portrait.jpg'
+                                            '/images/director-portrait.webp'
                                         "
                                         :alt="director.name"
                                         loading="lazy"
