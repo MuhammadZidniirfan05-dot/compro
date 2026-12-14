@@ -105,11 +105,11 @@ function formatDate(dateString) {
                 v-if="mediaUrl(publication.cover_image)"
                 class="mb-8 overflow-hidden rounded-[22px] border border-slate-200/80 bg-brand-mist p-2 shadow-ambient"
             >
-                <div class="aspect-[16/9] overflow-hidden rounded-[16px]">
+                <div class="flex justify-center overflow-hidden rounded-[16px] bg-white/80">
                     <img
                         :src="mediaUrl(publication.cover_image)"
                         :alt="publication.title"
-                        class="h-full w-full object-cover"
+                        class="max-h-[720px] w-full object-contain"
                     />
                 </div>
             </div>
@@ -124,7 +124,7 @@ function formatDate(dateString) {
                     Abstrak
                 </p>
                 <p
-                    class="mt-2 text-sm leading-relaxed text-slate-700 sm:text-[15px]"
+                    class="mt-2 text-justify text-sm leading-relaxed text-slate-700 sm:text-[15px]"
                 >
                     {{ publication.abstract }}
                 </p>

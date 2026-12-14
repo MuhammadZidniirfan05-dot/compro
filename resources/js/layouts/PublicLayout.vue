@@ -844,7 +844,7 @@ onUnmounted(() => {
                                     class="block text-xs font-semibold text-brand-navy"
                                     >Jam Operasional</span
                                 >
-                                Senin – Jumat · 08.00 – 17.00 WIB
+                                Senin – Jumat · 08:30 – 16:30 WIB
                             </li>
                         </ul>
 
