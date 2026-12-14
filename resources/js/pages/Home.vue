@@ -263,11 +263,11 @@ function formatStatus(status) {
 
 <template>
     <SeoHead
-        title="Beranda"
+        title="Perusahaan Riset, Kajian Strategis & Teknologi di Semarang"
         :description="
             companyTagline ||
             companyDescription ||
-            'PT. Batani Innovation Research — Perusahaan Konsultan Riset Sosial dan Teknologi Informasi Berbasis Data & Bukti.'
+            'PT BATANI Innovation Research adalah perusahaan riset, konsultan kajian strategis, pengembangan sistem IT, dan inovasi teknologi berbasis data di Semarang, Jawa Tengah.'
         "
     />
 

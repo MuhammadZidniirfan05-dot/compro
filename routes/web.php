@@ -8,6 +8,7 @@ use App\Http\Controllers\Public\NewsController;
 use App\Http\Controllers\Public\ProjectTechnologyController;
 use App\Http\Controllers\Public\PublicationController;
 use App\Http\Controllers\Public\SearchController;
+use App\Http\Controllers\Public\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -209,3 +210,12 @@ Route::get(
 )
     ->middleware('throttle:60,1')
     ->name('search.index');
+
+/*
+|--------------------------------------------------------------------------
+| SITEMAP XML
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])
+    ->name('sitemap');

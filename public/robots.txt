@@ -1,2 +1,6 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /livewire
+Disallow: /search
+
+Sitemap: https://batani.id/sitemap.xml

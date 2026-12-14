@@ -57,6 +57,13 @@ const pageImage = computed(() => {
 
     return new URL(image, window.location.origin).href;
 });
+const currentUrl = computed(() => {
+    if (typeof window === "undefined") {
+        return "";
+    }
+
+    return `${window.location.origin}${window.location.pathname}`;
+});
 </script>
 
 <template>
@@ -86,6 +93,13 @@ const pageImage = computed(() => {
         <meta head-key="og:type" property="og:type" :content="type" />
 
         <meta
+            v-if="currentUrl"
+            head-key="og:url"
+            property="og:url"
+            :content="currentUrl"
+        />
+
+        <meta
             head-key="og:site_name"
             property="og:site_name"
             :content="companyName"
@@ -97,6 +111,29 @@ const pageImage = computed(() => {
             v-if="pageImage"
             head-key="og:image"
             property="og:image"
+            :content="pageImage"
+        />
+
+        <meta
+            head-key="twitter:card"
+            name="twitter:card"
+            content="summary_large_image"
+        />
+        <meta
+            head-key="twitter:title"
+            name="twitter:title"
+            :content="pageTitle"
+        />
+        <meta
+            v-if="pageDescription"
+            head-key="twitter:description"
+            name="twitter:description"
+            :content="pageDescription"
+        />
+        <meta
+            v-if="pageImage"
+            head-key="twitter:image"
+            name="twitter:image"
             :content="pageImage"
         />
 
