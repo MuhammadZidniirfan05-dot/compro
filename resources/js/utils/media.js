@@ -51,8 +51,30 @@ export function mediaUrl(value, fallback = null) {
         return fallback;
     }
 
+    // Aset publik langsung di folder public/ (mis. /images/... atau /documents/...).
+    const normalizedPath = path.replace(/^\/+/, "");
+    if (/^(images|documents)\//i.test(normalizedPath)) {
+        const publicSegments = normalizedPath.split("/");
+        if (
+            publicSegments.some(
+                (segment) =>
+                    !segment ||
+                    segment === "." ||
+                    segment === ".." ||
+                    /[%?#]/.test(segment),
+            )
+        ) {
+            return fallback;
+        }
+
+        return (
+            "/" +
+            publicSegments.map((segment) => encodeURIComponent(segment)).join("/")
+        );
+    }
+
     // Path relatif dari Laravel Storage.
-    const relativePath = path.replace(/^\/+/, "").replace(/^storage\//, "");
+    const relativePath = normalizedPath.replace(/^storage\//, "");
 
     const segments = relativePath.split("/");
 

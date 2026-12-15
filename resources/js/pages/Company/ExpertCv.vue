@@ -15,6 +15,8 @@ const { companyName } = useSiteSettings();
 
 const cv = computed(() => props.expert?.cv_data || {});
 
+const cvPdfUrl = computed(() => mediaUrl(cv.value?.cv_pdf));
+
 const expertiseTags = computed(() => {
     const raw = (props.expert?.expertise || "").replace(/<[^>]*>/g, " ");
     return raw
@@ -109,25 +111,51 @@ function printCv() {
                         <span>Kembali ke Tim Ahli</span>
                     </Link>
 
-                    <button
-                        type="button"
-                        @click="printCv"
-                        class="inline-flex items-center gap-2 rounded-full bg-brand-navy px-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-brand-blue"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                            class="h-4 w-4"
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <a
+                            v-if="cvPdfUrl"
+                            :href="cvPdfUrl"
+                            download
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 rounded-full border border-brand-blue/30 bg-white px-4 py-2 text-xs font-semibold text-brand-blue shadow-2xs transition hover:border-brand-blue hover:bg-brand-ice"
                         >
-                            <path
-                                fill-rule="evenodd"
-                                d="M5 2.75C5 1.784 5.784 1 6.75 1h6.5c.966 0 1.75.784 1.75 1.75v3.552c.377.046.752.097 1.126.153A2.212 2.212 0 0 1 18 8.653v4.097A2.25 2.25 0 0 1 15.75 15h-.241l.305 1.984A1.75 1.75 0 0 1 14.084 19H5.915a1.75 1.75 0 0 1-1.73-2.016L4.492 15H4.25A2.25 2.25 0 0 1 2 12.75V8.653c0-1.082.775-2.034 1.874-2.198.374-.056.75-.107 1.126-.153V2.75Zm1.5 0v3.379a49.716 49.716 0 0 1 7 0V2.75a.25.25 0 0 0-.25-.25h-6.5a.25.25 0 0 0-.25.25Zm-1.74 10.671a.75.75 0 0 1 .74-.621h9a.75.75 0 0 1 .741.621l.405 2.634a.25.25 0 0 1-.247.289H4.601a.25.25 0 0 1-.247-.289l.405-2.634Z"
-                                clip-rule="evenodd"
-                            />
-                        </svg>
-                        <span>Cetak / Simpan PDF</span>
-                    </button>
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                                class="h-4 w-4"
+                            >
+                                <path
+                                    d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z"
+                                />
+                                <path
+                                    d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z"
+                                />
+                            </svg>
+                            <span>Selengkapnya · Unduh CV (PDF)</span>
+                        </a>
+
+                        <button
+                            type="button"
+                            @click="printCv"
+                            class="inline-flex items-center gap-2 rounded-full bg-brand-navy px-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-brand-blue"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                                class="h-4 w-4"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    d="M5 2.75C5 1.784 5.784 1 6.75 1h6.5c.966 0 1.75.784 1.75 1.75v3.552c.377.046.752.097 1.126.153A2.212 2.212 0 0 1 18 8.653v4.097A2.25 2.25 0 0 1 15.75 15h-.241l.305 1.984A1.75 1.75 0 0 1 14.084 19H5.915a1.75 1.75 0 0 1-1.73-2.016L4.492 15H4.25A2.25 2.25 0 0 1 2 12.75V8.653c0-1.082.775-2.034 1.874-2.198.374-.056.75-.107 1.126-.153V2.75Zm1.5 0v3.379a49.716 49.716 0 0 1 7 0V2.75a.25.25 0 0 0-.25-.25h-6.5a.25.25 0 0 0-.25.25Zm-1.74 10.671a.75.75 0 0 1 .74-.621h9a.75.75 0 0 1 .741.621l.405 2.634a.25.25 0 0 1-.247.289H4.601a.25.25 0 0 1-.247-.289l.405-2.634Z"
+                                    clip-rule="evenodd"
+                                />
+                            </svg>
+                            <span>Cetak / Simpan PDF</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Dokumen Kertas CV -->
@@ -665,6 +693,38 @@ function printCv() {
                                         {{ pub.citation || pub }}
                                     </li>
                                 </ol>
+                            </section>
+
+                            <section
+                                v-if="cvPdfUrl"
+                                class="rounded-[20px] border border-brand-blue/20 bg-gradient-to-r from-brand-navy to-[#0c2d6b] p-5 text-white shadow-ambient sm:p-6 print:hidden"
+                            >
+                                <div
+                                    class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"
+                                >
+                                    <div>
+                                        <p
+                                            class="text-[10px] font-bold uppercase tracking-[0.16em] text-sky-200"
+                                        >
+                                            Curriculum Vitae Lengkap (PDF)
+                                        </p>
+                                        <p
+                                            class="mt-1 font-display text-base font-bold sm:text-lg"
+                                        >
+                                            Lihat seluruh riwayat pelatihan, penelitian, dan pengalaman lengkap
+                                        </p>
+                                    </div>
+                                    <a
+                                        :href="cvPdfUrl"
+                                        download
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-brand-navy shadow-sm transition hover:bg-brand-ice active:translate-y-px"
+                                    >
+                                        <span>Selengkapnya (Unduh PDF)</span>
+                                        <span>↓</span>
+                                    </a>
+                                </div>
                             </section>
                         </div>
                     </div>

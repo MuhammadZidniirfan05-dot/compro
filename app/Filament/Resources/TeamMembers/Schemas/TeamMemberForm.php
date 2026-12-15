@@ -182,6 +182,16 @@ class TeamMemberForm
                         ->maxLength(500)
                         ->columnSpanFull(),
 
+                    FileUpload::make('cv_data.cv_pdf')
+                        ->label('Dokumen CV Lengkap (PDF)')
+                        ->disk('public')
+                        ->directory('team-members/cv')
+                        ->visibility('public')
+                        ->acceptedFileTypes(['application/pdf'])
+                        ->maxSize(10240)
+                        ->helperText('Opsional: Unggah file CV lengkap dalam format PDF (maks. 10 MB) untuk tombol unduh di halaman CV.')
+                        ->columnSpanFull(),
+
                     Textarea::make('cv_data.summary')
                         ->label('Ringkasan Kualifikasi & Kepakaran')
                         ->rows(4)

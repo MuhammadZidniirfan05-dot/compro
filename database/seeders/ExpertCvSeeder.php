@@ -302,6 +302,162 @@ class ExpertCvSeeder extends Seeder
                     ],
                 ],
             ],
+            [
+                'slug' => 'dr-rakhmat-bowo-suharto-sh-mh',
+                'match_name' => 'Rakhmat Bowo Suharto',
+                'name' => 'Dr. Rakhmat Bowo Suharto, S.H., M.H.',
+                'position' => 'Tenaga Ahli Hukum Lingkungan, Tata Ruang & Administrasi Negara',
+                'expertise' => 'Hukum Lingkungan · Hukum Administrasi Negara · Penataan Ruang · Legal Drafting',
+                'email' => 'rakhmatbowo7@gmail.com',
+                'photo' => '/images/team/dr-rakhmat-bowo-suharto.jpg',
+                'biography' => 'Dosen Fakultas Hukum UNISSULA Semarang sejak 1991 sekaligus Doktor Ilmu Hukum UNDIP yang berpengalaman luas dalam penyusunan naskah akademik dan rancangan peraturan perundang-undangan (legal drafting), kajian hukum lingkungan dan penataan ruang, serta bertugas sebagai Dewan Pakar dan Saksi Ahli di berbagai pengadilan maupun kementerian/lembaga.',
+                'sort_order' => 5,
+                'is_active' => true,
+                'cv_data' => [
+                    'institution' => 'Fakultas Hukum Universitas Islam Sultan Agung (UNISSULA), Semarang',
+                    'nidn' => 'NIK: 210391029 · Lektor/IIID',
+                    'office_address' => 'Jl. Raya Kaligawe Km. 4 Semarang, Jawa Tengah',
+                    'cv_pdf' => '/documents/cv-dr-rakhmat-bowo-suharto.pdf',
+                    'summary' => "Doktor Ilmu Hukum (UNDIP, 2011) dan dosen Fakultas Hukum UNISSULA Semarang sejak 1991 dengan kepakaran utama di bidang Hukum Lingkungan, Hukum Administrasi Negara, Hukum Tata Negara, Penataan Ruang, serta Legal Drafting.\n\nAktif sebagai Anggota Dewan Pakar Tim Pembinaan KLH/BPLH RI (2025–sekarang), Anggota Komite Audit PTNBH UNDIP (2016–2026), Anggota Tim Teknis Komisi AMDAL Provinsi Jawa Tengah, penulis naskah akademik/peraturan perundang-undangan tingkat daerah hingga nasional, serta Saksi Ahli Hukum Lingkungan dan Tata Usaha Negara. (Ringkasan profil; riwayat lengkap tersedia pada dokumen CV PDF.)",
+                    'skills' => [
+                        'Hukum Lingkungan',
+                        'Hukum Administrasi Negara',
+                        'Hukum Tata Negara',
+                        'Penataan Ruang & AMDAL',
+                        'Legal Drafting & Naskah Akademik',
+                        'Kajian Kebijakan Publik',
+                        'Saksi Ahli Hukum Lingkungan',
+                    ],
+                    'core_capabilities' => [
+                        [
+                            'title' => 'Penyusunan Naskah Akademik & Legal Drafting',
+                            'description' => 'Ketua Tim maupun anggota ahli penyusunan puluhan Naskah Akademik, Raperda, Pergub, Perwal, Permen, dan Rancangan Peraturan Pemerintah bersama DPRD, Pemda, serta Kementerian.',
+                        ],
+                        [
+                            'title' => 'Kajian Hukum Lingkungan & Penataan Ruang',
+                            'description' => 'Analisis regulasi perlindungan dan pengelolaan lingkungan hidup, AMDAL, pengendalian pemanfaatan ruang (RTRW/KKPR), serta penerapan sanksi administratif lingkungan.',
+                        ],
+                        [
+                            'title' => 'Tata Kelola Pemerintahan & Hukum Administrasi Negara',
+                            'description' => 'Pendampingan kebijakan tata kelola pemerintahan daerah, kerja sama antar daerah, pengawasan pelayanan publik, serta audit kelembagaan PTNBH.',
+                        ],
+                        [
+                            'title' => 'Saksi Ahli & Narasumber Nasional',
+                            'description' => 'Memberikan keterangan ahli dalam penyelidikan, penyidikan, dan persidangan perkara lingkungan hidup, kehutanan, dan tata usaha negara di berbagai pengadilan di Indonesia.',
+                        ],
+                    ],
+                    'education' => [
+                        [
+                            'degree' => 'Program Doktor (S3) Ilmu Hukum',
+                            'period' => '2011',
+                            'institution' => 'Universitas Diponegoro (UNDIP), Semarang',
+                            'field' => 'Ilmu Hukum',
+                        ],
+                        [
+                            'degree' => 'Sandwich Program (Doctoral Research)',
+                            'period' => '2009',
+                            'institution' => 'University of Wollongong, New South Wales, Australia',
+                            'field' => 'Environmental & Administrative Law',
+                        ],
+                        [
+                            'degree' => 'Magister Ilmu Hukum (S2)',
+                            'period' => '1999',
+                            'institution' => 'Universitas Airlangga (UNAIR), Surabaya',
+                            'field' => 'Ilmu Hukum',
+                        ],
+                        [
+                            'degree' => 'Sarjana Hukum (S1)',
+                            'period' => '1990',
+                            'institution' => 'Universitas Gadjah Mada (UGM), Yogyakarta',
+                            'field' => 'Ilmu Hukum',
+                        ],
+                    ],
+                    'experience' => [
+                        [
+                            'role' => 'Anggota Dewan Pakar Tim Pembinaan Penghentian Open Dumping TPA',
+                            'period' => '2025 – Sekarang',
+                            'organization' => 'Kementerian Lingkungan Hidup / Badan Pengendalian Lingkungan Hidup (KLH/BPLH)',
+                            'description' => 'Memberikan pertimbangan pakar terkait aspek hukum dan kebijakan dalam pembinaan penghentian pengelolaan sampah sistem pembuangan terbuka.',
+                        ],
+                        [
+                            'role' => 'Dosen Fakultas Hukum (S1, S2 & S3 Ilmu Hukum)',
+                            'period' => '1991 – Sekarang',
+                            'organization' => 'Universitas Islam Sultan Agung (UNISSULA), Semarang',
+                            'description' => "• Ketua Senat Fakultas Hukum UNISSULA (2021–2022) & Staf Khusus Rektor Bidang Hukum (2019–2022).\n• Anggota Dewan Etik (2018–2022), Kepala Biro Hukum (2017–2018), & Ketua Tim Peraturan UNISSULA (2016–2021).\n• Dekan Fakultas Hukum UNISSULA (2005–2009) & Ketua Pusat Studi Hukum dan Konstitusi FH UNISSULA.",
+                        ],
+                        [
+                            'role' => 'Anggota Komite Audit PTNBH',
+                            'period' => '2016 – Maret 2026',
+                            'organization' => 'Universitas Diponegoro (UNDIP), Semarang',
+                            'description' => 'Melaksanakan fungsi pengawasan, evaluasi tata kelola, dan kepatuhan regulasi pada Perguruan Tinggi Negeri Badan Hukum.',
+                        ],
+                        [
+                            'role' => 'Dosen Pengajar S2/S3 & Anggota Tim Teknis Komisi AMDAL',
+                            'period' => '2011 – Sekarang',
+                            'organization' => 'UNDIP, UMY, USM, KLH RI & Komisi AMDAL Provinsi Jawa Tengah',
+                            'description' => 'Mengajar Hukum Lingkungan & Tata Ruang pada program S2/S3, Anggota Pokja Hukum KLH RI (2011–2014), serta Anggota Tim Teknis Komisi AMDAL Provinsi Jawa Tengah.',
+                        ],
+                    ],
+                    'researches' => [
+                        [
+                            'year' => '2026',
+                            'role' => 'Tim Ahli / Peneliti',
+                            'title' => 'Kajian Kebijakan tentang Reposisi Urusan Pemerintahan Bidang Lingkungan Hidup Menjadi Urusan Wajib Pelayanan Dasar',
+                            'institution' => 'Kementerian Lingkungan Hidup / BPLH',
+                        ],
+                        [
+                            'year' => '2025',
+                            'role' => 'Tim Ahli / Peneliti',
+                            'title' => 'Kajian Kewenangan Menteri LH/BPLH dalam Pengawasan RKL-RPL Rinci dan Pengenaan Sanksi Administratif dalam Penyelenggaraan Kawasan',
+                            'institution' => 'Kementerian Lingkungan Hidup / BPLH',
+                        ],
+                        [
+                            'year' => '2025',
+                            'role' => 'Tim Ahli / Peneliti',
+                            'title' => 'Kajian Urgensi Perubahan Permen LHK No. 14 Tahun 2024 & Permen LHK No. P.15/2020 di Kawasan Ekonomi Khusus',
+                            'institution' => 'Kementerian Lingkungan Hidup / BPLH',
+                        ],
+                        [
+                            'year' => '2024',
+                            'role' => 'Tim Ahli / Peneliti',
+                            'title' => 'Kajian Penyusunan Rancangan Peraturan Gubernur tentang Rencana Aksi Ekonomi Kreatif Provinsi Jawa Tengah',
+                            'institution' => 'Pemerintah Provinsi Jawa Tengah',
+                        ],
+                        [
+                            'year' => '2024',
+                            'role' => 'Tim Ahli / Peneliti',
+                            'title' => 'Kajian Penyusunan Peraturan Presiden tentang Kementerian Lingkungan Hidup / Badan Pengendalian Lingkungan Hidup',
+                            'institution' => 'Kementerian Lingkungan Hidup dan Kehutanan',
+                        ],
+                        [
+                            'year' => '2020–2021',
+                            'role' => 'Tim Penyusun',
+                            'title' => 'Penyusunan Rancangan Peraturan Pemerintah tentang Penyelenggaraan Perlindungan dan Pengelolaan Lingkungan Hidup',
+                            'institution' => 'Kementerian Lingkungan Hidup dan Kehutanan',
+                        ],
+                    ],
+                    'publications' => [
+                        [
+                            'citation' => 'Searches in the Indonesian Criminal Procedure System Based on Human Rights Perspective (Penulis Kedua). Jurnal Daulat Hukum, FH UNISSULA, Vol. 9 No. 2, Juni 2026.',
+                        ],
+                        [
+                            'citation' => 'Climate Change Management Regulations as a Progressive Legal Instrument in Protecting Human Rights and the Environment (Third Author). KnE Social Science, 2025.',
+                        ],
+                        [
+                            'citation' => 'Policy Model in the Field of Environmental Protection and Management to Implement the Job Creation Law. Global International Journal of Innovative Research, 2(6).',
+                        ],
+                        [
+                            'citation' => 'Strengthening The Law to Maintain Existence Unitary State of The Republic of Indonesia. International Journal of Law Reconstruction, Vol. 4 No. 1, 2020.',
+                        ],
+                        [
+                            'citation' => 'Formulation Urgency Concerning Administrative Sanction Guideline in Spatial Planning. Jurnal Pembaharuan Hukum, FH UNISSULA, Vol. 6 No. 3, 2019.',
+                        ],
+                        [
+                            'citation' => 'Membumikan Spirit Green Constitution dalam Praktik Pemerintahan di Indonesia, dalam Dinamika Hukum Lingkungan: Mengawal Spirit Konstitusi Hijau (2015).',
+                        ],
+                    ],
+                ],
+            ],
         ];
 
         foreach ($experts as $data) {
@@ -314,7 +470,7 @@ class ExpertCvSeeder extends Seeder
                 ->first();
 
             if ($existing) {
-                $existing->update([
+                $updateData = [
                     'name' => $data['name'],
                     'member_type' => 'expert',
                     'position' => $data['position'],
@@ -323,7 +479,13 @@ class ExpertCvSeeder extends Seeder
                     'biography' => $data['biography'],
                     'is_active' => true,
                     'cv_data' => $data['cv_data'],
-                ]);
+                ];
+
+                if (!empty($data['photo'])) {
+                    $updateData['photo'] = $data['photo'];
+                }
+
+                $existing->update($updateData);
             } else {
                 TeamMember::create(array_merge($data, [
                     'member_type' => 'expert',
