@@ -17,6 +17,12 @@ const cv = computed(() => props.expert?.cv_data || {});
 
 const cvPdfUrl = computed(() => mediaUrl(cv.value?.cv_pdf));
 
+const cvFileExt = computed(() => {
+    const raw = String(cv.value?.cv_pdf || "");
+    const match = raw.match(/\.([a-z0-9]+)(?:$|\?)/i);
+    return match ? match[1].toUpperCase() : "PDF";
+});
+
 const expertiseTags = computed(() => {
     const raw = (props.expert?.expertise || "").replace(/<[^>]*>/g, " ");
     return raw
@@ -133,7 +139,7 @@ function printCv() {
                                     d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z"
                                 />
                             </svg>
-                            <span>Selengkapnya · Unduh CV (PDF)</span>
+                            <span>Selengkapnya · Unduh CV ({{ cvFileExt }})</span>
                         </a>
 
                         <button
@@ -721,7 +727,7 @@ function printCv() {
                                         rel="noopener noreferrer"
                                         class="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-brand-navy shadow-sm transition hover:bg-brand-ice active:translate-y-px"
                                     >
-                                        <span>Selengkapnya (Unduh PDF)</span>
+                                        <span>Selengkapnya (Unduh {{ cvFileExt }})</span>
                                         <span>↓</span>
                                     </a>
                                 </div>

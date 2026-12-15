@@ -1266,7 +1266,7 @@ onUnmounted(() => {
 
                     <div
                         v-if="experts.length"
-                        class="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:gap-5 md:grid-cols-3 lg:gap-6"
+                        class="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:gap-5 md:grid-cols-2 lg:grid-cols-4 lg:gap-5"
                     >
                         <article
                             v-for="expert in experts"

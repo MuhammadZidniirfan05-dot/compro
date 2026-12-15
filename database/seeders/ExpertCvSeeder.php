@@ -458,6 +458,156 @@ class ExpertCvSeeder extends Seeder
                     ],
                 ],
             ],
+            [
+                'slug' => 'dr-gunawan-st-mt',
+                'match_name' => 'Gunawan',
+                'name' => 'Dr. Gunawan, S.T., M.T.',
+                'position' => 'Dosen & Peneliti Tenaga Listrik, Energi Terbarukan & Ilmu Material',
+                'expertise' => 'Tenaga Listrik · Ilmu Material · Energi Terbarukan · Solid Oxide Fuel Cell (SOFC)',
+                'email' => 'gunawan@unissula.ac.id',
+                'photo' => '/images/team/dr-gunawan.webp',
+                'biography' => 'Dosen dan peneliti Universitas Islam Sultan Agung (UNISSULA) Semarang dengan kepakaran di bidang Teknik Tenaga Listrik, Ilmu Material, Pembangkit Energi Listrik Terbarukan, Teknik Tegangan Tinggi, serta pengembangan Solid Oxide Fuel Cell (SOFC).',
+                'sort_order' => 6,
+                'is_active' => true,
+                'cv_data' => [
+                    'institution' => 'Universitas Islam Sultan Agung (UNISSULA), Semarang',
+                    'nidn' => 'NIDN: 0607117101 · SINTA: 6650145 · Scopus: 57212047447',
+                    'phone' => '08122860299',
+                    'office_address' => 'Jl. Raya Kaligawe Km. 4, Semarang',
+                    'google_scholar_url' => 'https://scholar.google.com/citations?user=N2YiDYMAAAAJ',
+                    'sinta_url' => 'https://sinta.kemdiktisaintek.go.id/authors/profile/6650145',
+                    'cv_pdf' => '/documents/cv-dr-gunawan.docx',
+                    'summary' => "Doktor Teknik Mesin (UNDIP, 2024) serta Magister dan Sarjana Teknik Elektro (UGM & UNDIP) dengan fokus kepakaran pada Teknik Tenaga Listrik, Ilmu Material, Pembangkit Energi Listrik Terbarukan, dan Penyaluran Daya Listrik.\n\nAktif meneliti pengembangan sistem penyimpanan energi surya berbasis hidrogen, material perapat Solid Oxide Fuel Cell (SOFC) berbasis abu sekam padi (RHA), proteksi dan harmonisa jaringan distribusi, serta pengabdian elektrifikasi dan Smart City di Jawa Tengah.",
+                    'skills' => [
+                        'Teknik Tenaga Listrik',
+                        'Ilmu Material',
+                        'Energi Listrik Terbarukan',
+                        'Solid Oxide Fuel Cell (SOFC)',
+                        'Teknik Tegangan Tinggi',
+                        'Penyaluran Daya Listrik',
+                        'Proteksi & Harmonisa Jaringan',
+                    ],
+                    'core_capabilities' => [
+                        [
+                            'title' => 'Sistem Tenaga & Penyaluran Daya Listrik',
+                            'description' => 'Perancangan kompensator jaringan transmisi, evaluasi harmonisa jaringan distribusi, perbaikan jatuh tegangan, serta koordinasi proteksi relai arus lebih (OCR/Recloser).',
+                        ],
+                        [
+                            'title' => 'Energi Terbarukan & Teknologi Hidrogen / SOFC',
+                            'description' => 'Pengembangan material perapat (seal) Solid Oxide Fuel Cell berbasis abu sekam padi (RHA), penyimpanan energi rooftop solar cell dalam bentuk hidrogen, dan studi kelayakan PLTMH.',
+                        ],
+                        [
+                            'title' => 'Ilmu Material & Pengujian Isolasi Tegangan Tinggi',
+                            'description' => 'Analisis ketahanan isolator gardu induk 150 kV, partial discharge, serta pengujian kelayakan tahanan isolasi transformator daya dan belitan stator generator.',
+                        ],
+                        [
+                            'title' => 'Elektrifikasi Desa & Smart City',
+                            'description' => 'Pemetaan PJU dan elektrifikasi wilayah perdesaan, audit keandalan instalasi listrik, serta pendampingan pengembangan Smart City.',
+                        ],
+                    ],
+                    'education' => [
+                        [
+                            'degree' => 'Doktor (S3) — Teknik Mesin',
+                            'period' => '2018 – 2024',
+                            'institution' => 'Universitas Diponegoro (UNDIP), Semarang',
+                            'field' => 'Pengembangan Perapat Solid Oxide Fuel Cell Berbasis RHA',
+                        ],
+                        [
+                            'degree' => 'Magister (S2) — Teknik Elektro',
+                            'period' => '2005 – 2007',
+                            'institution' => 'Universitas Gadjah Mada (UGM), Yogyakarta',
+                            'field' => 'Monitoring dan Evaluasi Harmonisa pada Jaringan Distribusi',
+                        ],
+                        [
+                            'degree' => 'Sarjana (S1) — Teknik Elektro',
+                            'period' => '1992 – 1999',
+                            'institution' => 'Universitas Diponegoro (UNDIP), Semarang',
+                            'field' => 'Perancangan Kompensator Pada Jaringan Transmisi',
+                        ],
+                    ],
+                    'experience' => [
+                        [
+                            'role' => 'Dosen & Peneliti Teknik Elektro',
+                            'period' => 'Aktif',
+                            'organization' => 'Universitas Islam Sultan Agung (UNISSULA), Semarang',
+                            'description' => 'Mengampu mata kuliah Dasar Teknik Elektro, Fisika Material, Teknologi Bahan Listrik, Pembangkit Energi Listrik Terbarukan, Teknik Tegangan Tinggi, dan Penyaluran Daya Listrik.',
+                        ],
+                        [
+                            'role' => 'Ketua & Anggota Tim Peneliti Hibah Nasional',
+                            'period' => '2011 – 2024',
+                            'organization' => 'Kemendikbudristek / DIKTI & UNISSULA',
+                            'description' => 'Memimpin dan berkolaborasi dalam riset Fundamental Reguler, PTUPT, Hibah Bersaing, dan Rusnas-Dikti di bidang energi hidrogen, SOFC, sistem tenaga listrik terdistribusi, dan ketahanan pangan.',
+                        ],
+                        [
+                            'role' => 'Pelaksana Pengabdian Masyarakat & Konsultan Teknis',
+                            'period' => '2009 – 2022',
+                            'organization' => 'UNISSULA & Pemerintah Daerah di Jawa Tengah',
+                            'description' => 'Pemetaan PJU & elektrifikasi desa, studi kelayakan PLTMH Air Terjun Kedung Kayang Magelang, keandalan instalasi listrik, serta pendampingan Smart City Kabupaten Kendal.',
+                        ],
+                    ],
+                    'researches' => [
+                        [
+                            'year' => '2024',
+                            'role' => 'Ketua Peneliti',
+                            'title' => 'Konsep Teknologi Penyimpanan Produksi Energi Listrik Rooftop Solar Cell Dalam Bentuk Hidrogen',
+                            'institution' => 'Fundamental Reguler (Kemendikbudristek)',
+                        ],
+                        [
+                            'year' => '2021',
+                            'role' => 'Peneliti',
+                            'title' => 'Dampak Pembelajaran MBKM Terhadap Peningkatan Kemandirian dan Kreativitas Mahasiswa',
+                            'institution' => 'Ditjen Diktiristek',
+                        ],
+                        [
+                            'year' => '2019',
+                            'role' => 'Ketua & Anggota Peneliti',
+                            'title' => 'Pengembangan Sintesis dan Produksi Material Seal SOFC Berbasis Material Sekam Padi (RHA)',
+                            'institution' => 'PTUPT & UNISSULA',
+                        ],
+                        [
+                            'year' => '2018',
+                            'role' => 'Anggota Peneliti',
+                            'title' => 'Rancang Bangun Digital Traceability System pada Logistik Beras di Jawa Tengah',
+                            'institution' => 'PTUPT',
+                        ],
+                        [
+                            'year' => '2015–2016',
+                            'role' => 'Ketua Peneliti',
+                            'title' => 'Model Sistem Tenaga Listrik Terdistribusi di Jawa Tengah (Tahun 1 & 2)',
+                            'institution' => 'Hibah Bersaing',
+                        ],
+                        [
+                            'year' => '2013–2014',
+                            'role' => 'Ketua Peneliti',
+                            'title' => 'Uji Teknis dan Rancang Model Bisnis Sistem Penyiaran Digital Bergerak',
+                            'institution' => 'Hibah Bersaing',
+                        ],
+                    ],
+                    'publications' => [
+                        [
+                            'citation' => 'Gunawan, et al. (2026). Climate adaptive temperature correction for mitigating PV degradation in ASEAN climates. SINERGI, Vol. 30 No. 2, 647–656.',
+                        ],
+                        [
+                            'citation' => 'Gunawan, et al. (2026). Modifikasi Coal Feeder dan Coal Thrower Unit #1 di PLTU Holtekamp 2 x 10 MW. Jurnal Elektrika, Vol. 18 No. 1.',
+                        ],
+                        [
+                            'citation' => 'Gunawan, et al. (2025). Simulasi Penetrasi PLTS Atap Yayasan Tunas Manunggal Kapasitas 107 kWp ke Grid PLN 20 kV. Jurnal Elektrika, Vol. 17 No. 2.',
+                        ],
+                        [
+                            'citation' => 'Gunawan, et al. (2024). Penurunan Ketahanan Isolator Gardu Induk 150 kV Semen Indonesia. AVITEC, Vol. 6 No. 1, 39–48.',
+                        ],
+                        [
+                            'citation' => 'Gunawan, et al. (2023). Optimalisasi Kinerja Proteksi Recloser Jaringan Distribusi 20 kV Penyulang RDT03 Menggunakan Algoritma Particle Swarm Optimization. Elektrika, Vol. 15 No. 1, 11–22.',
+                        ],
+                        [
+                            'citation' => 'Gunawan, et al. (2021). ICT-based collaborative framework for improving the performance of zakat management organisations in Indonesia. Journal of Islamic Accounting and Business Research, Vol. 12 Issue 6.',
+                        ],
+                        [
+                            'citation' => 'Gunawan, et al. (2020). Rice Husk Ash Selection as Solid Oxide Fuel Cell Sealing Ceramic Material. International Journal of Emerging Trends in Engineering Research, Vol. 8 No. 8.',
+                        ],
+                    ],
+                ],
+            ],
         ];
 
         foreach ($experts as $data) {
