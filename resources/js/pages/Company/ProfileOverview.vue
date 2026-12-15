@@ -1266,70 +1266,79 @@ onUnmounted(() => {
 
                     <div
                         v-if="experts.length"
-                        class="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 md:grid-cols-3 md:gap-4 lg:gap-5"
+                        class="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:gap-5 md:grid-cols-3 lg:gap-6"
                     >
                         <article
                             v-for="expert in experts"
                             :key="expert.id"
-                            class="flex flex-col overflow-hidden rounded-[18px] border border-slate-200/80 bg-white p-2.5 shadow-ambient sm:rounded-[22px] sm:p-3.5"
+                            class="flex h-full flex-col overflow-hidden rounded-[18px] border border-slate-200/80 bg-white p-3.5 shadow-ambient sm:rounded-[22px] sm:p-4"
                         >
                             <div
-                                class="flex items-center justify-center rounded-[12px] bg-brand-mist/60 p-3 sm:rounded-[16px] sm:p-4"
+                                class="flex flex-row items-center gap-3.5 md:flex-col md:items-stretch md:gap-0"
                             >
                                 <div
-                                    class="h-40 w-32 overflow-hidden rounded-xl bg-white shadow-2xs sm:h-52 sm:w-44"
+                                    class="shrink-0 md:flex md:items-center md:justify-center md:rounded-[16px] md:bg-brand-mist/60 md:p-4"
                                 >
-                                    <img
-                                        v-if="mediaUrl(expert.photo)"
-                                        :src="mediaUrl(expert.photo)"
-                                        :alt="expert.name"
-                                        loading="lazy"
-                                        class="h-full w-full object-cover object-top"
-                                    />
                                     <div
-                                        v-else
-                                        class="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-navy to-brand-blue font-display text-xl font-extrabold text-white sm:text-2xl"
+                                        class="h-24 w-20 overflow-hidden rounded-xl bg-brand-mist/50 shadow-2xs sm:h-28 sm:w-24 md:h-52 md:w-44 md:bg-white"
                                     >
-                                        {{
-                                            expert.name
-                                                ?.charAt(0)
-                                                ?.toUpperCase() || "B"
-                                        }}
+                                        <img
+                                            v-if="mediaUrl(expert.photo)"
+                                            :src="mediaUrl(expert.photo)"
+                                            :alt="expert.name"
+                                            loading="lazy"
+                                            class="h-full w-full object-cover object-top"
+                                        />
+                                        <div
+                                            v-else
+                                            class="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-navy to-brand-blue font-display text-xl font-extrabold text-white sm:text-2xl"
+                                        >
+                                            {{
+                                                expert.name
+                                                    ?.charAt(0)
+                                                    ?.toUpperCase() || "B"
+                                            }}
+                                        </div>
                                     </div>
                                 </div>
+                                <div class="min-w-0 flex-1 md:px-2 md:pt-4">
+                                    <p
+                                        v-if="expert.position"
+                                        class="text-[10px] font-bold uppercase tracking-[0.11em] text-brand-blue sm:tracking-[0.13em]"
+                                    >
+                                        {{ expert.position }}
+                                    </p>
+                                    <h3
+                                        class="mt-1 text-[15px] font-bold leading-snug text-brand-navy sm:text-base md:text-[17px] lg:text-lg"
+                                    >
+                                        {{ expert.name }}
+                                    </h3>
+                                </div>
                             </div>
-                            <div class="flex flex-1 flex-col p-1.5 pt-2.5 sm:p-2.5 sm:pt-4">
-                                <p
-                                    v-if="expert.position"
-                                    class="text-[9px] font-bold uppercase tracking-[0.12em] text-brand-blue sm:text-[10px] sm:tracking-[0.14em]"
-                                >
-                                    {{ expert.position }}
-                                </p>
-                                <h3
-                                    class="mt-0.5 text-center text-sm font-bold text-brand-navy sm:mt-1 sm:text-base lg:text-lg"
-                                >
-                                    {{ expert.name }}
-                                </h3>
-                                <span
+
+                            <div class="flex flex-1 flex-col pt-3 md:px-2 md:pb-1 md:pt-2.5">
+                                <div
                                     v-if="expert.expertise"
-                                    class="mt-1.5 inline-block w-fit rounded-full bg-brand-ice px-2 py-0.5 text-[10px] font-semibold text-brand-blue sm:mt-2 sm:px-2.5 sm:text-[11px]"
+                                    class="flex items-center justify-center rounded-xl bg-brand-ice/80 px-3 py-1.5 text-center text-[11px] font-semibold leading-snug text-brand-blue"
                                 >
                                     {{ cleanHtmlText(expert.expertise, " · ") }}
-                                </span>
+                                </div>
                                 <p
                                     v-if="expert.biography"
-                                    class="mt-2 line-clamp-3 flex-1 whitespace-pre-line text-[11px] leading-relaxed text-ink-muted sm:mt-2.5 sm:text-xs lg:text-sm"
+                                    class="mt-2.5 line-clamp-3 text-xs leading-relaxed text-ink-muted sm:text-[13px] lg:text-sm"
                                 >
                                     {{ cleanHtmlText(expert.biography) }}
                                 </p>
-                                <Link
-                                    v-if="expert.slug"
-                                    :href="`/tim-ahli/${expert.slug}`"
-                                    class="mt-2.5 inline-flex w-fit items-center gap-1 text-[11px] font-semibold text-brand-blue transition hover:text-brand-navy sm:text-xs"
-                                >
-                                    <span>Selengkapnya</span>
-                                    <span>→</span>
-                                </Link>
+                                <div class="mt-auto pt-3">
+                                    <Link
+                                        v-if="expert.slug"
+                                        :href="`/tim-ahli/${expert.slug}`"
+                                        class="inline-flex items-center gap-1 text-xs font-semibold text-brand-blue transition hover:text-brand-navy"
+                                    >
+                                        <span>Selengkapnya</span>
+                                        <span>→</span>
+                                    </Link>
+                                </div>
                             </div>
                         </article>
                     </div>

@@ -18,6 +18,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use UnitEnum;
 
@@ -94,6 +95,22 @@ class ManageCompanyValues extends Page
                             ->visibility('public')
                             ->maxSize(5120)
                             ->imageEditor()
+                            ->preventFilePathTampering(
+                                true,
+                                function (string $file): bool {
+                                    $saved = SiteSetting::query()
+                                        ->where('key', 'company_values_image')
+                                        ->value('value');
+
+                                    if (is_string($saved) && $saved !== '' && $file === $saved) {
+                                        return true;
+                                    }
+
+                                    return ! str_contains($file, '..')
+                                        && str_starts_with($file, 'company-values/')
+                                        && Storage::disk('public')->exists($file);
+                                }
+                            )
                             ->helperText('Otomatis dikonversi ke WebP. Maksimal 5 MB.')
                             ->columnSpanFull(),
                     ]),
