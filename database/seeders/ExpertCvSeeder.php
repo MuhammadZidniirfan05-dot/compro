@@ -608,6 +608,164 @@ class ExpertCvSeeder extends Seeder
                     ],
                 ],
             ],
+            [
+                'slug' => 'ir-suryani-alifah-mt-phd',
+                'match_name' => 'Suryani Alifah',
+                'name' => 'Ir. Suryani Alifah, M.T., PhD.',
+                'position' => 'Dosen & Peneliti IoT, Kecerdasan Buatan, Blockchain & Sistem Komunikasi',
+                'expertise' => 'Internet of Things (IoT) · Artificial Intelligence · Blockchain · Radio over Fiber System',
+                'email' => 'suryani.alifah@unissula.ac.id',
+                'photo' => '/images/team/ir-suryani-alifah.webp',
+                'biography' => 'Wakil Dekan II Fakultas Teknologi Industri sekaligus dosen dan peneliti Magister Teknik Elektro UNISSULA Semarang, lulusan S1 dan S2 ITB serta PhD Universiti Teknologi Malaysia, dengan kepakaran di bidang Internet of Things, Artificial Intelligence, Blockchain, dan Radio over Fiber System.',
+                'sort_order' => 7,
+                'is_active' => true,
+                'cv_data' => [
+                    'institution' => 'Magister Teknik Elektro, Fakultas Teknologi Industri, Universitas Islam Sultan Agung (UNISSULA)',
+                    'nidn' => 'NIDN: 0625036901 · SINTA: 275 · Scopus: 26665969200',
+                    'phone' => '087765688395',
+                    'office_address' => 'Jl. Raya Kaligawe Km. 4, Semarang',
+                    'cv_pdf' => '/documents/cv-ir-suryani-alifah.pdf',
+                    'summary' => "Doktor Teknik Elektro (Universiti Teknologi Malaysia, 2013) serta Sarjana dan Magister Teknik Elektro (ITB) dengan kepakaran utama di bidang Internet of Things (IoT), Artificial Intelligence, Blockchain, dan Radio over Fiber System.\n\nAktif memimpin berbagai riset hibah nasional dan internasional, perumusan peta jalan IPTEK serta rencana aksi daerah, memiliki 21 publikasi Scopus (H-Index 4), 10 publikasi Web of Science, serta 2 pengajuan paten. (Ringkasan profil; riwayat lengkap tersedia pada dokumen CV PDF.)",
+                    'skills' => [
+                        'Internet of Things (IoT)',
+                        'Artificial Intelligence & Deep Learning',
+                        'Blockchain Technology',
+                        'Radio over Fiber System',
+                        'Smart System & Telemetri',
+                        'Perumusan Peta Jalan IPTEK',
+                    ],
+                    'core_capabilities' => [
+                        [
+                            'title' => 'Internet of Things (IoT) & Smart Monitoring',
+                            'description' => 'Perancangan sistem pemantauan kualitas air akuakultur, logistik digital berbasis IoT, serta manajemen sumber daya air cerdas.',
+                        ],
+                        [
+                            'title' => 'Artificial Intelligence & Efisiensi Energi',
+                            'description' => 'Pengembangan model prediksi energi surya, manajemen energi berbasis AI untuk produksi green hydrogen, dan optimasi jaringan IoT.',
+                        ],
+                        [
+                            'title' => 'Blockchain & Tata Kelola Digital',
+                            'description' => 'Inovasi sistem supply chain finance dan corporate governance berbasis teknologi blockchain untuk penguatan akses modal UKM.',
+                        ],
+                        [
+                            'title' => 'Kebijakan Publik & Peta Jalan IPTEK Daerah',
+                            'description' => 'Penyusunan Rencana Induk, Peta Jalan, dan Rencana Aksi Pemajuan IPTEK daerah serta pengembangan masterplan Smart Province & Smart Campus.',
+                        ],
+                    ],
+                    'education' => [
+                        [
+                            'degree' => 'Doktor (S3) — Teknik Elektro (Teknik Telekomunikasi)',
+                            'period' => '2008 – 2013',
+                            'institution' => 'Universiti Teknologi Malaysia (UTM)',
+                            'field' => 'Radio over Fiber & Optical Transmitter Linearization',
+                        ],
+                        [
+                            'degree' => 'Magister (S2) — Teknik Elektro (Teknologi Informasi)',
+                            'period' => '2005 – 2007',
+                            'institution' => 'Institut Teknologi Bandung (ITB)',
+                            'field' => 'Teknologi Informasi',
+                        ],
+                        [
+                            'degree' => 'Sarjana (S1) — Teknik Elektro (Elektronika & Instrumentasi)',
+                            'period' => '1987 – 1993',
+                            'institution' => 'Institut Teknologi Bandung (ITB)',
+                            'field' => 'Elektronika dan Instrumentasi',
+                        ],
+                    ],
+                    'experience' => [
+                        [
+                            'role' => 'Wakil Dekan II Bidang Umum dan Keuangan',
+                            'period' => '2026 – Sekarang',
+                            'organization' => 'Fakultas Teknologi Industri, UNISSULA Semarang',
+                            'description' => 'Memimpin pengelolaan sumber daya, tata kelola umum, dan keuangan Fakultas Teknologi Industri UNISSULA.',
+                        ],
+                        [
+                            'role' => 'Dosen S1 Teknik Elektro, Teknik Informatika & Magister Teknik Elektro',
+                            'period' => '2001 – Sekarang',
+                            'organization' => 'Universitas Islam Sultan Agung (UNISSULA), Semarang',
+                            'description' => "• Kepala UPT Sistem Informasi UNISSULA (2018–2022) & Sekretaris Prodi Magister Teknik Elektro (2017–2018).\n• Kepala Lembaga Penelitian dan Pengabdian Masyarakat / LPPM UNISSULA (2013–2015).",
+                        ],
+                        [
+                            'role' => 'Research Assistant & Software Developer',
+                            'period' => '2006 – 2021',
+                            'organization' => 'Centre for Optoelectronics Technology UTM & Java Competence Centre ITB',
+                            'description' => 'Melaksanakan penelitian sistem optoelektronik dan Radio over Fiber di UTM Malaysia serta pengembangan perangkat lunak di ITB.',
+                        ],
+                    ],
+                    'researches' => [
+                        [
+                            'year' => '2026',
+                            'role' => 'Peneliti',
+                            'title' => 'Model Sistem Supply Chain Finance Berbasis Teknologi Blockchain dan Artificial Intelligence untuk Meningkatkan Akses Modal UKM di Jawa Tengah',
+                            'institution' => 'Hibah KemendiktiSaintek',
+                        ],
+                        [
+                            'year' => '2025',
+                            'role' => 'Peneliti',
+                            'title' => 'Model Adaptif Manajemen Energi dan Efisiensi pada Sistem Produksi Green Hydrogen Berbasis Artificial Intelligence',
+                            'institution' => 'Hibah KemendiktiSaintek',
+                        ],
+                        [
+                            'year' => '2023–2024',
+                            'role' => 'Anggota Peneliti',
+                            'title' => 'Konsep Teknologi Penyimpanan Produksi Energi Listrik Rooftop Solar Cell Dalam Bentuk Hidrogen',
+                            'institution' => 'Hibah KemendikbudRistek',
+                        ],
+                        [
+                            'year' => '2023',
+                            'role' => 'Ketua Peneliti',
+                            'title' => 'Pengembangan Sistem Monitoring dan Prediksi Energy Harvesting & Consumption Pada Jaringan IoT Menggunakan Deep Learning',
+                            'institution' => 'UNISSULA',
+                        ],
+                        [
+                            'year' => '2022–2023',
+                            'role' => 'Anggota Peneliti',
+                            'title' => 'Model Inovasi Corporate Governance Berbasis Teknologi Blockchain untuk Menurunkan Risiko Kredit Pada UKM di Jawa Tengah',
+                            'institution' => 'Hibah KemendikbudRistek',
+                        ],
+                    ],
+                    'publication_metrics' => [
+                        [
+                            'source' => 'Scopus',
+                            'documents' => '21',
+                            'citations' => '—',
+                            'h_index' => '4',
+                            'notes' => 'Scopus ID: 26665969200 (8 paper Q2/Q3)',
+                        ],
+                        [
+                            'source' => 'Web of Science (WOS)',
+                            'documents' => '10',
+                            'citations' => '—',
+                            'h_index' => '1',
+                            'notes' => 'WOS ID: ACE-9322-2022',
+                        ],
+                        [
+                            'source' => 'SINTA',
+                            'documents' => 'ID: 275',
+                            'citations' => '—',
+                            'h_index' => '—',
+                            'notes' => 'SINTA Score Overall: 803 · 2 Patent Filing',
+                        ],
+                    ],
+                    'publications' => [
+                        [
+                            'citation' => 'Alifah, S., et al. (2026). Long-Term Prediction of Solar Irradiance on the Surface of Java Island Using Ensemble Learning. Komputika: Jurnal Sistem Komputer, 15(1).',
+                        ],
+                        [
+                            'citation' => 'Alifah, S., et al. (2023). Corporate Governance Innovation Framework to Reduce Credit Risk in MSMEs Using Blockchain Technology. Cogent Business & Management, 10(3). (Scopus Q2).',
+                        ],
+                        [
+                            'citation' => 'Alifah, S., et al. (2023). Valve control system on a venturi to control FiO2 a portable ventilator with fuzzy logic method based on microcontroller. IAES International Journal of Artificial Intelligence, 12(4). (Scopus Q2).',
+                        ],
+                        [
+                            'citation' => 'Alifah, S., et al. (2021). ICT-based collaborative framework for improving the performance of zakat management organisations in Indonesia. Journal of Islamic Accounting and Business Research, 12(6). (Scopus Q2).',
+                        ],
+                        [
+                            'citation' => 'Alifah, S., et al. (2020). Real-time water quality monitoring of aquaculture pond using wireless sensor network and internet of things. Journal of Theoretical and Applied Information Technology, 98(22). (Scopus Q3).',
+                        ],
+                    ],
+                ],
+            ],
         ];
 
         foreach ($experts as $data) {

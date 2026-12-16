@@ -1266,12 +1266,12 @@ onUnmounted(() => {
 
                     <div
                         v-if="experts.length"
-                        class="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:gap-5 md:grid-cols-2 lg:grid-cols-4 lg:gap-5"
+                        class="mt-6 flex flex-col gap-4 sm:mt-8 md:flex-row md:flex-wrap md:items-stretch md:justify-center md:gap-5 lg:gap-6"
                     >
                         <article
                             v-for="expert in experts"
                             :key="expert.id"
-                            class="flex h-full flex-col overflow-hidden rounded-[18px] border border-slate-200/80 bg-white p-3.5 shadow-ambient sm:rounded-[22px] sm:p-4"
+                            class="flex flex-col overflow-hidden rounded-[18px] border border-slate-200/80 bg-white p-3.5 shadow-ambient sm:rounded-[22px] sm:p-4 md:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3rem)/3)]"
                         >
                             <div
                                 class="flex flex-row items-center gap-3.5 md:flex-col md:items-stretch md:gap-0"
