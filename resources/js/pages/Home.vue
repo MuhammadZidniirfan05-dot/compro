@@ -547,7 +547,7 @@ function formatStatus(status) {
                         <!-- Kolom Kanan: Video Profil YouTube -->
                         <div class="lg:col-span-7">
                             <YoutubeVideoCard
-                                :youtube-url="companyProfileVideoUrl || ''"
+                                :youtube-url="companyProfileVideoUrl || 'https://youtu.be/UNoaQNOHyO8'"
                                 :fallback-image="about?.featured_image || ''"
                                 :title="`Profil ${companyName} Innovation Research`"
                             />

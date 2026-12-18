@@ -44,7 +44,7 @@ class SiteSettingSeeder extends Seeder
             [
                 'group' => 'general',
                 'key' => 'company_profile_video_url',
-                'value' => null,
+                'value' => 'https://youtu.be/UNoaQNOHyO8',
                 'type' => 'url',
                 'is_public' => true,
                 'sort_order' => 4,
