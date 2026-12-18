@@ -21,7 +21,7 @@ const fallbackDivisions = [
         id: "ti-keamanan-digital",
         code: "01",
         shortLabel: "TI & Keamanan",
-        name: "Divisi Teknologi Informasi & Keamanan Digital",
+        name: "Divisi Sistem Informasi, Teknologi Informasi dan Keamanan Digital",
         summary:
             "Penguatan infrastruktur teknologi informasi, keamanan siber, tata kelola sistem, dan otentikasi digital.",
         cardBg: "bg-brand-blue",
@@ -44,6 +44,12 @@ const fallbackDivisions = [
                 title: "Layanan Sertifikat Elektronik",
                 description:
                     "Penyediaan infrastruktur dan dukungan operasional untuk otentikasi identitas digital dan tanda tangan elektronik yang aman dan sah.",
+            },
+            {
+                icon: "server",
+                title: "Sistem Informasi (Software) & Infrastruktur Teknologi Informasi",
+                description:
+                    "Perancangan dan pembangunan sistem informasi terpadu, didukung penyediaan infrastruktur jaringan, server, dan cloud.",
             },
         ],
     },
@@ -380,7 +386,7 @@ function selectDivisionFromHero(id) {
                                     >
                                         <!-- Shield / Keamanan -->
                                         <svg
-                                            v-if="sIdx % 3 === 0"
+                                            v-if="sIdx % 4 === 0"
                                             viewBox="0 0 24 24"
                                             fill="none"
                                             stroke="currentColor"
@@ -396,7 +402,7 @@ function selectDivisionFromHero(id) {
                                         </svg>
                                         <!-- Network / Tata Kelola TI -->
                                         <svg
-                                            v-else-if="sIdx % 3 === 1"
+                                            v-else-if="sIdx % 4 === 1"
                                             viewBox="0 0 24 24"
                                             fill="none"
                                             stroke="currentColor"
@@ -414,7 +420,7 @@ function selectDivisionFromHero(id) {
                                         </svg>
                                         <!-- Document / Sertifikat Elektronik -->
                                         <svg
-                                            v-else
+                                            v-else-if="sIdx % 4 === 2"
                                             viewBox="0 0 24 24"
                                             fill="none"
                                             stroke="currentColor"
@@ -429,6 +435,22 @@ function selectDivisionFromHero(id) {
                                             <polyline points="14 2 14 8 20 8" />
                                             <line x1="8" y1="13" x2="16" y2="13" />
                                             <line x1="8" y1="17" x2="13" y2="17" />
+                                        </svg>
+                                        <!-- Server / Software & Infrastruktur TI -->
+                                        <svg
+                                            v-else
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            class="h-5 w-5"
+                                        >
+                                            <rect x="2" y="3" width="20" height="8" rx="2" />
+                                            <rect x="2" y="13" width="20" height="8" rx="2" />
+                                            <line x1="6" y1="7" x2="6.01" y2="7" />
+                                            <line x1="6" y1="17" x2="6.01" y2="17" />
                                         </svg>
                                     </span>
 

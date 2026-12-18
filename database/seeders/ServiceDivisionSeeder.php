@@ -14,7 +14,7 @@ class ServiceDivisionSeeder extends Seeder
                 'slug' => 'ti-keamanan-digital',
                 'code' => '01',
                 'short_label' => 'TI & Keamanan',
-                'name' => 'Divisi Teknologi Informasi & Keamanan Digital',
+                'name' => 'Divisi Sistem Informasi, Teknologi Informasi dan Keamanan Digital',
                 'summary' => 'Penguatan infrastruktur teknologi informasi, keamanan siber, tata kelola sistem, dan otentikasi digital.',
                 'image' => null,
                 'layout_variant' => 'overlap-right',
@@ -33,6 +33,10 @@ class ServiceDivisionSeeder extends Seeder
                     [
                         'title' => 'Layanan Sertifikat Elektronik',
                         'description' => 'Penyediaan infrastruktur dan dukungan operasional untuk otentikasi identitas digital dan tanda tangan elektronik yang aman dan sah.',
+                    ],
+                    [
+                        'title' => 'Sistem Informasi (Software) & Infrastruktur Teknologi Informasi',
+                        'description' => 'Perancangan dan pembangunan sistem informasi terpadu, didukung penyediaan infrastruktur jaringan, server, dan cloud.',
                     ],
                 ],
             ],
