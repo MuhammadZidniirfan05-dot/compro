@@ -3,6 +3,7 @@ import { Head, Link } from "@inertiajs/vue3";
 
 import PublicLayout from "../../../layouts/PublicLayout.vue";
 import SafeHtml from "../../../components/SafeHtml.vue";
+import ShareButtons from "../../../components/Publications/ShareButtons.vue";
 import { mediaUrl, safeHttpUrl } from "../../../utils/media";
 
 const props = defineProps({
@@ -202,7 +203,7 @@ function statusLabel(status) {
                 </div>
             </div>
 
-            <div class="mt-8 border-t border-slate-200 pt-6">
+            <div class="mt-8 flex flex-col gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
                 <Link
                     href="/project-teknologi"
                     class="inline-flex items-center gap-2 text-xs font-semibold text-brand-blue transition hover:text-brand-navy"
@@ -210,6 +211,8 @@ function statusLabel(status) {
                     <span>←</span>
                     <span>Kembali ke Daftar Project Teknologi</span>
                 </Link>
+
+                <ShareButtons :title="project.title" />
             </div>
         </article>
 
